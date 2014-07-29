@@ -1,0 +1,18 @@
+<xml> <?xml version="1.0" encoding="UTF-8"?>
+	<status>
+	<slot>
+		<name>Nickname</name>
+		<level>0</level>
+		<money>0</money>
+		<highestUnit>0</highestUnit>
+		<highestShooter>0</highestShooter>
+		<highestThrower>0</highestThrower>
+		<fortLevel>0</fortLevel>
+		<popPointsLevel>0</popPointsLevel>
+		<unlockedPremium>0</unlockedPremium>
+		<unlockedCouch>0</unlockedCouch>
+		<unlockedRosebush>0</unlockedRosebush>
+		<unlockedBinoculars>0</unlockedBinoculars>
+	</slot>
+	</status>
+</xml>

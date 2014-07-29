@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: aee9b3a614e393946b5f8cf722e6cb91
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - emailHolderTex: {fileID: 2800000, guid: feb598f478b95b84aa426f3b0d9f3172, type: 3}
+  - whiteBGTex: {fileID: 2800000, guid: eaec60dffad99fc448925c68edbbb2be, type: 3}
+  - sendTex: {fileID: 2800000, guid: 5007f63d62ba53e49905ea28d906973c, type: 3}
+  - pauseBGTex: {fileID: 2800000, guid: a12a1b629a7997a4ab113c6abdc259b7, type: 3}
+  - mySkin: {fileID: 11400000, guid: dd6b7f0ab8fad374ea71569b8ea7bd6a, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

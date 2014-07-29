@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 06b972d414d139c4798f131b20c64394
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - mySkin: {fileID: 11400000, guid: dd6b7f0ab8fad374ea71569b8ea7bd6a, type: 2}
+  - slotHolder: {instanceID: 0}
+  - backButtonTex: {fileID: 2800000, guid: f30192dad875bee46ae51370802b71e7, type: 3}
+  - aboutHolder: {instanceID: 0}
+  - playButton: {instanceID: 0}
+  - aboutButton: {instanceID: 0}
+  - playButtonScript: {instanceID: 0}
+  - aboutButtonScript: {instanceID: 0}
+  - soundTex: {fileID: 2800000, guid: 45db24acc403af144aa1f300c8701731, type: 3}
+  - muteTex: {fileID: 2800000, guid: 84c54ee18e95e654aba1d72c23d800b6, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

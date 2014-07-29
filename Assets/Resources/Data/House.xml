@@ -1,0 +1,20 @@
+<xml><?xml version="1.0" encoding="UTF-8" ?>
+	<level>
+		<number>1</number>
+		<halfTex>images/spritesheets/playhouse/FortLv1</halfTex>
+		<deadTex>images/spritesheets/playhouse/FortLv1Defeat</deadTex>
+		<punchingTex>images/spritesheets/playhouse/FortBoysDefeatedPunchingLv1</punchingTex>
+	</level>
+	<level>
+		<number>2</number>
+		<halfTex>images/spritesheets/fort/FortLv2</halfTex>
+		<deadTex>images/spritesheets/fort/FortLv2Defeat</deadTex>
+		<punchingTex>images/spritesheets/fort/FortBoysDefeatedPunchingLv1</punchingTex>
+	</level>
+	<level>
+		<number>3</number>
+		<halfTex>images/spritesheets/fort/FortLv3</halfTex>
+		<deadTex>images/spritesheets/fort/FortLv3Defeat</deadTex>
+		<punchingTex>images/spritesheets/fort/FortBoysDefeatedPunchingLv3</punchingTex>
+	</level>
+</xml>

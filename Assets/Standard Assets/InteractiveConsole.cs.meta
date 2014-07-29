@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 03b00f762de2a4049a7ea31cc09cc693
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - popUpBGTex: {fileID: 2800000, guid: feb598f478b95b84aa426f3b0d9f3172, type: 3}
+  - fbLogOutTex: {fileID: 2800000, guid: 99b3f6ccc49252841b1e93cb3e859092, type: 3}
+  - fbLogInTex: {fileID: 2800000, guid: 594a853f3d0ef724483394b152b689a0, type: 3}
+  - myFont: {fileID: 12800000, guid: 7ec0c3b7932b92f42b08b49f8445251d, type: 3}
+  - closeBtnTex: {fileID: 2800000, guid: 93b430c447583ef4887b702f5f5f0400, type: 3}
+  - overlayTex: {fileID: 2800000, guid: a12a1b629a7997a4ab113c6abdc259b7, type: 3}
+  - reader: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

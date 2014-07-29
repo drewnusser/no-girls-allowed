@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: fe55634c80e0ab4479f5d4aadd836657
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - audioExplosion: {fileID: 8300000, guid: b200e33af37ba174cbea9736043579ca, type: 3}
+  - girlScript: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

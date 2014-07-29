@@ -1,0 +1,14 @@
+<xml><?xml version="1.0" encoding="UTF-8" ?>
+	<tutorialimages>
+		<tutorialTex1>images/spritesheets/tutorial/Tutorial1</tutorialTex1>
+		<tutorialTex2>images/spritesheets/tutorial/Tutorial2</tutorialTex2>
+		<tutorialTex3>images/spritesheets/tutorial/Tutorial3</tutorialTex3>
+		<tutorialTex4>images/spritesheets/tutorial/Tutorial4</tutorialTex4>
+		<tutorialTex5>images/spritesheets/tutorial/Tutorial5</tutorialTex5>
+		<tutorialTex6>images/spritesheets/tutorial/Tutorial6</tutorialTex6>
+		<tutorialTex7>images/spritesheets/tutorial/Tutorial7</tutorialTex7>
+		<tutorialTex8>images/spritesheets/tutorial/Tutorial8</tutorialTex8>
+		<tutorialTex9>images/spritesheets/tutorial/Tutorial9</tutorialTex9>
+		<tutorialTex10>images/spritesheets/tutorial/Tutorial10</tutorialTex10>
+	</tutorialimages>
+</xml>

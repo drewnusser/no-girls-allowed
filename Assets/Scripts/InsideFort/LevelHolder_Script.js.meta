@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: 2c787c0c08409974aa310920cdc2f5de
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - innerText: {instanceID: 0}
+  - loadScreenTexture: {fileID: 2800000, guid: 37e3952cd2cd4f242a506d21f451fc39, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

@@ -1,0 +1,37 @@
+<xml> <?xml version="1.0" encoding="UTF-8"?>
+	<itemtype>
+		<name>Unlock Premium Version</name>
+		<buttonY>170</buttonY>
+		<iconTex>images/lemonadestand/premium</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>$1000</name>
+		<buttonY>245</buttonY>
+		<iconTex>images/lemonadestand/moneystack</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>$5000</name>
+		<buttonY>200</buttonY>
+		<iconTex>images/lemonadestand/moneystack</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>$10000</name>
+		<buttonY>200</buttonY>
+		<iconTex>images/lemonadestand/moneystack</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>Binoculars</name>
+		<buttonY>200</buttonY>
+		<iconTex>images/lemonadestand/binoculars</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>Rosebush</name>
+		<buttonY>200</buttonY>
+		<iconTex>images/lemonadestand/rosebush</iconTex>
+	</itemtype>
+	<itemtype>
+		<name>Busted-up Couch</name>
+		<buttonY>200</buttonY>
+		<iconTex>images/lemonadestand/couch</iconTex>
+	</itemtype>
+</xml>	

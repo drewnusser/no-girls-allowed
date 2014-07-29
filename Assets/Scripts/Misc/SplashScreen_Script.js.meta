@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+guid: 90bb8126b34f50245822c83f389da171
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - audioIntro: {fileID: 8300000, guid: ad4db56e46b211c42aeef54322edf20b, type: 3}
+  - soundTex: {fileID: 2800000, guid: 45db24acc403af144aa1f300c8701731, type: 3}
+  - muteTex: {fileID: 2800000, guid: 84c54ee18e95e654aba1d72c23d800b6, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

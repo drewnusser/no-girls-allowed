@@ -1,0 +1,10 @@
+<xml> <?xml version="1.0" encoding="UTF-8"?>
+	<cardtype>
+		<PowerCard>1</PowerCard>
+		<HealthCard>1</HealthCard>
+		<PopCard>1</PopCard>
+		<TimeCard>1</TimeCard>
+		<SlowCard>1</SlowCard>
+		<SpreadCard>1</SpreadCard>
+	</cardtype>
+</xml>	

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: acef7001de079344f89244530816960f
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - grayTex: {fileID: 2800000, guid: b3f3e196aa3aedc439c8b478069b9d71, type: 3}
+  - greenTex: {fileID: 2800000, guid: 3acf896c7194fd64bb07105952d8706d, type: 3}
+  - lemonadeCameraScript: {instanceID: 0}
+  - lemonadeZoomButtonScript: {instanceID: 0}
+  - unitLemonadeZoomButtonScript: {instanceID: 0}
+  - audioChaChing: {fileID: 8300000, guid: 31a3f71e05f76004d88428974ed54227, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

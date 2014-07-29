@@ -1,0 +1,23 @@
+<xml><?xml version="1.0" encoding="UTF-8" ?>
+	<level>
+		<number>0</number>
+		<halfTex>images/spritesheets/fort/FortLv1</halfTex>
+		<deadTex>images/spritesheets/fort/FortLv1Defeat</deadTex>
+		<punchingTex>images/spritesheets/fort/FortBoysDefeatedPunchingLv1</punchingTex>
+		<maxHealth>1000</maxHealth>
+	</level>
+	<level>
+		<number>1</number>
+		<halfTex>images/spritesheets/fort/FortLv2</halfTex>
+		<deadTex>images/spritesheets/fort/FortLv2Defeat</deadTex>
+		<punchingTex>images/spritesheets/fort/FortBoysDefeatedPunchingLv1</punchingTex>
+		<maxHealth>1500</maxHealth>
+	</level>
+	<level>
+		<number>2</number>
+		<halfTex>images/spritesheets/fort/FortLv3</halfTex>
+		<deadTex>images/spritesheets/fort/FortLv3Defeat</deadTex>
+		<punchingTex>images/spritesheets/fort/FortBoysDefeatedPunchingLv3</punchingTex>
+		<maxHealth>2000</maxHealth>
+	</level>
+</xml>

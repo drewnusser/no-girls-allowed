@@ -1,0 +1,48 @@
+fileFormatVersion: 2
+guid: 0d156f701a6050d4281cba7e327648e2
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - walkingTex: {instanceID: 0}
+  - fallingTex: {instanceID: 0}
+  - retreatTex: {instanceID: 0}
+  - fightingTex: {instanceID: 0}
+  - flyingTex: {instanceID: 0}
+  - collidedWith: {instanceID: 0}
+  - nextBoy: {instanceID: 0}
+  - boyScript: {instanceID: 0}
+  - house: {instanceID: 0}
+  - houseScript: {instanceID: 0}
+  - mainCamera: {instanceID: 0}
+  - cameraScript: {instanceID: 0}
+  - audioStick: {fileID: 8300000, guid: 3eb307e1dac7e5941bcd6d964bb4af7f, type: 3}
+  - audioSlap: {fileID: 8300000, guid: 1ebac838878a3c1458cbb147a183b069, type: 3}
+  - audioLick: {fileID: 8300000, guid: 10f6d1f0a2d26684d87806290226d20f, type: 3}
+  - audioBerthaFighting: {fileID: 8300000, guid: 4fbbb9ff422ee0c498f63c3811fcb6cf,
+      type: 3}
+  - audioBerthaCrying: {fileID: 8300000, guid: 1506d6be00edba7499948ae2f69c371c, type: 3}
+  - audioWitchCackle: {fileID: 8300000, guid: ab0b7faa7a32c5a4bac0340e020e9756, type: 3}
+  - audioGirlFall: {fileID: 8300000, guid: a79656c123eb2334b840e8a6b602e29a, type: 3}
+  - audioBerthaFall: {fileID: 8300000, guid: d1e6fc31ca1eb1f42b4eeff60baee59f, type: 3}
+  - audioPaintball: {fileID: 8300000, guid: 36bcaff26165b2a44ba30654777a88b7, type: 3}
+  - audioEllieFall: {fileID: 8300000, guid: c02d14e7acfbd5b4eabe56ec09472b54, type: 3}
+  - girl: {fileID: 100000, guid: bf28a6e2fd097404ca9dc62d557c222b, type: 2}
+  - newGirl: {instanceID: 0}
+  - girlScript: {instanceID: 0}
+  - fort: {instanceID: 0}
+  - fortScript: {instanceID: 0}
+  - scanner: {fileID: 100000, guid: 10935b3793f8b674fb332eab3683fc00, type: 2}
+  - newScanner: {instanceID: 0}
+  - scannerScript: {instanceID: 0}
+  - rangeObject: {fileID: 100000, guid: 351120ca43ebc3b4792277a36738f4c2, type: 2}
+  - newRangeObject: {instanceID: 0}
+  - rangeObjectScript: {instanceID: 0}
+  - newScoreText: {instanceID: 0}
+  - scoreText: {fileID: 100000, guid: 6f6ca55cc37a226488ad94fef7240745, type: 2}
+  - scoreTextScript: {instanceID: 0}
+  - newLifeBar: {instanceID: 0}
+  - lifeBar: {fileID: 100000, guid: b67d930d6eb1b694283ad62bc8b36793, type: 2}
+  - lifeBarScript: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

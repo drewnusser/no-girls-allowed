@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 714fac2062ecd3e45bff15ba23842f4f
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - myTexture: {instanceID: 0}
+  - girlScript: {instanceID: 0}
+  - diaperCloud: {fileID: 100000, guid: ca1b6a6c538a38243930afe01dcf63ea, type: 2}
+  - newDiaperCloud: {instanceID: 0}
+  - diaperCloudScript: {instanceID: 0}
+  - hitTex: {fileID: 2800000, guid: ffe580567e852e74a833fabf6a2096b3, type: 3}
+  - audioSplat: {fileID: 8300000, guid: 8ac5f8fde2c7b1b45860e28e935eb1c4, type: 3}
+  - audioStick: {fileID: 8300000, guid: 3eb307e1dac7e5941bcd6d964bb4af7f, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

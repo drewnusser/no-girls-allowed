@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: 4ca06d219c6e9ea4283bcd0df0ecb9e6
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - lbGlobalTex: {fileID: 2800000, guid: d75fd8f758877e04e90f9a2784a8648c, type: 3}
+  - lbFriendsTex: {fileID: 2800000, guid: 6a987b62e90a8c3479347e7a90ebfa17, type: 3}
+  - bgTex: {fileID: 2800000, guid: feb598f478b95b84aa426f3b0d9f3172, type: 3}
+  - mySkin: {fileID: 11400000, guid: dd6b7f0ab8fad374ea71569b8ea7bd6a, type: 2}
+  - myFont: {fileID: 12800000, guid: 7ec0c3b7932b92f42b08b49f8445251d, type: 3}
+  - soundTex: {fileID: 2800000, guid: 45db24acc403af144aa1f300c8701731, type: 3}
+  - muteTex: {fileID: 2800000, guid: 84c54ee18e95e654aba1d72c23d800b6, type: 3}
+  - whiteBGTex: {fileID: 2800000, guid: 4a81d160132a7734785848d3c6287eef, type: 3}
+  - backButtonTex: {fileID: 2800000, guid: f30192dad875bee46ae51370802b71e7, type: 3}
+  - fbBorderTex: {fileID: 2800000, guid: 61513156d4c1bd54abf56ddc1eae9ea8, type: 3}
+  - upArrowTex: {fileID: 2800000, guid: 2c9e4fcce70c0244db48f4110a2ed8d5, type: 3}
+  - downArrowTex: {fileID: 2800000, guid: 07c2b42f9231c23449f6de792e8b8675, type: 3}
+  - fbScreenshotTex: {fileID: 2800000, guid: 6dad34de25360d3469ceacae101f9901, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

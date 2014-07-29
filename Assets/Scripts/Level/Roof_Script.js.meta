@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 3670085e21e4aa341908f8d5b9ad4391
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - mainCamera: {instanceID: 0}
+  - cameraScript: {instanceID: 0}
+  - caller: {instanceID: 0}
+  - fortBoy1: {instanceID: 0}
+  - fortBoy2: {instanceID: 0}
+  - callerScript: {instanceID: 0}
+  - fortBoy1Script: {instanceID: 0}
+  - fortBoy2Script: {instanceID: 0}
+  - dustCloud: {fileID: 100000, guid: a4ae22a673b75d644949aece80bfe436, type: 2}
+  - roofTex: {instanceID: 0}
+  - houseBGTex: {instanceID: 0}
+  - houseBG: {instanceID: 0}
+  - houseBGScript: {instanceID: 0}
+  - audioHouseCrash1: {fileID: 8300000, guid: 67bfec61db0662e42a82960b626b2949, type: 3}
+  - audioHouseCrash2: {fileID: 8300000, guid: 709ab178cc994a1438c33d6162998fb0, type: 3}
+  - newLifeBar: {instanceID: 0}
+  - lifeBar: {fileID: 100000, guid: b67d930d6eb1b694283ad62bc8b36793, type: 2}
+  - lifeBarScript: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

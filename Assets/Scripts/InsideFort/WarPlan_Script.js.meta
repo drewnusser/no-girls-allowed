@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 8b7615ca4aebd3b42aa5062beb47fbee
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - mainCamera: {instanceID: 0}
+  - insideFortScript: {instanceID: 0}
+  - FBScript: {instanceID: 0}
+  - backButtonTex: {fileID: 2800000, guid: f30192dad875bee46ae51370802b71e7, type: 3}
+  - backButtonBGTex: {fileID: 2800000, guid: ec410f4e14efc0b40ac0bb1225ca0922, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
