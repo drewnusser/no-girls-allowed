@@ -285,6 +285,7 @@ function Fire(weapon : String, weaponClass : String, distance : float){
 	if(celebrating == false){
 		i = 0;
 		fired = false;
+		popping = false;
 		firePower = distance;
 		firing = true;
 		weaponType = weaponClass;

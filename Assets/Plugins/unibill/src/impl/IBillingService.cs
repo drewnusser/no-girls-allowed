@@ -18,7 +18,26 @@ namespace Unibill.Impl
         /// </summary>
         void initialise(IBillingServiceCallback biller);
 
-        void purchase(string item);
+        /// <summary>
+        /// Handle a purchase request from a user.
+        /// 
+        /// Developer payload is provided for platforms
+        /// that define such a concept (Google Play).
+        /// </summary>
+        void purchase(string item, string developerPayload);
+
+        /// <summary>
+        /// Called by Unibill when a transaction has been recorded.
+        /// 
+        /// Billing systems should perform any housekeeping here,
+        /// such as closing transactions or consuming consumables.
+        /// </summary>
+        void finishTransaction (string transactionId);
+
+        /// <summary>
+        /// The user wants to get back any non consumable items the already own,
+        /// typically on a reinstall.
+        /// </summary>
         void restoreTransactions();
     }
 }

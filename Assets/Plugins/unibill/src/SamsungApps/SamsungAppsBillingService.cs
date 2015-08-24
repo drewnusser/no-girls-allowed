@@ -6,7 +6,7 @@ using Uniject;
 
 namespace Unibill.Impl
 {
-	public class SamsungAppsBillingService : IBillingService
+    public class SamsungAppsBillingService : IBillingService
 	{
 		private IBillingServiceCallback callback;
 		private ProductIdRemapper remapper;
@@ -35,7 +35,7 @@ namespace Unibill.Impl
 			rawSamsung.getProductList (encoder.toJson());
 		}
 
-		public void purchase (string item)
+        public void purchase (string item, string developerPayload)
 		{
 			if (unknownSamsungProducts.Contains (item)) {
 				callback.logError(UnibillError.SAMSUNG_APPS_ATTEMPTING_TO_PURCHASE_PRODUCT_NOT_RETURNED_BY_SAMSUNG, item);
@@ -65,6 +65,7 @@ namespace Unibill.Impl
 					var item = remapper.getPurchasableItemFromPlatformSpecificId(identifier.ToString());
 					Dictionary<string, object> details = (Dictionary<string, object>)response[identifier];
 
+					PurchasableItem.Writer.setAvailable (item, true);
 					PurchasableItem.Writer.setLocalizedPrice(item,  details["price"].ToString());
 					PurchasableItem.Writer.setLocalizedTitle(item, (string) details["localizedTitle"]);
 					PurchasableItem.Writer.setLocalizedDescription(item, (string) details["localizedDescription"]);
@@ -100,7 +101,7 @@ namespace Unibill.Impl
 		public void onPurchaseSucceeded(string json) {
 			Dictionary<string, object> response = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(json);
 
-			callback.onPurchaseSucceeded ((string)response["productId"], (string) response ["signature"]);
+			callback.onPurchaseSucceeded ((string)response["productId"], (string) response ["signature"], null);
 		}
 
 		public void onTransactionsRestored (string success) {
@@ -114,5 +115,10 @@ namespace Unibill.Impl
 		public void onInitFail() {
 			callback.onSetupComplete (false);
 		}
+
+        public void finishTransaction (string transactionId) {
+            // Samsung has no concept of consumption or fulfilment,
+            // so nothing to do here.
+        }
 	}
 }

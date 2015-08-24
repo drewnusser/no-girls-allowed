@@ -20,6 +20,10 @@ var loggedIn : boolean;
 var maxLevel : int;
 var money : int;
 
+var pressedTex : Texture;
+
+var startTex : Texture;
+
 function Start () {
 	mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
 	mainCameraScript = mainCamera.GetComponent("InsideFort_Script");
@@ -29,6 +33,8 @@ function Start () {
 	
 	maxLevel = PlayerPrefs.GetInt("maxLevel");
 	money = PlayerPrefs.GetInt("money");
+	SetPressedTexture();
+	startTex = renderer.material.mainTexture;
 }
 
 function Update () {
@@ -51,31 +57,62 @@ function Update () {
 	}
 }
 
+function OnApplicationFocus(focusStatus : boolean) {
+    if(focusStatus){
+        ResetButton();
+    }
+}
+
+function ResetButton(){
+    renderer.material.mainTexture = startTex;
+}
+
 function OnMouseDown(){
-	if(FBScript.fbActive == false && mainCameraScript.hasUsername == true /* && gpgScript.gpgActive == false*/){
-		audio.PlayOneShot(audioClick);
-		if(gameObject.CompareTag("Shop")){
-			Application.LoadLevel("LemonadeStand");
-		}
-		if(gameObject.CompareTag("Quit")){
-			Application.LoadLevel("MainScreen");
-		}
-		if(gameObject.CompareTag("FacebookButton")){
-			FBScript.ToggleLogin();
-		}
-		if(gameObject.CompareTag("TwitterButton")){
-			Application.LoadLevel("demo");
-		}
-		if(gameObject.CompareTag("GoogleButton")){		
-			FBScript.InitLeaderBoard();
-		}
-		if(gameObject.CompareTag("Tutorial")){
-			PlayerPrefs.SetInt("currentlevel",0);
-			mainCameraScript.SlideLoadScreenIn();
-		}		
-		if(gameObject.CompareTag("Rate")){
-			//Application.OpenURL("https://play.google.com/store/apps/details?id=com.TrickBow.NoGirlsAllowed");
-			Application.OpenURL("amzn://apps/android?p=com.TrickBow.NoGirlsAllowed");
-		}		
-	}
+    if(FBScript.fbActive == false && mainCameraScript.hasUsername == true /* && gpgScript.gpgActive == false*/){
+        audio.PlayOneShot(audioClick);
+        renderer.material.mainTexture = pressedTex;
+        if(gameObject.CompareTag("Shop")){
+            Application.LoadLevel("LemonadeStand");
+        }
+        if(gameObject.CompareTag("Quit")){
+            Application.LoadLevel("MainScreen");
+        }
+        if(gameObject.CompareTag("FacebookButton")){
+            FBScript.ToggleLogin();
+        }
+        if(gameObject.CompareTag("TwitterButton")){
+            Application.LoadLevel("demo");
+        }
+        if(gameObject.CompareTag("GoogleButton")){		
+            FBScript.InitLeaderBoard();
+        }
+        if(gameObject.CompareTag("Tutorial")){
+            PlayerPrefs.SetInt("currentlevel",0);
+            mainCameraScript.SlideLoadScreenIn();
+        }		
+        if(gameObject.CompareTag("Rate")){
+            //Application.OpenURL("https://play.google.com/store/apps/details?id=com.TrickBow.NoGirlsAllowed");
+            Application.OpenURL("amzn://apps/android?p=com.TrickBow.NoGirlsAllowed");
+        }		
+    }
+}
+function SetPressedTexture(){
+    if(gameObject.CompareTag("Quit")){
+        pressedTex = Resources.Load("images/InsideFort/QuitPressed");
+    }
+    if(gameObject.CompareTag("Tutorial")){
+        pressedTex = Resources.Load("images/InsideFort/TutorialPressed");
+    }		
+    if(gameObject.CompareTag("Rate")){
+        pressedTex = Resources.Load("images/InsideFort/RatePressed");
+    }
+    if(gameObject.CompareTag("Shop")){
+        pressedTex = Resources.Load("images/InsideFort/ShopPressed");
+    }
+    if(gameObject.CompareTag("FacebookButton")){
+        pressedTex = Resources.Load("images/buttons/facebookPressed");
+    }
+    if(gameObject.CompareTag("GoogleButton")){	
+        pressedTex = Resources.Load("images/buttons/GrayLBPressed");
+    }
 }

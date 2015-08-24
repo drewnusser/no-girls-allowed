@@ -65,7 +65,7 @@ namespace Unibill.Impl {
             var records = new string[] {
                 platform == BillingPlatform.AppleAppStore ? config.iOSSKU : config.macAppStoreSKU,
                 item.LocalIds[platform],
-                item.LocalIds[platform], // This is the 'reference' field that is used to refer to the product within iTunes connect.
+                item.name, // This is the 'reference' field that is used to refer to the product within iTunes connect.
                 item.PurchaseType == PurchaseType.Consumable ? "Consumable" : "Non-Consumable",
                 "yes",
                 item.platformBundles[BillingPlatform.AppleAppStore].getString("appleAppStorePriceTier"),

@@ -28,11 +28,6 @@ public class UnibillInjector {
 		return new UnityLogger ();
 	}
 
-
-	public static IUtil GetUtil() {
-		return new UnityUtil ();
-	}
-
 	public static IEditorUtil GetEditorUtil() {
 		return new UnityEditorUtil ();
 	}

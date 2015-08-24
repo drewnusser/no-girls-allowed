@@ -57,7 +57,7 @@ namespace Unibill.Impl {
         public List<PurchasableItem> inventory = new List<PurchasableItem>();
         public List<VirtualCurrency> currencies = new List<VirtualCurrency>();
 
-        public UnibillConfiguration (string json, RuntimePlatform runtimePlatform, ILogger logger) {
+        public UnibillConfiguration (string json, RuntimePlatform runtimePlatform, ILogger logger, List<ProductDefinition> runtimeProducts = null) {
             this.logger = logger;
             var root = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(json);
             this.iOSSKU = root.getString("iOSSKU");
@@ -89,10 +89,16 @@ namespace Unibill.Impl {
                 case RuntimePlatform.WP8Player:
                     CurrentPlatform = BillingPlatform.WindowsPhone8;
                 break;
+                    #if UNITY_5
+                case RuntimePlatform.WSAPlayerARM:
+                case RuntimePlatform.WSAPlayerX64:
+                case RuntimePlatform.WSAPlayerX86:
+                    #else
                 case RuntimePlatform.MetroPlayerARM:
                 case RuntimePlatform.MetroPlayerX64:
                 case RuntimePlatform.MetroPlayerX86:
-                    CurrentPlatform = BillingPlatform.Windows8_1;
+                #endif
+                CurrentPlatform = BillingPlatform.Windows8_1;
                 break;
 				#endif
                 case RuntimePlatform.OSXEditor:
@@ -108,6 +114,17 @@ namespace Unibill.Impl {
             foreach (var kvp in items) {
                 var item = new PurchasableItem(kvp.Key, (Dictionary<string, object>)kvp.Value, CurrentPlatform);
                 inventory.Add(item);
+            }
+
+            if (null != runtimeProducts) {
+                foreach (var def in runtimeProducts) {
+                    var hash = new Dictionary<string, object> ();
+                    hash.Add ("@purchaseType", def.Type.ToString());
+                    var item = new PurchasableItem (def.PlatformSpecificId, hash, CurrentPlatform);
+                    if (!inventory.Exists (x => x.Id == item.Id)) {
+                        inventory.Add (item);
+                    }
+                }
             }
 
             loadCurrencies(root);
@@ -159,7 +176,12 @@ namespace Unibill.Impl {
             {
                 var hash = new Dictionary<string, object>();
                 foreach (var currency in currencies) {
-                    hash.Add(currency.currencyId, currency.mappings);
+                    // MiniJson conversion.
+                    var convertedMappings = new Dictionary<string, object>();
+                    foreach (var item in currency.mappings) {
+                        convertedMappings.Add(item.Key, item.Value);
+                    }
+                    hash.Add(currency.currencyId, convertedMappings);
                 }
                 result.Add("currencies", hash);
             }

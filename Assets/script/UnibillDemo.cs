@@ -1,22 +1,26 @@
+
 //-----------------------------------------------------------------
 //  Copyright 2013 Alex McAusland and Ballater Creations
 //  All rights reserved
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using UnityEngine;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Unibill.Demo;
+using Unibill.Impl;
 
 /// <summary>
 /// An example of basic Unibill functionality.
 /// </summary>
 [AddComponentMenu("Unibill/UnibillDemo")]
 public class UnibillDemo : MonoBehaviour {
-	
+
 	float native_width = 1280.0f;
 	float native_height = 720.0f;
-    private ComboBox box;
+    private Unibill.Demo.ComboBox box;
     private GUIContent[] comboBoxList;
     private GUIStyle listStyle;
     private int selectedItemIndex;
@@ -95,7 +99,7 @@ public class UnibillDemo : MonoBehaviour {
 	public Texture facebookShareTex;
 	public Texture facebookShareGrayTex;
 
-	void Start () {
+    void Start () {
 		muted = PlayerPrefs.GetInt("muted");
 		if(muted == 1){
 			AudioListener.volume = 0.0f;
@@ -120,7 +124,6 @@ public class UnibillDemo : MonoBehaviour {
 		numSpreadCards = PlayerPrefs.GetInt ("SpreadCard");
 		numTimeCards = PlayerPrefs.GetInt ("TimeCard");
 		usernameGUIStyle.fontSize = 34;
-
         if (UnityEngine.Resources.Load ("unibillInventory.json") == null) {
             Debug.LogError("You must define your purchasable inventory within the inventory editor!");
             this.gameObject.SetActive(false);
@@ -133,13 +136,14 @@ public class UnibillDemo : MonoBehaviour {
         Unibiller.onPurchaseCancelled += onCancelled;
 	    Unibiller.onPurchaseFailed += onFailed;
 		Unibiller.onPurchaseCompleteEvent += onPurchased;
+        Unibiller.onPurchaseDeferred += onDeferred;
 
         // Now we're ready to initialise Unibill.
         Unibiller.Initialise();
 
         initCombobox();
     }
-    
+
     /// <summary>
     /// This will be called when Unibill has finished initialising.
     /// </summary>
@@ -158,7 +162,7 @@ public class UnibillDemo : MonoBehaviour {
     /// This will be called when a purchase completes.
     /// </summary>
 	private void onPurchased(PurchaseEvent e) {
-        Debug.Log("Purchase OK: " + e.PurchasedItem.Id);
+		Debug.Log("Purchase OK: " + e.PurchasedItem.Id);
 		Debug.Log(string.Format ("{0} has now been purchased {1} times.", e.PurchasedItem.name, Unibiller.GetPurchaseCount(e.PurchasedItem)));
 
 		if(e.PurchasedItem.name == "$1000"){
@@ -222,6 +226,20 @@ public class UnibillDemo : MonoBehaviour {
     private void onCancelled(PurchasableItem item) {
         Debug.Log("Purchase cancelled: " + item.Id);
     }
+
+    /// <summary>
+    /// iOS Specific.
+    /// This is called as part of Apple's 'Ask to buy' functionality,
+    /// when a purchase is requested by a minor and referred to a parent
+    /// for approval.
+    /// 
+    /// When the purchase is approved or rejected, the normal purchase events
+    /// will fire.
+    /// </summary>
+    /// <param name="item">Item.</param>
+    private void onDeferred(PurchasableItem item) {
+        Debug.Log ("Purchase deferred blud: " + item.Id);
+    }
     
     /// <summary>
     /// This will be called is an attempted purchase fails.
@@ -231,7 +249,7 @@ public class UnibillDemo : MonoBehaviour {
     }
 
     private void initCombobox() {
-        box = new ComboBox();
+        box = new Unibill.Demo.ComboBox();
         items = Unibiller.AllPurchasableItems;
         comboBoxList = new GUIContent[items.Length];
         for (int t = 0; t < items.Length; t++) {
@@ -279,7 +297,7 @@ public class UnibillDemo : MonoBehaviour {
 		}
     }
 
-	void OnGUI () {
+    void OnGUI () {
 		float rx = Screen.width / native_width;
 		float ry = Screen.height / native_height;
 		GUI.matrix = Matrix4x4.TRS(new Vector3(0,0,0), Quaternion.identity, new Vector3(rx,ry,1));
@@ -315,9 +333,9 @@ public class UnibillDemo : MonoBehaviour {
 			}
 		}
 
-		/*if(GUI.Button(new Rect(1030, 520, 300, 220), restorePurchasesTex, myGUIStyle)){
+		if(GUI.Button(new Rect(1030, 520, 300, 220), restorePurchasesTex, myGUIStyle)){
 			Unibiller.restoreTransactions();
-		}*/
+		}
 
 		scrollPosition = GUI.BeginScrollView (new Rect (320,160,640,480), scrollPosition, new Rect (0, 0, 640, 1400), false, true);
 		
@@ -409,98 +427,8 @@ public class UnibillDemo : MonoBehaviour {
 			}
 			itemCounter++;
 		}
-		/*
-		//$1000
-		GUI.Label(new Rect(0, 100, 500, 50), items[0].name, headerGUIStyle);
-		GUI.Label(new Rect(0, 150, 500, 50), items[0].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 100, 500, 50), items[0].localizedPriceString, myGUIStyle);
-		if (GUI.Button (new Rect(420, 80, 80, 80), buyButtonTex, myGUIStyle)) {
-			Unibiller.initiatePurchase(items[0]);
-		}
-		//$5000
-		GUI.Label(new Rect(360, 240, 500, 50), items[2].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 270, 500, 50), items[2].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 250, 500, 50), items[2].localizedPriceString, myGUIStyle);
-		if (GUI.Button (new Rect(760, 230, 65, 65), buyButtonTex, myGUIStyle)) {
-			Unibiller.initiatePurchase(items[2]);
-		}
-		//$10000
-		GUI.Label(new Rect(360, 310, 500, 50), items[3].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 340, 500, 50), items[3].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 320, 500, 50), items[3].localizedPriceString, myGUIStyle);
-		if (GUI.Button (new Rect(760, 300, 65, 65), buyButtonTex, myGUIStyle)) {
-			Unibiller.initiatePurchase(items[3]);
-		}
-		//Premium
-		GUI.Label(new Rect(360, 380, 500, 50), items[6].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 410, 500, 50), items[6].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 390, 500, 50), items[6].localizedPriceString, myGUIStyle);
-		if(unlockedPremium == 1){
-			GUI.DrawTexture(new Rect(760, 370, 65, 65), buyButtonGrayTex, ScaleMode.ScaleToFit, true, 1.0f);
-			GUI.DrawTexture(new Rect(830, 370, 65, 65), checkMarkTex, ScaleMode.ScaleToFit, true, 1.0f);
-		}else{
-			if (GUI.Button (new Rect(760, 370, 65, 65), buyButtonTex, myGUIStyle)) {
-				Unibiller.initiatePurchase(items[6]);
-				if(Unibiller.GetPurchaseCount(items[6]) > 0){
-					unlockedPremium = 1;
-				}
-			}
-		}
-		//Binoculars
-		GUI.Label(new Rect(360, 450, 500, 50), items[5].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 480, 500, 50), items[5].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 460, 500, 50), items[5].localizedPriceString, myGUIStyle);
-		if(unlockedBinoculars == 1){
-			GUI.DrawTexture(new Rect(760, 440, 65, 65), buyButtonGrayTex, ScaleMode.ScaleToFit, true, 1.0f);
-			GUI.DrawTexture(new Rect(830, 440, 65, 65), checkMarkTex, ScaleMode.ScaleToFit, true, 1.0f);
-		}else{
-			if (GUI.Button (new Rect(760, 440, 65, 65), buyButtonTex, myGUIStyle)) {
-				Unibiller.initiatePurchase(items[5]);
-			}
-			if(Unibiller.GetPurchaseCount(items[5]) > 0){
-				unlockedBinoculars = 1;
-			}
-		}
-		//Rosebush
-		GUI.Label(new Rect(360, 520, 500, 50), items[4].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 550, 500, 50), items[4].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 530, 500, 50), items[4].localizedPriceString, myGUIStyle);
-		if(unlockedRosebush == 1){
-			GUI.DrawTexture(new Rect(760, 510, 65, 65), buyButtonGrayTex, ScaleMode.ScaleToFit, true, 1.0f);
-			GUI.DrawTexture(new Rect(830, 510, 65, 65), checkMarkTex, ScaleMode.ScaleToFit, true, 1.0f);
-		}else{
-			if (GUI.Button (new Rect(760, 510, 65, 65), buyButtonTex, myGUIStyle)) {
-				Unibiller.initiatePurchase(items[4]);
-			}
-			if(Unibiller.GetPurchaseCount(items[4]) > 0){
-				unlockedRosebush = 1;
-			}
-		}
-		//Couch
-		GUI.Label(new Rect(360, 590, 500, 50), items[1].name, headerGUIStyle);
-		GUI.Label(new Rect(360, 620, 500, 50), items[1].description, centerGUIStyle);
-		GUI.Label(new Rect(830, 600, 500, 50), items[1].localizedPriceString, myGUIStyle);
-		if(unlockedCouch == 1){
-			GUI.DrawTexture(new Rect(760, 580, 65, 65), buyButtonGrayTex, ScaleMode.ScaleToFit, true, 1.0f);
-			GUI.DrawTexture(new Rect(830, 580, 65, 65), checkMarkTex, ScaleMode.ScaleToFit, true, 1.0f);
-		}else{
-			if (GUI.Button (new Rect(760, 580, 65, 65), buyButtonTex, myGUIStyle)) {
-				Unibiller.initiatePurchase(items[1]);
-			}
-			if(Unibiller.GetPurchaseCount(items[1]) > 0){
-				unlockedCouch = 1;
-			}
-		}
-		*/
 		// End the scroll view that we began above.
 		GUI.EndScrollView ();
-
-
-
-		/*
-        if (GUI.Button (new Rect (Screen.width / 2.0f, Screen.height - Screen.width / 6.0f, Screen.width / 2.0f, Screen.width / 6.0f), "Restore transactions")) {
-            Unibiller.restoreTransactions();
-        }*/
 
         // Draw the purchase names for our various purchasables.
         /*int start = 160;
@@ -529,18 +457,20 @@ public class UnibillDemo : MonoBehaviour {
 			//FB Share Button
 			if(FBScript.fbLoggedIn == false){
 				GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Share it with your friends by signing in to Facebook.", headerGUIStyle);
-				if(GUI.Button(new Rect((native_width/2 - 200), 375, 400, 100), facebookLoginTex, myGUIStyle)){
+                if (GUI.Button(new Rect((native_width / 2 - 200), 350, 500, 250), facebookLoginTex, myGUIStyle))
+                {
 					FBScript.CallFBLogin();
 				};		
 			}else{
 				if(FBScript.fbLoggedIn == true && FBScript.fbPosted == false){
 					GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Tell your friends all about it with Facebook!", headerGUIStyle);
-					if(GUI.Button(new Rect((native_width/2) - 200, 375, 400, 100), facebookShareTex, myGUIStyle)){
+                    if (GUI.Button(new Rect((native_width / 2) - 200, 350, 500, 250), facebookShareTex, myGUIStyle))
+                    {
 						FBScript.BragAboutItem(itemString);
 					};
 				}else{
 					GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Congrats, you've shared it with your friends.", headerGUIStyle);
-					GUI.DrawTexture(new Rect((native_width/2) - 200, 375, 400, 100), facebookShareGrayTex);
+                    GUI.DrawTexture(new Rect((native_width / 2) - 200, 350, 500, 250), facebookShareGrayTex);
 				}
 			}
 		}

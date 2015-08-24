@@ -13,7 +13,7 @@ namespace Unibill.Impl {
 
         IStoreKitPlugin getStorekit();
 		IRawSamsungAppsBillingService getSamsung();
-		IHTTPClient getHTTPClient();
         ILevelLoadListener getLevelLoadListener();
+        IHTTPClient getHTTPClient(IUtil util);
     }
 }

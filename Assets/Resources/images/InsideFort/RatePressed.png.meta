@@ -1,6 +1,7 @@
 fileFormatVersion: 2
 guid: a3ee9bb4b87d8e44bbc69eedc49f855b
 TextureImporter:
+  fileIDToRecycleName: {}
   serializedVersion: 2
   mipmaps:
     mipMapMode: 0
@@ -21,7 +22,7 @@ TextureImporter:
   generateCubemap: 0
   seamlessCubemap: 0
   textureFormat: -1
-  maxTextureSize: 256
+  maxTextureSize: 512
   textureSettings:
     filterMode: 1
     aniso: -1

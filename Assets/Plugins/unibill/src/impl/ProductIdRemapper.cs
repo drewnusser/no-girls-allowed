@@ -28,8 +28,8 @@ namespace Unibill.Impl {
             genericToPlatformSpecificIds = new Dictionary<string, string>();
             platformSpecificToGenericIds = new Dictionary<string, string>();
             foreach (PurchasableItem item in db.inventory) {
-                genericToPlatformSpecificIds.Add(item.Id, item.LocalId);
-                platformSpecificToGenericIds.Add(item.LocalId, item.Id);
+                genericToPlatformSpecificIds[item.Id] = item.LocalId;
+                platformSpecificToGenericIds[item.LocalId] = item.Id;
             }
         }
 

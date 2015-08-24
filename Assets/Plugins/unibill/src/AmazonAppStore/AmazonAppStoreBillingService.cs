@@ -36,7 +36,7 @@ namespace Unibill.Impl {
             amazon.initiateItemDataRequest(remapper.getAllPlatformSpecificProductIds());
         }
 
-        public void purchase (string item) {
+        public void purchase (string item, string developerPayload) {
             if (unknownAmazonProducts.Contains (item)) {
                 callback.logError(UnibillError.AMAZONAPPSTORE_ATTEMPTING_TO_PURCHASE_PRODUCT_NOT_RETURNED_BY_AMAZON, item);
                 callback.onPurchaseFailedEvent(item);
@@ -76,7 +76,8 @@ namespace Unibill.Impl {
             foreach (var identifier in products.Keys) {
                 var item = remapper.getPurchasableItemFromPlatformSpecificId(identifier.ToString());
                 Dictionary<string, object> details = (Dictionary<string, object>)products[identifier];
-                
+
+                PurchasableItem.Writer.setAvailable (item, true);
                 PurchasableItem.Writer.setLocalizedPrice(item, details["price"].ToString());
                 PurchasableItem.Writer.setLocalizedTitle(item, (string) details["localizedTitle"]);
                 PurchasableItem.Writer.setLocalizedDescription(item, (string) details["localizedDescription"]);
@@ -93,8 +94,6 @@ namespace Unibill.Impl {
                     callback.logError(UnibillError.AMAZONAPPSTORE_GETITEMDATAREQUEST_MISSING_PRODUCT, product.Id, remapper.mapItemIdToPlatformSpecificId(product));
                 }
             }
-
-            callback.onSetupComplete(true);
         }
 
         private void onUserIdRetrieved (string userId) {
@@ -123,25 +122,37 @@ namespace Unibill.Impl {
 
             string productId = (string) response ["productId"];
             string token = (string) response ["purchaseToken"];
-            callback.onPurchaseSucceeded (productId, token);
+            string transactionId = (string)response ["transactionId"];
+            callback.onPurchaseSucceeded (productId, token, transactionId);
         }
 
         public void onPurchaseUpdateFailed () {
             logger.LogWarning("AmazonAppStoreBillingService: onPurchaseUpdate() failed.");
         }
 
+        private bool finishedSetup;
         public void onPurchaseUpdateSuccess (string json) {
             Dictionary<string, object> response = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(json);
 
             var restored = response.get<List<object>> ("restored");
             foreach (Dictionary<string, object> restoredItem in restored) {
-                callback.onPurchaseSucceeded (restoredItem.getString ("sku"), restoredItem.getString ("receipt"));
+                callback.onPurchaseSucceeded (restoredItem.getString ("sku"), restoredItem.getString ("receipt"), restoredItem.getString("transactionId"));
             }
 
             var revoked = response.get<List<object>> ("revoked");
             foreach (string revokedItem in revoked) {
                 callback.onPurchaseRefundedEvent (revokedItem);
             }
+
+            if (!finishedSetup) {
+                finishedSetup = true;
+                callback.onSetupComplete (true);
+            }
+        }
+
+        public void finishTransaction (string transactionId)
+        {
+            amazon.finishTransaction (transactionId);
         }
     }
 }

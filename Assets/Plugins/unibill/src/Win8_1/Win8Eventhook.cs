@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_METRO
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,3 +20,4 @@ class Win8Eventhook : MonoBehaviour {
         }
     }
 }
+#endif

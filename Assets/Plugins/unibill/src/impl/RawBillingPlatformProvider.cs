@@ -9,40 +9,61 @@ using Uniject.Impl;
 namespace Unibill.Impl {
     class RawBillingPlatformProvider : IRawBillingPlatformProvider {
 
+        #if UNITY_ANDROID
         private UnibillConfiguration config;
-
+        #endif
+        private GameObject gameObject;
         public RawBillingPlatformProvider(UnibillConfiguration config) {
+            #if UNITY_ANDROID
             this.config = config;
+            #endif
+            this.gameObject = new GameObject ();
         }
 
         public IRawGooglePlayInterface getGooglePlay() {
+            #if UNITY_ANDROID
             return new RawGooglePlayInterface();
+            #else
+            throw new NotImplementedException();
+            #endif
         }
 
         public IRawAmazonAppStoreBillingInterface getAmazon() {
+            #if UNITY_ANDROID
             return new RawAmazonAppStoreBillingInterface(config);
+            #else
+            throw new NotImplementedException();
+            #endif
         }
 
         public IStoreKitPlugin getStorekit() {
-            if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.IPhonePlayer) {
-                return new StoreKitPluginImpl();
-            }
-
-            return new OSXStoreKitPluginImpl();
+            #if UNITY_IOS || UNITY_STANDALONE_OSX
+            return gameObject.AddComponent<StoreKitPluginImpl> ();
+            #else
+            throw new NotImplementedException();
+            #endif
         }
 
 		public IRawSamsungAppsBillingService getSamsung() {
 			return new RawSamsungAppsBillingInterface ();
 		}
 
-		public IHTTPClient getHTTPClient() {
-			GameObject g = new GameObject ();
-			return g.AddComponent<HTTPClient> ();
-		}
-
+        private ILevelLoadListener listener;
         public Uniject.ILevelLoadListener getLevelLoadListener ()
         {
-            return new GameObject().AddComponent<UnityLevelLoadListener>();
+            if (null == listener) {
+                listener = gameObject.AddComponent<UnityLevelLoadListener> ();
+            }
+            return listener;
+        }
+
+        private IHTTPClient client;
+        public IHTTPClient getHTTPClient (IUtil util)
+        {
+            if (null == client) {
+                client = new HTTPClient (util);
+            }
+            return client;
         }
     }
 }

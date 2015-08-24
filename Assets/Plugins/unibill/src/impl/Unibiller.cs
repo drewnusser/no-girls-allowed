@@ -4,10 +4,13 @@
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using System.Collections.Generic;
+using System.IO;
 using Unibill;
 using Unibill.Impl;
 using Uniject;
 using Uniject.Impl;
+using UnityEngine;
 
 public enum UnibillState {
     SUCCESS,
@@ -53,11 +56,21 @@ public class Unibiller {
     public static event Action<PurchasableItem> onPurchaseFailed;
 
     /// <summary>
+    /// iOS Specific.
+    /// Occurs when parental controls are enabled and a request to purchase is sent to a parent for approval.
+    /// If the purchase is approved, the onPurchaseComplete event will fire at some later point.
+    /// Otherwise the onPurchaseFailed event will fire at some later point.
+    /// </summary>
+    public static event Action<PurchasableItem> onPurchaseDeferred;
+
+    /// <summary>
     /// Occurs when the specified purchase was refunded.
     /// Unibill will automatically update the transaction database for the <c>PurchasableItem</c> by
     /// decrementing the purchase count.
     /// </summary>
     public static event Action<PurchasableItem> onPurchaseRefunded;
+
+#pragma warning disable 67
 
     /// <summary>
     /// Occurs when a call to Unibiller.restoreTransactions completed.
@@ -96,13 +109,25 @@ public class Unibiller {
     /// Before calling this method, ensure you have subscribed to onBillerReady to
     /// ensure you receive Unibill's initialisation response.
     /// This method should be called once as soon as your Application launches.
+    /// 
+    /// runtimeProducts is an optional parameter that allows you to tell Unibill about additional
+    /// products to those defined in your inventory.
+    /// 
+    /// You can opt to use runtimeProducts exclusively if you choose.
     /// </summary>
-    public static void Initialise () {
+    public static void Initialise (List<ProductDefinition> runtimeProducts = null) {
         if (Unibiller.biller == null) {
-            var mgr = new RemoteConfigManager(new UnityResourceLoader(), new UnityPlayerPrefsStorage(), new UnityLogger(), UnityEngine.Application.platform);
+            var mgr = new RemoteConfigManager(new UnityResourceLoader(), new UnityPlayerPrefsStorage(), new UnityLogger(), UnityEngine.Application.platform, runtimeProducts);
             var config = mgr.Config;
-            _internal_doInitialise(new BillerFactory(new UnityResourceLoader(), new UnityLogger(), new UnityPlayerPrefsStorage(), new RawBillingPlatformProvider(config), config, new UnityUtil()).instantiate());
+            var o = new GameObject ();
+            UnityEngine.Object.DontDestroyOnLoad (o);
+            var util = o.AddComponent<UnibillUnityUtil> ();
+            var factory = new BillerFactory (new UnityResourceLoader (), new UnityLogger (), new UnityPlayerPrefsStorage (), new RawBillingPlatformProvider (config), config, util);
+            Unibiller.biller = factory.instantiate ();
+            _internal_hook_events(Unibiller.biller, factory);
         }
+
+        biller.Initialise ();
     }
 
     /// <summary>
@@ -165,43 +190,33 @@ public class Unibiller {
     /// </summary>
     public static PurchasableItem GetPurchasableItemById(string unibillPurchasableId) {
         if (null != biller) {
-            return biller.InventoryDatabase.getItemById(unibillPurchasableId);
+            return biller.InventoryDatabase.getItemById (unibillPurchasableId);
         }
 
         return null;
     }
 
     /// <summary>
-    /// Get all the purchase receipts that Unibill has received for the specified
-    /// <c>PurchasableItem</c>.
-    /// NOTE: Purchase receipts are not saved to persistent storage by Unibill.
-    /// If you want to use receipts for verification purposes, you must save them yourself
-    /// following a purchase.
-    /// If an item has never been purchased, this method will return an empty array.
-    /// </summary>
-    public static string[] GetAllPurchaseReceipts (PurchasableItem forItem) {
-        if (null != biller) {
-            return biller.getReceiptsForPurchasable(forItem);
-        }
-
-        return new string[0];
-    }
-
-    /// <summary>
     /// Initiate purchasing of the specified PurchasableItem.
     /// </summary>
-    public static void initiatePurchase (PurchasableItem purchasable) {
+    /// <param name="developerPayload">
+    /// Optional and relevant only to Google Play.
+    /// </param>
+    public static void initiatePurchase (PurchasableItem purchasable, string developerPayload = "") {
         if (null != biller) {
-            biller.purchase(purchasable);
+            biller.purchase(purchasable, developerPayload);
         }
     }
 
     /// <summary>
     /// Initiate purchasing of the PurchasableItem with specified Id.
     /// </summary>
-    public static void initiatePurchase (string purchasableId) {
+    /// <param name="developerPayload">
+    /// Optional and relevant only to Google Play.
+    /// </param>
+    public static void initiatePurchase (string purchasableId, string developerPayload = "") {
         if (null != biller) {
-            biller.purchase(purchasableId);
+            biller.purchase(purchasableId, developerPayload);
         }
     }
 
@@ -291,8 +306,7 @@ public class Unibiller {
     /// Visible only for unit testing.
     /// Do NOT call this method.
     /// </summary>
-    public static void _internal_doInitialise (Biller biller) {
-        Unibiller.biller = biller;
+    public static void _internal_hook_events (Biller biller, BillerFactory factory) {
         biller.onBillerReady += (success) => {
             if (onBillerReady != null) {
                 if (success) {
@@ -302,15 +316,13 @@ public class Unibiller {
                 }
             }
         };
-        
 
         biller.onPurchaseCancelled += _onPurchaseCancelled;
         biller.onPurchaseComplete += _onPurchaseComplete;
         biller.onPurchaseFailed += _onPurchaseFailed;
+        biller.onPurchaseDeferred += _onPurchaseDeferred;
         biller.onPurchaseRefunded += _onPurchaseRefunded;
         biller.onTransactionsRestored += _onTransactionsRestored;
-
-        biller.Initialise();
     }
 
 	private static void _onPurchaseCancelled(PurchasableItem item) {
@@ -334,6 +346,12 @@ public class Unibiller {
 			onPurchaseFailed (item);
 		}
 	}
+
+    private static void _onPurchaseDeferred(PurchasableItem item) {
+        if (null != onPurchaseDeferred) {
+            onPurchaseDeferred(item);
+        }
+    }
 
 	private static void _onPurchaseRefunded(PurchasableItem item) {
 		if (null != onPurchaseRefunded) {

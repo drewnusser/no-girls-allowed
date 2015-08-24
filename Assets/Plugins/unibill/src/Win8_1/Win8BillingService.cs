@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_METRO
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,47 +12,38 @@ namespace Unibill.Impl {
     /// </summary>
     class Win8_1BillingService : IBillingService, IWindowsIAPCallback {
 
-        #if UNITY_METRO
-        private IWindowsIAP wp8;
+        private IWindowsIAP win8;
         private IBillingServiceCallback callback;
         private UnibillConfiguration db;
         private TransactionDatabase tDb;
         private ProductIdRemapper remapper;
         private ILogger logger;
         private HashSet<string> unknownProducts = new HashSet<string>();
-        #endif
 
-        public Win8_1BillingService(IWindowsIAP wp8,
+        public Win8_1BillingService(IWindowsIAP win8,
                                  UnibillConfiguration config,
                                  ProductIdRemapper remapper,
                                  TransactionDatabase tDb,
                                  ILogger logger) {
-            #if UNITY_METRO
-            this.wp8 = wp8;
+            this.win8 = win8;
             this.db = config;
             this.tDb = tDb;
             this.remapper = remapper;
             this.logger = logger;
-            #endif
         }
 
         public void initialise(IBillingServiceCallback biller) {
-            #if UNITY_METRO
             this.callback = biller;
             init(0);
-            #endif
         }
 
         private void init(int delay) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnUIThread(() => {
-                wp8.Initialise(this, delay);
+                win8.Initialise(this, delay);
             }, false);
-            #endif
         }
 
-        public void purchase(string item) {
-            #if UNITY_METRO
+        public void purchase(string item, string developerPayload) {
             if (unknownProducts.Contains(item)) {
                 callback.logError(UnibillError.WIN_8_1_ATTEMPTING_TO_PURCHASE_PRODUCT_NOT_RETURNED_BY_MICROSOFT, item);
                 callback.onPurchaseFailedEvent(item);
@@ -59,35 +51,27 @@ namespace Unibill.Impl {
             }
 
             UnityEngine.WSA.Application.InvokeOnUIThread(() => {
-                wp8.Purchase(item);
+                win8.Purchase(item);
             }, false);
-            #endif
         }
 
         public void restoreTransactions() {
-            #if UNITY_METRO
             enumerateLicenses();
             callback.onTransactionsRestoredSuccess();
-            #endif
         }
 
         public void enumerateLicenses() {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnUIThread(() => {
-                wp8.EnumerateLicenses();
+                win8.EnumerateLicenses();
             }, false);
-            #endif
         }
 
         public void logError(string error) {
-            #if UNITY_METRO
             // Uncomment to get diagnostics printed on screen.
             logger.LogError(error);
-            #endif
         }
 
         public void OnProductListReceived(Product[] products) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 if (products.Length == 0) {
                     callback.logError(UnibillError.WIN_8_1_NO_PRODUCTS_RETURNED);
@@ -102,6 +86,7 @@ namespace Unibill.Impl {
                         productsReceived.Add(product.Id);
                         var item = remapper.getPurchasableItemFromPlatformSpecificId(product.Id);
 
+                        PurchasableItem.Writer.setAvailable (item, true);
                         PurchasableItem.Writer.setLocalizedPrice(item, product.Price);
                         PurchasableItem.Writer.setLocalizedTitle(item, product.Title);
                         PurchasableItem.Writer.setLocalizedDescription(item, product.Description);
@@ -124,37 +109,29 @@ namespace Unibill.Impl {
                 enumerateLicenses();
                 callback.onSetupComplete(true);
             }, false);
-            #endif
         }
 
         public void log(string message) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 logger.Log(message);
             }, false);
-            #endif
         }
 
         public void OnPurchaseFailed(string productId, string error) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 logger.LogError("Purchase failed: {0}, {1}", productId, error);
                 callback.onPurchaseFailedEvent(productId);
             }, false);
-            #endif
         }
 
         public void OnPurchaseCancelled(string productId) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 callback.onPurchaseCancelledEvent(productId);
             }, false);
-            #endif
         }
 
         private static int count;
-        public void OnPurchaseSucceeded(string productId, string receipt) {
-            #if UNITY_METRO
+        public void OnPurchaseSucceeded(string productId, string receipt, string tranId) {
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 logger.LogError("PURCHASE SUCCEEDED!:{0}", count++);
                 if (!remapper.canMapProductSpecificId(productId)) {
@@ -164,29 +141,23 @@ namespace Unibill.Impl {
                 var details = remapper.getPurchasableItemFromPlatformSpecificId(productId);
                 switch (details.PurchaseType) {
                     case PurchaseType.Consumable:
-                        callback.onPurchaseSucceeded(productId, receipt);
+                        callback.onPurchaseSucceeded(productId, receipt, tranId);
                         break;
                     case PurchaseType.NonConsumable:
                     case PurchaseType.Subscription:
                         var item = remapper.getPurchasableItemFromPlatformSpecificId(productId);
                         // We should only provision non consumables if they're not owned.
                         if (0 == tDb.getPurchaseHistory(item)) {
-                            callback.onPurchaseSucceeded(productId, receipt);
+                            callback.onPurchaseSucceeded(productId, receipt, tranId);
                         }
                         break;
                 }
             }, false);
-            #endif
-        }
-
-        public void OnPurchaseSucceeded(string productId) {
-            this.OnPurchaseSucceeded(productId, string.Empty);
         }
 
         // When using an incorrect product id:
         // "Exception from HRESULT: 0x805A0194"
         public void OnProductListError(string message) {
-            #if UNITY_METRO
             UnityEngine.WSA.Application.InvokeOnAppThread(() => {
                 if (message.Contains("801900CC")) {
                     callback.logError(UnibillError.WIN_8_1_APP_NOT_KNOWN);
@@ -198,7 +169,14 @@ namespace Unibill.Impl {
                     init(3000);
                 }
             }, false);
-            #endif
+        }
+
+        public void finishTransaction (string transactionId)
+        {
+            UnityEngine.WSA.Application.InvokeOnUIThread(() => {
+                this.win8.FinaliseTransaction(transactionId);
+            }, false);
         }
     }
 }
+#endif

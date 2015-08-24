@@ -4,6 +4,8 @@
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using System.Collections.Generic;
+using Unibill.Impl;
 using Uniject;
 
 /// <summary>
@@ -12,6 +14,8 @@ using Uniject;
 public class TransactionDatabase {
     private IStorage storage;
     private ILogger logger;
+    private const string TRANSACTION_SET_KEY = "com.outlinegames.unibill.transactionlog";
+    private List<object> recentTransactionIdentifiers;
 
     public string UserId { get; set; }
 
@@ -19,19 +23,38 @@ public class TransactionDatabase {
         this.storage = storage;
         this.logger = logger;
         this.UserId = "default";
+        var transactionSet = storage.GetString (TRANSACTION_SET_KEY, "[]");
+        recentTransactionIdentifiers = transactionSet.arrayListFromJson ();
     }
 
     public int getPurchaseHistory (PurchasableItem item) {
         return storage.GetInt(getKey(item.Id), 0);
     }
 
-    public void onPurchase (PurchasableItem item) {
+    public bool recordPurchase (PurchasableItem item, string transactionId) {
         int previousCount = getPurchaseHistory (item);
         if (item.PurchaseType != PurchaseType.Consumable && previousCount != 0) {
             logger.LogWarning("Apparently multi purchased a non consumable:{0}", item.Id);
-            return;
+            return false;
         }
+
+        // Consumables have additional de duplication logic.
+        if (item.PurchaseType == PurchaseType.Consumable && transactionId != null) {
+            // If we've seen this before, we shouldn't record it again.
+            if (recentTransactionIdentifiers.Contains (transactionId)) {
+                logger.Log ("Transaction {0} already recorded.", transactionId);
+                return false;
+            }
+                
+            if (recentTransactionIdentifiers.Count > 20) {
+                recentTransactionIdentifiers.RemoveAt (0);
+            }
+            recentTransactionIdentifiers.Add (transactionId);
+            storage.SetString (TRANSACTION_SET_KEY, MiniJSON.jsonEncode (recentTransactionIdentifiers));
+        }
+
         storage.SetInt(getKey(item.Id), previousCount + 1);
+        return true;
     }
 
     public void clearPurchases(PurchasableItem item) {

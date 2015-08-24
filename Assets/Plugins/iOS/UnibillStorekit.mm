@@ -1,35 +1,116 @@
 #import "UnibillStorekit.h"
+#if UNIBILLOSX
+#import "Base64.h"
+#endif
 
 @implementation EBPurchase
 
-#define UNITY_GAMEOBJECT_NAME "AppleAppStoreCallbackMonoBehaviour"
+// The max time we wait in between retrying failed SKProductRequests.
+static const int MAX_REQUEST_PRODUCT_RETRY_DELAY = 60;
 
+// Track our accumulated delay.
+int delayInSeconds = 2;
 
--(void) pollRequestProductData {
+-(NSString*) getAppReceipt {
     
-    self.retrievedProductData = false;
-    [self.requestCondition lock];
-    while (!self.retrievedProductData) {
-        self.receivedRequestProductsResponse = false;
-        
-        NSLog(@"Unibill: Attempting to fetch Storekit product data...");
-        // Initiate a product request of the Product ID.
-        self.request = [[SKProductsRequest alloc] initWithProductIdentifiers:productIds];
-        self.request.delegate = self;
-        [self.request start];
-        
-        // Wait for signal.
-        while (!self.receivedRequestProductsResponse) {
-            [self.requestCondition wait];
+    NSBundle* bundle = [NSBundle mainBundle];
+    if ([bundle respondsToSelector:@selector(appStoreReceiptURL)]) {
+        NSURL *receiptURL = [bundle appStoreReceiptURL];
+        if ([[NSFileManager defaultManager] fileExistsAtPath:[receiptURL path]]) {
+            NSData *receipt = [NSData dataWithContentsOfURL:receiptURL];
+            
+#if UNIBILLOSX
+            // The base64EncodedStringWithOptions method was only added in OSX 10.9.
+            NSString* result = [receipt base64EncodedString];
+#else
+            NSString* result = [receipt base64EncodedStringWithOptions:0];
+#endif
+            
+            return result;
         }
-        
-        [NSThread sleepForTimeInterval:2];
     }
     
-    [self.requestCondition unlock];
+    NSLog(@"Unibill: No App Receipt found!");
+    return @"";
 }
 
+-(void) UnibillSendMessage:(NSString*) subject payload:(NSString*) payload {
+    messageCallback(subject.UTF8String, payload.UTF8String, @"".UTF8String);
+}
 
+-(void) UnibillSendMessage:(NSString*) subject payload:(NSString*) payload receipt:(NSString*) receipt {
+    messageCallback(subject.UTF8String, payload.UTF8String, receipt.UTF8String);
+}
+
+-(void) setCallback:(UnibillSendMessageCallback)callback {
+    messageCallback = callback;
+}
+
+// Retrieve a receipt for the transaction, which will either
+// be the old style transaction receipt on <= iOS 6,
+// or the App Receipt in OSX and iOS 7+.
+-(NSString*) selectReceipt:(SKPaymentTransaction*) transaction {
+#if UNIBILLOSX
+    return [self getAppReceipt];
+#else
+    float version = [[[UIDevice currentDevice] systemVersion] floatValue];
+    if (version < 7) {
+        if (nil == transaction) {
+            return @"";
+        }
+        NSString* receipt;
+        receipt = [[NSString alloc] initWithData:transaction.transactionReceipt encoding: NSUTF8StringEncoding];
+        
+        return receipt;
+    } else {
+        return [self getAppReceipt];
+    }
+#endif
+}
+
+// Handle a new or restored purchase transaction by informing Unity.
+- (void)onTransactionSucceeded:(SKPaymentTransaction*)transaction {
+    NSString* transactionId = transaction.transactionIdentifier;
+    
+    // This should never happen according to Apple's docs, but it does!
+    if (nil == transactionId) {
+        // Make something up, allowing us to identifiy the transaction when finishing it.
+        transactionId = [[NSUUID UUID] UUIDString];
+        NSLog(@"Unibill: missing transaction Identifier!");
+    }
+    
+    // Item was successfully purchased or restored.
+    NSMutableDictionary* dic;
+    dic = [[NSMutableDictionary alloc] init];
+    [dic setObject:transaction.payment.productIdentifier forKey:@"productId"];
+    [dic setObject:transactionId forKey:@"transactionIdentifier"];
+    
+    NSData* data;
+    data = [NSJSONSerialization dataWithJSONObject:dic options:0 error:nil];
+    NSString* result;
+    result = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    
+    if (nil == [pendingTransactions objectForKey:transactionId]) {
+        [pendingTransactions setObject:transaction forKey:transactionId];
+    }
+    
+    [self UnibillSendMessage:@"onProductPurchaseSuccess" payload:result receipt:[self selectReceipt:transaction]];
+}
+
+// Called back by managed code when the tranaction has been logged.
+-(void) finishTransaction:(NSString *)transactionIdentifier {
+    NSLog(@"Unibill: finishTransaction");
+    SKPaymentTransaction* transaction = [pendingTransactions objectForKey:transactionIdentifier];
+    if (nil != transaction) {
+        NSLog(@"Unibill: finishing transaction %@", transactionIdentifier);
+        [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
+        [pendingTransactions removeObjectForKey:transactionIdentifier];
+    } else {
+        NSLog(@"Unibill: Transaction %@ not found!", transactionIdentifier);
+    }
+}
+
+// Request information about our products from Apple.
 -(bool) requestProducts:(NSSet*)paramIds
 {
     productIds = [[NSSet alloc] initWithSet:paramIds];
@@ -37,10 +118,8 @@
         
         NSLog(@"Unibill: requestProducts:%@", productIds);
         if ([SKPaymentQueue canMakePayments]) {
-            // Yes, In-App Purchase is enabled on this device.
-            // Proceed to fetch available In-App Purchase items.
-            NSThread *mythread = [[NSThread alloc] initWithTarget:self selector:@selector(pollRequestProductData) object:nil];
-            [mythread start];
+            // Start an immediate poll.
+            [self initiateProductPoll:0];
             
             return YES;
             
@@ -53,8 +132,22 @@
     }
 }
 
+// Execute a product metadata retrieval request via GCD.
+-(void) initiateProductPoll:(int) delayInSeconds
+{
+    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, delayInSeconds * NSEC_PER_SEC);
+    dispatch_after(popTime, dispatch_get_main_queue(), ^(void) {
+        NSLog(@"Requesting product data...");
+        request = [[SKProductsRequest alloc] initWithProductIdentifiers:productIds];
+        request.delegate = self;
+        [request start];
+    });
+}
+
+// Called by managed code when a user requests a purchase.
 -(bool) purchaseProduct:(NSString*)requestedProductId
 {
+    // Look up our corresponding product.
     SKProduct* requestedProduct = nil;
     for (SKProduct* product in validProducts) {
         if ([product.productIdentifier isEqualToString:requestedProductId]) {
@@ -68,17 +161,7 @@
         NSLog(@"Unibill purchaseProduct: %@", requestedProduct.productIdentifier);
         
         if ([SKPaymentQueue canMakePayments]) {
-            
-            // Yes, In-App Purchase is enabled on this device.
-            // Proceed to purchase In-App Purchase item.
-            
-            // Assign a Product ID to a new payment request.
             SKPayment *paymentRequest = [SKPayment paymentWithProduct:requestedProduct];
-            
-            // Assign an observer to monitor the transaction status.
-            [[SKPaymentQueue defaultQueue] addTransactionObserver:self];
-            
-            // Request a purchase of the product.
             [[SKPaymentQueue defaultQueue] addPayment:paymentRequest];
             
             return YES;
@@ -91,31 +174,23 @@
         
     } else {
         NSString* message = [NSString stringWithFormat:@"Unknown product identifier:%@", requestedProductId];
-        UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductPurchaseFailed", message.UTF8String);
+        [self UnibillSendMessage:@"onProductPurchaseFailed" payload:message];
         return YES;
     }
 }
 
--(bool) restorePurchase
+// Initiate a request to Apple to restore previously made purchases.
+-(void) restorePurchases
 {
     NSLog(@"Unibill restorePurchase");
-    
-    if ([SKPaymentQueue canMakePayments]) {
-        // Yes, In-App Purchase is enabled on this device.
-        // Proceed to restore purchases.
-        
-        // Assign an observer to monitor the transaction status.
-        [[SKPaymentQueue defaultQueue] addTransactionObserver:self];
-        
-        // Request to restore previous purchases.
-        [[SKPaymentQueue defaultQueue] restoreCompletedTransactions];
-        
-        return YES;
-        
-    } else {
-        // Notify user that In-App Purchase is Disabled.
-        return NO;
-    }
+    [[SKPaymentQueue defaultQueue] restoreCompletedTransactions];
+}
+
+// A transaction observer should be added at startup (by managed code)
+// and maintained for the life of the app, since transactions can
+// be delivered at any time.
+-(void) addTransactionObserver {
+    [[SKPaymentQueue defaultQueue] addTransactionObserver:self];
 }
 
 #pragma mark -
@@ -124,17 +199,18 @@
 // Store Kit returns a response from an SKProductsRequest.
 - (void)productsRequest:(SKProductsRequest *)request didReceiveResponse:(SKProductsResponse *)response {
     
-    [self.requestCondition lock];
-    
-	// Parse the received product info.
-	//self.validProduct = nil;
-    self.retrievedProductData = true;
-	int count = [response.products count];
-	if (count>0) {
+    // Parse the received product info.
+    //self.validProduct = nil;
+    NSUInteger count = [response.products count];
+    if (count>0) {
         NSLog(@"Unibill: productsRequest:didReceiveResponse:%@", response.products);
         // Record our products.
         validProducts = [[NSArray alloc] initWithArray:response.products];
         NSMutableDictionary* dic = [[NSMutableDictionary alloc] init];
+        
+        NSMutableDictionary* products = [[NSMutableDictionary alloc] init];
+        [dic setObject:products forKey:@"products"];
+        [dic setObject:[self selectReceipt:nil]  forKey:@"appReceipt"];
         
         for (SKProduct* product in validProducts) {
             NSMutableDictionary* entry = [[NSMutableDictionary alloc] init];
@@ -144,7 +220,6 @@
             [numberFormatter setNumberStyle:NSNumberFormatterCurrencyStyle];
             [numberFormatter setLocale:product.priceLocale];
             NSString *formattedString = [numberFormatter stringFromNumber:product.price];
-            [numberFormatter release];
             
             if (NULL != product.price) {
                 [entry setObject:product.price forKey:@"priceDecimal"];
@@ -180,157 +255,90 @@
                 [entry setObject:product.localizedDescription forKey:@"localizedDescription"];
             }
             
-            [dic setObject:entry forKey:product.productIdentifier];
+            [products setObject:entry forKey:product.productIdentifier];
         }
         
         NSData *data = [NSJSONSerialization dataWithJSONObject:dic options:0 error:nil];
         NSString* result = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-        UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductListReceived", [result UTF8String]);
-        [result release];
-	} else {
+        
+        [self UnibillSendMessage:@"onProductListReceived" payload:result];
+    } else {
         if (0 == [response.invalidProductIdentifiers count]) {
             // It seems we got no response at all.
-            self.retrievedProductData = false;
         } else {
             // Call back to Unity - fail
-            UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductListReceived", "");
+            [self UnibillSendMessage:@"onProductListReceived" payload:@""];
         }
     }
     
-    // Send signal.
-    self.receivedRequestProductsResponse = true;
-    [self.requestCondition signal];
-    [self.requestCondition unlock];
 }
 
 
 #pragma mark -
 #pragma mark SKPaymentTransactionObserver Methods
-
+// A product metadata retrieval request failed.
+// We handle it by retrying at an exponentially increasing interval.
 - (void)request:(SKRequest *)request didFailWithError:(NSError *)error {
-    NSLog(@"Unibill: SKProductRequest::didFailWithError");
-    [self.requestCondition lock];
-    self.retrievedProductData = false;
+    delayInSeconds = MIN(MAX_REQUEST_PRODUCT_RETRY_DELAY, 2 * delayInSeconds);
+    NSLog(@"Unibill: SKProductRequest::didFailWithError: %ld, %@. Unibill will retry in %i seconds", (long)error.code, error.description, delayInSeconds);
     
-    // Send signal to our polling loop.
-    self.receivedRequestProductsResponse = true;
-    [self.requestCondition signal];
-    [self.requestCondition unlock];
+    [self initiateProductPoll:delayInSeconds];
 }
 
-- (void)requestDidFinish:(SKRequest *)request {
-    self.request = nil;
+- (void)requestDidFinish:(SKRequest *)req {
+    request = nil;
 }
 
 // The transaction status of the SKPaymentQueue is sent here.
 - (void)paymentQueue:(SKPaymentQueue *)queue updatedTransactions:(NSArray *)transactions {
     NSLog(@"Unibill: updatedTransactions");
-	for(SKPaymentTransaction *transaction in transactions) {
-		switch (transaction.transactionState) {
+    for(SKPaymentTransaction *transaction in transactions) {
+        switch (transaction.transactionState) {
                 
-			case SKPaymentTransactionStatePurchasing:
-				// Item is still in the process of being purchased
-				break;
-                
-			case SKPaymentTransactionStatePurchased:
-            case SKPaymentTransactionStateRestored:
-				// Item was successfully purchased or restored.
-                NSMutableDictionary* dic;
-                dic = [[NSMutableDictionary alloc] init];
-                [dic setObject:transaction.payment.productIdentifier forKey:@"productId"];
-                
-                NSString* receipt;
-                receipt = [[NSString alloc] initWithData:transaction.transactionReceipt encoding: NSUTF8StringEncoding];
-                
-                [dic setObject:receipt forKey:@"receipt"];
-                
-                NSData* data;
-                data = [NSJSONSerialization dataWithJSONObject:dic options:0 error:nil];
-                NSString* result;
-                result = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-                
-                UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductPurchaseSuccess", result.UTF8String);
-                
-                [receipt release];
-                [dic release];
-                
-				// After customer has successfully received purchased content,
-				// remove the finished transaction from the payment queue.
-				[[SKPaymentQueue defaultQueue] finishTransaction: transaction];
+            case SKPaymentTransactionStatePurchasing:
+                // Item is still in the process of being purchased
                 break;
                 
-			case SKPaymentTransactionStateFailed:
-				// Purchase was either cancelled by user or an error occurred.
+            case SKPaymentTransactionStatePurchased:
+            case SKPaymentTransactionStateRestored: {
+                [self onTransactionSucceeded:transaction];
+                break;
+            }
+            case SKPaymentTransactionStateDeferred:
+                NSLog(@"Unibill: purchaseDeferred");
+                [self UnibillSendMessage:@"onProductPurchaseDeferred" payload:transaction.payment.productIdentifier];
                 
-                NSString* errorCode = [NSString stringWithFormat:@"%d",transaction.error.code];
-				if (transaction.error.code != SKErrorPaymentCancelled) {
+                break;
+            case SKPaymentTransactionStateFailed:
+                // Purchase was either cancelled by user or an error occurred.
+                
+                NSString* errorCode = [NSString stringWithFormat:@"%ld",(long)transaction.error.code];
+                if (transaction.error.code != SKErrorPaymentCancelled) {
                     NSLog(@"Unibill: purchaseFailed: %@", errorCode);
-                    UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductPurchaseFailed", transaction.payment.productIdentifier.UTF8String);
-				} else {
-                    NSLog(@"Unibill: purchaseFailed: %@", errorCode);
-                    UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductPurchaseCancelled", transaction.payment.productIdentifier.UTF8String);
+                    [self UnibillSendMessage:@"onProductPurchaseFailed" payload:transaction.payment.productIdentifier];
+                } else {
+                    NSLog(@"Unibill: purchase cancelled: %@", errorCode);
+                    [self UnibillSendMessage:@"onProductPurchaseCancelled" payload:transaction.payment.productIdentifier];
                 }
                 
-				// Finished transactions should be removed from the payment queue.
-				[[SKPaymentQueue defaultQueue] finishTransaction: transaction];
-				break;
-		}
-	}
+                // Finished transactions should be removed from the payment queue.
+                [[SKPaymentQueue defaultQueue] finishTransaction: transaction];
+                break;
+        }
+    }
 }
 
 // Called when one or more transactions have been removed from the queue.
 - (void)paymentQueue:(SKPaymentQueue *)queue removedTransactions:(NSArray *)transactions
 {
-    NSLog(@"Unibill removedTransactions");
-    
-    if (transactions.count == 0) {
-        // Release the transaction observer since transaction is finished/removed.
-        [[SKPaymentQueue defaultQueue] removeTransactionObserver:self];
-    }
+    // Nothing to do here.
 }
 
 // Called when SKPaymentQueue has finished sending restored transactions.
 - (void)paymentQueueRestoreCompletedTransactionsFinished:(SKPaymentQueue *)queue {
     
     NSLog(@"Unibill paymentQueueRestoreCompletedTransactionsFinished");
-    
-    if ([queue.transactions count] == 0) {
-        // Queue does not include any transactions, so either user has not yet made a purchase
-        // or the user's prior purchase is unavailable, so notify app (and user) accordingly.
-        
-        NSLog(@"Unibill restore queue.transactions count == 0");
-        
-        // Release the transaction observer since no prior transactions were found.
-        [[SKPaymentQueue defaultQueue] removeTransactionObserver:self];
-        
-    } else {
-        // Queue does contain one or more transactions, so return transaction data.
-        // App should provide user with purchased product.
-        
-        for(SKPaymentTransaction *transaction in queue.transactions) {
-            
-            // Item was successfully purchased or restored.
-            NSMutableDictionary* dic;
-            dic = [[NSMutableDictionary alloc] init];
-            [dic setObject:transaction.payment.productIdentifier forKey:@"productId"];
-            
-            NSString* receipt;
-            receipt = [[NSString alloc] initWithData:transaction.transactionReceipt encoding: NSUTF8StringEncoding];
-            [dic setObject:receipt forKey:@"receipt"];
-            
-            NSData* data;
-            data = [NSJSONSerialization dataWithJSONObject:dic options:0 error:nil];
-            NSString* result;
-            result = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-            
-            UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onProductPurchaseSuccess", result.UTF8String);
-            
-            [receipt release];
-            [dic release];
-        }
-    }
-    
-    UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onTransactionsRestoredSuccess", "");
+    [self UnibillSendMessage:@"onTransactionsRestoredSuccess" payload:@""];
 }
 
 // Called if an error occurred while restoring transactions.
@@ -339,8 +347,7 @@
     NSLog(@"restoreCompletedTransactionsFailedWithError");
     // Restore was cancelled or an error occurred, so notify user.
     
-    UnitySendMessage(UNITY_GAMEOBJECT_NAME, "onTransactionsRestoredFail", error.localizedDescription.UTF8String);
-    
+    [self UnibillSendMessage:@"onTransactionsRestoredFail" payload:error.localizedDescription];
 }
 
 
@@ -349,26 +356,12 @@
 - (id)init {
     if ( self = [super init] ) {
         validProducts = nil;
-        self.requestCondition = [[NSCondition alloc] init];
+        pendingTransactions = [[NSMutableDictionary alloc] init];
     }
     return self;
 }
 
-- (void)dealloc
-{
-    [super dealloc];
-}
-
 @end
-
-// Converts C style string to NSString
-NSString* UnibillCreateNSString (const char* string)
-{
-	if (string)
-		return [NSString stringWithUTF8String: string];
-	else
-		return [NSString stringWithUTF8String: ""];
-}
 
 EBPurchase* _instance = NULL;
 
@@ -383,33 +376,46 @@ EBPurchase* _getInstance() {
 // should be surrounded with extern "C" block to conform C function naming rules
 extern "C" {
     
-	bool _storeKitPaymentsAvailable () {
+    bool _unibillPaymentsAvailable () {
         return [SKPaymentQueue canMakePayments];
-	}
-	
-	void _storeKitRequestProductData (const char* productIdentifiers) {
+    }
+    
+    void _unibillInitialise(UnibillSendMessageCallback callback) {
+        [_getInstance() setCallback:callback];
+    }
+    
+    void _unibillFinishTransaction (const char* transactionIdentifier) {
+        NSString* id = [NSString stringWithUTF8String:transactionIdentifier];
+        [_getInstance() finishTransaction:id];
+    }
+    
+    void _unibillRequestProductData (const char* json) {
         NSLog(@"Unibill: requestProductData");
-        NSString* sIds = [NSString stringWithUTF8String:productIdentifiers];
-        NSArray* splits = [[NSArray alloc] init];
-        splits = [sIds componentsSeparatedByString:@","];
-        NSSet* ids = [NSSet setWithArray:splits];
+        NSString* jsonString = [NSString stringWithUTF8String:json];
+        NSData* data = [jsonString dataUsingEncoding:NSUTF8StringEncoding];
+        NSArray* productIds = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+        NSSet* ids = [NSSet setWithArray:productIds];
         [_getInstance() requestProducts:ids];
         
         NSLog(@"Unibill: Traceout: requestProductData");
-	}
-	
-	void _storeKitPurchaseProduct (const char* productId) {
-        NSLog(@"Unibill: _storeKitPurchaseProduct");
-        NSString* str = UnibillCreateNSString(productId);
-        [_getInstance() purchaseProduct:str];
-        NSLog(@"Unibill: Traceout: _storeKitPurchaseProduct");
-	}
-    
-    void _storeKitRestoreTransactions() {
-        NSLog(@"Unibill: _storeKitRestoreTransactions");
-        [_getInstance() restorePurchase];
-        NSLog(@"Unibill: Traceout: _storeKitRestoreTransactions");
     }
-	
+    
+    void _unibillPurchaseProduct (const char* productId) {
+        NSLog(@"Unibill: _unibillPurchaseProduct");
+        NSString* str = [NSString stringWithUTF8String:productId];
+        [_getInstance() purchaseProduct:str];
+        NSLog(@"Unibill: Traceout: _unibillPurchaseProduct");
+    }
+    
+    void _unibillRestoreTransactions() {
+        NSLog(@"Unibill: _unibillRestoreTransactions");
+        [_getInstance() restorePurchases];
+        NSLog(@"Unibill: Traceout: _unibillRestoreTransactions");
+    }
+    
+    void _unibillAddTransactionObserver() {
+        NSLog(@"Unibill: _unibillAddTransactionObserver");
+        [_getInstance() addTransactionObserver];
+    }
 }
 

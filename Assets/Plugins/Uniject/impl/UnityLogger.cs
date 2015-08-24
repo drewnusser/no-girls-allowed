@@ -17,22 +17,31 @@ namespace Uniject.Impl {
 
     	#region ILogger implementation
     	public void Log(string message) {
-            UnityEngine.Debug.Log(formatMessage(message)); // Removed to avoid filling the Unity log. Uncomment to get complete tracing information.
+            UnityEngine.Debug.Log(formatMessageWithPrefix(message)); // Removed to avoid filling the Unity log. Uncomment to get complete tracing information.
     	}
 
         public void Log(string message, object[] args) {
-            Log(string.Format(message, args));
+            Log(safeFormat(message, args));
         }
 
         public void LogError(string message, params object[] formatArgs) {
-            UnityEngine.Debug.LogError(formatMessage(string.Format(message, formatArgs)));
+            UnityEngine.Debug.LogError(formatMessageWithPrefix(safeFormat(message, formatArgs)));
         }
 
-        private string formatMessage (string message) {
+        private string safeFormat(string message, params object[] formatArgs) {
+            try {
+                return string.Format(message, formatArgs);
+            } catch (FormatException f) {
+                Log (f.Data.ToString ());
+            }
+            return message;
+        }
+
+        private string formatMessageWithPrefix (string message) {
             if (prefix == null) {
                 return message;
             }
-            return string.Format("{0}: {1}", prefix, message);
+            return safeFormat("{0}: {1}", prefix, message);
         }
     	#endregion
     }

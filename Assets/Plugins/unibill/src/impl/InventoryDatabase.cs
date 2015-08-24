@@ -4,6 +4,7 @@
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using System.IO;
 using System.Collections;
 using System.Collections.Generic;
 using Uniject;
@@ -57,28 +58,41 @@ public class PurchaseEvent {
 /// Represents an item that may be purchased as an In App Purchase.
 /// </summary>
 public partial class PurchasableItem : IEquatable<PurchasableItem> {
+
+    /// <summary>
+    /// Determine if this item is available to purchase according to 
+    /// the billing subsystem.
+    /// 
+    /// This will be false if the product's identifier is unknown,
+    /// incorrect or otherwise disabled with the billing provider
+    /// (ie Apple, Google et al).
+    /// 
+    /// If this is false, purchase attempts will immediately fail.
+    /// </summary>
+    public bool AvailableToPurchase { get; internal set; }
+
     /// <summary>
     /// A platform independent unique identifier for this PurchasableItem.
     /// 
     /// Ids should be structured similarly to bundle identifiers,
     /// eg com.companyname.productname.
     /// </summary>
-    public string Id { get; set; }
+    public string Id { get; internal set; }
 
     ///
     /// The type of this PurchasableItem; Consumable, Non-Consumable or Subscription.
     ///
-    public PurchaseType PurchaseType { get; set; }
-    
+    public PurchaseType PurchaseType { get; internal set; }
+
     /// <summary>
     /// Name of the item as displayed to users.
     /// </summary>
-    public string name { get; set; }
+    public string name { get; internal set; }
     
     /// <summary>
     /// Description of the item as displayed to users.
     /// </summary>
-    public string description { get; set; }
+    public string description { get; internal set; }
 
     /// <summary>
     /// !!!!DEPRECATED!!!!
@@ -126,12 +140,21 @@ public partial class PurchasableItem : IEquatable<PurchasableItem> {
     /// </summary>
     public string LocalId {
         get {
-			if (string.IsNullOrEmpty (LocalIds [platform])) {
-				return Id;
-			}
+    		if (string.IsNullOrEmpty (LocalIds [platform])) {
+    			return Id;
+    		}
+
             return LocalIds[platform];
         }
     }
+
+    /// <summary>
+    /// The purchase receipt for this item, if owned.
+    /// For consumable purchases, this will be the most recent purchase receipt.
+    /// Consumable receipts are not saved between app restarts.
+    /// Receipts in in JSON format.
+    /// </summary>
+    public string receipt { get; internal set; }
 
     /// <summary>
     /// The platform specific identifiers per billing platform, where specified.
@@ -173,29 +196,33 @@ public partial class PurchasableItem : IEquatable<PurchasableItem> {
         this.isoCurrencySymbol = "USD";
         LocalIds = new Dictionary<BillingPlatform, string>();
         platformBundles = new Dictionary<BillingPlatform, Dictionary<string, object>>();
-        Dictionary<string, object> platforms = (Dictionary<string, object>)hash["platforms"];
-
+        Dictionary<string, object> platforms;
+        if (hash.ContainsKey ("platforms")) {
+            platforms = (Dictionary<string, object>)hash ["platforms"];
+        } else {
+            platforms = new Dictionary<string, object>();
+        }
+    
         foreach (BillingPlatform billingPlatform in Enum.GetValues(typeof(BillingPlatform))) {
-            if (platforms.ContainsKey(billingPlatform.ToString())) {
-                Dictionary<string, object> platformData = (Dictionary<string, object>)platforms[billingPlatform.ToString()];
-                string key = string.Format("{0}.Id", billingPlatform);
-                if (platformData != null && platformData.ContainsKey(key)) {
-                    LocalIds.Add(billingPlatform, (string)platformData[key]);
+            if (platforms.ContainsKey (billingPlatform.ToString ())) {
+                Dictionary<string, object> platformData = (Dictionary<string, object>)platforms [billingPlatform.ToString ()];
+                string key = string.Format ("{0}.Id", billingPlatform);
+                if (platformData != null && platformData.ContainsKey (key)) {
+                    LocalIds.Add (billingPlatform, (string)platformData [key]);
                 }
 
                 if (platformData != null) {
-                    platformBundles[billingPlatform] = platformData;
+                    platformBundles [billingPlatform] = platformData;
                 }
             }
 
-            if (!LocalIds.ContainsKey(billingPlatform)) {
-                LocalIds[billingPlatform] = Id;
+            if (!LocalIds.ContainsKey (billingPlatform)) {
+                LocalIds [billingPlatform] = Id;
             }
-            if (!platformBundles.ContainsKey(billingPlatform)) {
-                platformBundles[billingPlatform] = new Dictionary<string, object>();
+            if (!platformBundles.ContainsKey (billingPlatform)) {
+                platformBundles [billingPlatform] = new Dictionary<string, object> ();
             }
         }
-
     }
 
     public Dictionary<string, object> Serialize() {
@@ -204,7 +231,12 @@ public partial class PurchasableItem : IEquatable<PurchasableItem> {
         result.Add("@purchaseType", PurchaseType.ToString());
         result.Add("name", name);
         result.Add("description", description);
-        result.Add("platforms", platformBundles);
+        // MiniJson doesn't handle enum dictionary keys.
+        var stringPlatforms = new Dictionary<string, object>();
+        foreach (var item in platformBundles) {
+            stringPlatforms.Add(item.Key.ToString(), item.Value);
+        }
+        result.Add("platforms", stringPlatforms);
         return result;
     }
 

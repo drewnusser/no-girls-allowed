@@ -13,6 +13,7 @@ using UnityEngine;
 
 namespace Unibill.Impl {
     public enum BillerState {
+        NOT_INITIALISED,
         INITIALISING,
         INITIALISED,
         INITIALISED_WITH_ERROR,
@@ -32,7 +33,6 @@ namespace Unibill {
         private ILogger logger;
         private HelpCentre help;
         private ProductIdRemapper remapper;
-        private Dictionary<PurchasableItem, List<string>> receiptMap = new Dictionary<PurchasableItem, List<string>>();
 		private CurrencyManager currencyManager;
         public IBillingService billingSubsystem { get; private set; }
 
@@ -43,6 +43,7 @@ namespace Unibill {
         public event Action<PurchasableItem> onPurchaseCancelled;
         public event Action<PurchasableItem> onPurchaseRefunded;
         public event Action<PurchasableItem> onPurchaseFailed;
+        public event Action<PurchasableItem> onPurchaseDeferred;
 
         public BillerState State { get; private set; }
         public List<UnibillError> Errors { get; private set; }
@@ -66,15 +67,22 @@ namespace Unibill {
             this.Errors = new List<UnibillError> ();
             this.remapper = remapper;
 			this.currencyManager = currencyManager;
+            this.State = BillerState.NOT_INITIALISED;
         }
 
         public void Initialise () {
+            if (State == BillerState.INITIALISING) {
+                logError (UnibillError.BILLER_NOT_READY);
+                return;
+            }
+
             if (InventoryDatabase.AllPurchasableItems.Count == 0) {
                 logError(UnibillError.UNIBILL_NO_PRODUCTS_DEFINED);
                 onSetupComplete(false);
                 return;
             }
-            
+
+            State = BillerState.INITIALISING;
             billingSubsystem.initialise(this);
         }
 
@@ -83,7 +91,12 @@ namespace Unibill {
         }
 
         public int getPurchaseHistory (string purchasableId) {
-            return getPurchaseHistory(InventoryDatabase.getItemById(purchasableId));
+            var item = InventoryDatabase.getItemById (purchasableId);
+            if (null == item) {
+                // A warning will already have been logged.
+                return -1;
+            }
+            return getPurchaseHistory(item);
         }
 
 		public decimal getCurrencyBalance(string identifier) {
@@ -98,20 +111,14 @@ namespace Unibill {
             return currencyManager.DebitBalance(identifier, amount);
 		}
 
-        public string[] getReceiptsForPurchasable (PurchasableItem item) {
-            if (receiptMap.ContainsKey (item)) {
-                return receiptMap[item].ToArray();
-            }
-
-            return new string[0];
-        }
-
-        public void purchase (PurchasableItem item) {
+        public void purchase (PurchasableItem item, string developerPayload = "") {
             if (State == BillerState.INITIALISING) {
                 logError (UnibillError.BILLER_NOT_READY);
+                onPurchaseFailed (item);
                 return;
             } else if (State == BillerState.INITIALISED_WITH_CRITICAL_ERROR) {
                 logError (UnibillError.UNIBILL_INITIALISE_FAILED_WITH_CRITICAL_ERROR);
+                onPurchaseFailed (item);
                 return;
             }
 
@@ -122,19 +129,20 @@ namespace Unibill {
 
             if (item.PurchaseType == PurchaseType.NonConsumable && transactionDatabase.getPurchaseHistory (item) > 0) {
                 logError(UnibillError.UNIBILL_ATTEMPTING_TO_PURCHASE_ALREADY_OWNED_NON_CONSUMABLE);
+                onPurchaseFailed (item);
                 return;
             }
             
-            billingSubsystem.purchase(remapper.mapItemIdToPlatformSpecificId(item));
+            billingSubsystem.purchase(remapper.mapItemIdToPlatformSpecificId(item), developerPayload);
             logger.Log("purchase({0})", item.Id);
         }
 
-        public void purchase (string purchasableId) {
+        public void purchase (string purchasableId, string developerPayload = "") {
             PurchasableItem item = InventoryDatabase.getItemById (purchasableId);
             if (null == item) {
                 logger.LogWarning("Unable to purchase unknown item with id: {0}", purchasableId);
             }
-            purchase(item);
+            purchase(item, developerPayload);
         }
 
         public void restoreTransactions () {
@@ -149,35 +157,37 @@ namespace Unibill {
             billingSubsystem.restoreTransactions ();
         }
 
-		public void onPurchaseSucceeded (string id, string receipt) {
+        public void onPurchaseSucceeded (string id, string receipt, string transactionId) {
             if (!verifyPlatformId (id)) {
+                // We still need to close the transaction.
+                billingSubsystem.finishTransaction(transactionId);
                 return;
             }
+            if (null != receipt) {
+                this.onPurchaseReceiptRetrieved (id, receipt);
+            }
+
 			PurchasableItem item = remapper.getPurchasableItemFromPlatformSpecificId (id);
 
-			if (receipt != null && receipt.Length > 0) {
-				// Take a note of the receipt.
-
-				if (!receiptMap.ContainsKey (item)) {
-					receiptMap.Add (item, new List<string> ());
-				}
-
-				receiptMap [item].Add (receipt);
-			}
-				
-			if (item.PurchaseType != PurchaseType.Consumable) {
+			if (item.PurchaseType == PurchaseType.NonConsumable) {
 				if (transactionDatabase.getPurchaseHistory (item) > 0) {
 					logger.Log ("Ignoring multi purchase of non consumable");
+                    billingSubsystem.finishTransaction (transactionId);
 					return;
 				}
 			}
 
-            logger.Log("onPurchaseSucceeded({0})", item.Id);
-            transactionDatabase.onPurchase (item);
-			currencyManager.OnPurchased (item.Id);
-            if (null != onPurchaseComplete) {
-				onPurchaseComplete (new PurchaseEvent(item, receipt));
+            if (transactionDatabase.recordPurchase (item, transactionId)) {
+                currencyManager.OnPurchased (item.Id);
+                if (null != onPurchaseComplete) {
+                    logger.Log("onPurchaseSucceeded {0} {1})", item.Id, transactionId);
+                    onPurchaseComplete (new PurchaseEvent (item, receipt));
+                }
             }
+
+            // We don't put this in a try finally since we want any 
+            // exceptions to prevent the transaction closing.
+            billingSubsystem.finishTransaction (transactionId);
         }
         
         public void onSetupComplete (bool available) {
@@ -198,6 +208,20 @@ namespace Unibill {
                 onPurchaseCancelled(item);
             }
         }
+
+        public void onPurchaseDeferredEvent (string id)
+        {
+            if (!verifyPlatformId (id)) {
+                return;
+            }
+
+            PurchasableItem item = remapper.getPurchasableItemFromPlatformSpecificId(id);
+            logger.Log("onPurchaseDeferredEvent({0})", item.Id);
+            if (onPurchaseDeferred != null) {
+                onPurchaseDeferred(item);
+            }
+        }
+
         public void onPurchaseRefundedEvent (string id) {
             if (!verifyPlatformId (id)) {
                 return;
@@ -242,6 +266,14 @@ namespace Unibill {
             return getPurchaseHistory(item) > 0;
         }
 
+        public void setAppReceipt(string receipt) {
+            foreach (var item in InventoryDatabase.AllPurchasableItems) {
+                if (getPurchaseHistory (item) > 0) {
+                    item.receipt = receipt;
+                }
+            }
+        }
+
         public void onActiveSubscriptionsRetrieved(IEnumerable<string> subscriptions) {
             foreach (var sub in InventoryDatabase.AllSubscriptions) {
                 transactionDatabase.clearPurchases(sub);
@@ -252,7 +284,7 @@ namespace Unibill {
                     logger.LogError("Entitled to unknown subscription: {0}. Ignoring", id);
                     continue;
                 }
-                transactionDatabase.onPurchase(remapper.getPurchasableItemFromPlatformSpecificId(id));
+                transactionDatabase.recordPurchase(remapper.getPurchasableItemFromPlatformSpecificId(id), null);
             }
         }
 
@@ -263,6 +295,13 @@ namespace Unibill {
         public void logError (UnibillError error, params object[] args) {
             Errors.Add(error);
             logger.LogError(help.getMessage(error), args);
+        }
+
+        public void onPurchaseReceiptRetrieved(string platformSpecificItemId, string receipt) {
+            if (remapper.canMapProductSpecificId (platformSpecificItemId)) {
+                var item = remapper.getPurchasableItemFromPlatformSpecificId (platformSpecificItemId);
+                item.receipt = receipt;
+            }
         }
 
         private bool verifyPlatformId (string platformId) {

@@ -1,11 +1,5 @@
 fileFormatVersion: 2
 guid: 5573503f0c80045ba8723c69297f85a8
-labels:
-- amazonappstore
-- billing
-- inapppurchase
-- googleplay
-- storekit
 MonoImporter:
   serializedVersion: 2
   defaultReferences:
@@ -29,14 +23,12 @@ MonoImporter:
   - downArrowTex: {fileID: 2800000, guid: 07c2b42f9231c23449f6de792e8b8675, type: 3}
   - restorePurchasesTex: {fileID: 2800000, guid: c32137124eafad1449885520534b7b13,
       type: 3}
-  - whiteBGTex: {fileID: 2800000, guid: 4a81d160132a7734785848d3c6287eef, type: 3}
+  - whiteBGTex: {fileID: 2800000, guid: eaec60dffad99fc448925c68edbbb2be, type: 3}
   - backButtonTex: {fileID: 2800000, guid: f30192dad875bee46ae51370802b71e7, type: 3}
   - storeBGTex: {fileID: 2800000, guid: 9dd6ba9d0364978479073db8a7e047e1, type: 3}
   - overlayTex: {fileID: 2800000, guid: a12a1b629a7997a4ab113c6abdc259b7, type: 3}
-  - myFont: {fileID: 12800000, guid: 02ef41972b21f194180075dba2917b55, type: 3}
+  - myFont: {fileID: 12800000, guid: 7ec0c3b7932b92f42b08b49f8445251d, type: 3}
   - mySkin: {fileID: 11400000, guid: dd6b7f0ab8fad374ea71569b8ea7bd6a, type: 2}
-  - reader: {instanceID: 0}
-  - cardReader: {instanceID: 0}
   - soundTex: {fileID: 2800000, guid: 45db24acc403af144aa1f300c8701731, type: 3}
   - muteTex: {fileID: 2800000, guid: 84c54ee18e95e654aba1d72c23d800b6, type: 3}
   - bragBGTex: {fileID: 2800000, guid: feb598f478b95b84aa426f3b0d9f3172, type: 3}

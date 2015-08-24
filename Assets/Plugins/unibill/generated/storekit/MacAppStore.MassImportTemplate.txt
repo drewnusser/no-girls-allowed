@@ -1,15 +1,15 @@
 SKU	Product ID	Reference Name	Type	Cleared For Sale	Wholesale Price Tier	Displayed Name	Description	Screenshot Path
-	com.trickbow.ngapremium	com.trickbow.ngapremium	Non-Consumable	yes	1	Unlock Premium Version	Unlock premium (no ads)	
-	com.trickbow.ngabinoculars	com.trickbow.ngabinoculars	Non-Consumable	yes	1	Binoculars	See everyone's health.	
-	com.trickbow.ngarosebush	com.trickbow.ngarosebush	Non-Consumable	yes	1	Rosebush	Standard rosebush - very pokey.	
-	com.outlinegames.swordosx	com.outlinegames.swordosx	Non-Consumable	yes	1	Busted-up Couch	This can really do some damage!	
-	com.trickbow.ngacardcombopack	com.trickbow.ngacardcombopack	Consumable	yes	1	Card Combo Pack	Save $1! Get 3 of each card for only $5.	
-	com.trickbow.ngapowercards	com.trickbow.ngapowercards	Consumable	yes	1	3 Power Cards	Boost the strength of your recruits.	
-	com.trickbow.ngahealthcards	com.trickbow.ngahealthcards	Consumable	yes	1	3 Health Cards	Restore up to 50% of your health.	
-	com.trickbow.ngatimecards	com.trickbow.ngatimecards	Consumable	yes	1	3 Time Cards	Add 2:00 to your time.	
-	com.trickbow.ngaspreadcards	com.trickbow.ngaspreadcards	Consumable	yes	1	3 Spread Cards	Fire 3 weapons at once.	
-	com.trickbow.ngaslowcards	com.trickbow.ngaslowcards	Consumable	yes	1	3 Slow Cards	Slow down the girls.	
-	com.trickbow.ngapopularitycards	com.trickbow.ngapopularitycards	Consumable	yes	1	3 Popularity Cards	Gain Popularity Points twice as fast.	
-	com.outlinegames.100goldcoinsosx	com.outlinegames.100goldcoinsosx	Consumable	yes	33	$1000	$1000 for just $1? What a deal!	
-	com.trickbow.nga5000bucks	com.trickbow.nga5000bucks	Consumable	yes	1	$5000	$5000 for just $5? That's amazing!	
-	com.trickbow.nga10000bucks	com.trickbow.nga10000bucks	Consumable	yes	1	$10000	$10000 for just $10? Are you serious!?	
+	com.trickbow.ngapremium	Unlock Premium Version	Non-Consumable	yes	1	Unlock Premium Version	Unlock premium (no ads)	
+	com.trickbow.ngabinoculars	Binoculars	Non-Consumable	yes	1	Binoculars	See everyone's health.	
+	com.trickbow.ngarosebush	Rosebush	Non-Consumable	yes	1	Rosebush	Standard rosebush - very pokey.	
+	com.outlinegames.swordosx	Busted-up Couch	Non-Consumable	yes	1	Busted-up Couch	This can really do some damage!	
+	com.trickbow.ngacardcombopack	Card Combo Pack	Consumable	yes	1	Card Combo Pack	Save $1! Get 3 of each card for only $5.	
+	com.trickbow.ngapowercards	3 Power Cards	Consumable	yes	1	3 Power Cards	Boost the strength of your recruits.	
+	com.trickbow.ngahealthcards	3 Health Cards	Consumable	yes	1	3 Health Cards	Restore up to 50% of your health.	
+	com.trickbow.ngatimecards	3 Time Cards	Consumable	yes	1	3 Time Cards	Add 2:00 to your time.	
+	com.trickbow.ngaspreadcards	3 Spread Cards	Consumable	yes	1	3 Spread Cards	Fire 3 weapons at once.	
+	com.trickbow.ngaslowcards	3 Slow Cards	Consumable	yes	1	3 Slow Cards	Slow down the girls.	
+	com.trickbow.ngapopularitycards	3 Popularity Cards	Consumable	yes	1	3 Popularity Cards	Gain Popularity Points twice as fast.	
+	com.outlinegames.100goldcoinsosx	$1000	Consumable	yes	33	$1000	$1000 for just $1? What a deal!	
+	com.trickbow.nga5000bucks	$5000	Consumable	yes	1	$5000	$5000 for just $5? That's amazing!	
+	com.trickbow.nga10000bucks	$10000	Consumable	yes	1	$10000	$10000 for just $10? Are you serious!?	

@@ -4,8 +4,10 @@
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using System.Text;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using Uniject;
 using Unibill;
 using Unibill.Impl;
@@ -21,7 +23,9 @@ namespace Unibill.Impl {
         private ProductIdRemapper remapper;
         private UnibillConfiguration db;
         private ILogger logger;
-
+        #if UNITY_ANDROID
+        private RSACryptoServiceProvider cryptoProvider;
+        #endif
         private HashSet<string> unknownAmazonProducts = new HashSet<string>();
 
         public GooglePlayBillingService (IRawGooglePlayInterface rawInterface,
@@ -33,6 +37,9 @@ namespace Unibill.Impl {
             this.remapper = remapper;
             this.db = config;
             this.logger = logger;
+            #if UNITY_ANDROID
+            this.cryptoProvider = PEMKeyLoader.CryptoServiceProviderFromPublicKeyInfo(publicKey);
+            #endif
         }
 
         public void initialise (IBillingServiceCallback callback) {
@@ -65,14 +72,18 @@ namespace Unibill.Impl {
             rawInterface.restoreTransactions();
         }
 
-        public void purchase (string item) {
+        public void purchase (string item, string developerPayload) {
             if (unknownAmazonProducts.Contains (item)) {
                 callback.logError(UnibillError.GOOGLEPLAY_ATTEMPTING_TO_PURCHASE_PRODUCT_NOT_RETURNED_BY_GOOGLEPLAY, item);
                 callback.onPurchaseFailedEvent(item);
                 return;
             }
 
-            rawInterface.purchase(item);
+            var args = new Dictionary<string, object>();
+            args ["productId"] = item;
+            args ["developerPayload"] = developerPayload;
+
+            rawInterface.purchase(MiniJSON.jsonEncode(args));
         }
 
 
@@ -84,8 +95,15 @@ namespace Unibill.Impl {
 
         public void onPurchaseSucceeded(string json) {
             Dictionary<string, object> response = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(json);
-
-            callback.onPurchaseSucceeded ((string)response["productId"], (string) response ["signature"]);
+            var signature = (string) response ["signature"];
+            var productId = (string) response ["productId"];
+            var transactionId = (string)response ["transactionId"];
+            if (!verifyReceipt (signature)) {
+                logger.Log ("Signature is invalid!");
+                onPurchaseFailed (productId);
+                return;
+            }
+            callback.onPurchaseSucceeded (productId, signature, transactionId);
         }
 
         public void onPurchaseCancelled (string item) {
@@ -129,6 +147,7 @@ namespace Unibill.Impl {
                     var item = remapper.getPurchasableItemFromPlatformSpecificId(identifier.ToString());
                     Dictionary<string, object> details = (Dictionary<string, object>)response[identifier];
 
+                    PurchasableItem.Writer.setAvailable (item, true);
                     PurchasableItem.Writer.setLocalizedPrice(item,  details["price"].ToString());
                     PurchasableItem.Writer.setLocalizedTitle(item, (string) details["localizedTitle"]);
                     PurchasableItem.Writer.setLocalizedDescription(item, (string) details["localizedDescription"]);
@@ -164,9 +183,52 @@ namespace Unibill.Impl {
 				if (null != ownedSubscriptions) {
 					callback.onActiveSubscriptionsRetrieved (ownedSubscriptions);
 				}
+
+                var ownedItems = response.getHash ("ownedItems");
+                if (null != ownedItems) {
+                    foreach (var item in ownedItems) {
+                        callback.onPurchaseReceiptRetrieved (item.Key, item.Value.ToString());
+                    }
+                }
 			}
 	        callback.onSetupComplete(true);
 		}
+
+        public void finishTransaction (string transactionId)
+        {
+            rawInterface.finishTransaction(transactionId);
+        }
+
+        private bool verifyReceipt(string receipt) {
+            #if UNITY_ANDROID
+            try {
+                var fields = (Dictionary<string, object>) MiniJSON.jsonDecode (receipt);
+                if (null == fields) {
+                    return false;
+                }
+
+                var base64Signature = fields.getString ("signature");
+                var json = fields.getString ("json");
+
+                if (null == base64Signature || null == json) {
+                    return false;
+                }
+
+                byte[] signature = Convert.FromBase64String(base64Signature);
+                SHA1Managed sha = new SHA1Managed();
+                byte[] data = Encoding.UTF8.GetBytes(json);
+
+                return cryptoProvider.VerifyData(data, sha, signature);
+            } catch (Exception e) {
+                logger.Log ("Validation exception");
+                logger.Log (e.Message);
+                logger.Log (e.StackTrace.ToString ());
+                return false;
+            }
+            #else
+            return true;
+            #endif
+        }
     }
 }
 	

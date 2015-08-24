@@ -192,7 +192,7 @@ function SetObject(unit : GameObject){
 			transform.localScale.x -= 1.6;
 			transform.localScale.y -= 1.6;
 			rigidbody.velocity.y = .5;
-			rigidbody.velocity.x = -21;
+			rigidbody.velocity.x = -21.5;
 			rigidbody.useGravity = true;
 		}
 		if(girlScript.thisGirl == "Witch"){

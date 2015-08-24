@@ -38,29 +38,35 @@ namespace Unibill.Impl {
 
 		public void instantiateAnalytics(Biller biller) {
             if (!string.IsNullOrEmpty (config.UnibillAnalyticsAppId)) {
-                new AnalyticsReporter (biller, config, platformProvider.getHTTPClient (), getStorage (), util, platformProvider.getLevelLoadListener ());
+                new AnalyticsReporter (biller, config, platformProvider.getHTTPClient (util), getStorage (), util, platformProvider.getLevelLoadListener ());
             }
 		}
 
         private IBillingService instantiateBillingSubsystem() {
             switch (config.CurrentPlatform) {
                 case BillingPlatform.AppleAppStore:
-                    return new AppleAppStoreBillingService(config, getMapper(), platformProvider.getStorekit());
+                    return new AppleAppStoreBillingService(config, getMapper(), platformProvider.getStorekit(), util, getLogger());
                 case BillingPlatform.AmazonAppstore:
                     return new AmazonAppStoreBillingService(platformProvider.getAmazon(), getMapper(), config, getTransactionDatabase(), getLogger());
                 case BillingPlatform.GooglePlay:
                     return new GooglePlayBillingService(platformProvider.getGooglePlay(), config, getMapper(), getLogger());
                 case BillingPlatform.MacAppStore:
-                    return new AppleAppStoreBillingService(config, getMapper(), platformProvider.getStorekit());
+                    return new AppleAppStoreBillingService(config, getMapper(), platformProvider.getStorekit(), util, getLogger());
+                #if UNITY_WINRT
                 case BillingPlatform.WindowsPhone8:
-                    var result = new WP8BillingService(unibill.Dummy.Factory.Create(config.WP8SandboxEnabled, GetDummyProducts()), config, getMapper(), getTransactionDatabase(), getLogger());
-                    new GameObject().AddComponent<WP8Eventhook>().callback = result;
+                    var eventHook = new GameObject().AddComponent<WP8Eventhook>();
+                    var result = new WP8BillingService(unibill.Dummy.Factory.Create(config.WP8SandboxEnabled, GetDummyProducts()), config, getMapper(), getTransactionDatabase(), util, getLogger());
+                    eventHook.callback = result;
                     return result;
+                #endif
+                #if UNITY_METRO
                 case BillingPlatform.Windows8_1:
                     var win8 = new Win8_1BillingService(unibill.Dummy.Factory.Create(config.UseWin8_1Sandbox, GetDummyProducts()), config, getMapper(), getTransactionDatabase(), getLogger());
                     new GameObject().AddComponent<Win8Eventhook>().callback = win8;
                     return win8;
-				case BillingPlatform.SamsungApps:
+                #endif
+
+                case BillingPlatform.SamsungApps:
 					return new SamsungAppsBillingService (config, getMapper (), platformProvider.getSamsung (), getLogger ());
             }
 			return new Tests.FakeBillingService(getMapper());

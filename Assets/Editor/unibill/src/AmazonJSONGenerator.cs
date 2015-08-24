@@ -5,7 +5,6 @@
 //-----------------------------------------------------------------
 using System;
 using System.IO;
-using System.Collections;
 using System.Collections.Generic;
 using Unibill;
 using Unibill.Impl;
@@ -21,17 +20,17 @@ public class AmazonJSONGenerator {
         var result = new Dictionary<string, object>();
         foreach (PurchasableItem item in config.AllPurchasableItems) {
             var localId = item.LocalIds [BillingPlatform.AmazonAppstore];
-            result[localId] = purchasableDetailsToHashtable (item);
+            result[localId] = purchasableDetailsToDictionary (item);
         }
 
-        var json = result.nJson();
+        var json = MiniJSON.jsonEncode(result);
 		using (StreamWriter o = new StreamWriter("Assets/Plugins/unibill/resources/amazon.sdktester.json.txt")) {
 			o.Write(json);
 		}
     }
 
-    public Hashtable purchasableDetailsToHashtable (PurchasableItem item) {
-        var dic = new Hashtable();
+    public Dictionary<string, object> purchasableDetailsToDictionary (PurchasableItem item) {
+        var dic = new Dictionary<string, object>();
         dic ["itemType"] = item.PurchaseType == PurchaseType.Consumable ? "CONSUMABLE" : item.PurchaseType == PurchaseType.NonConsumable ? "ENTITLED" : "SUBSCRIPTION";
         dic ["title"] = item.name == null ? string.Empty : item.name;
         dic ["description"] = item.description == null ? string.Empty : item.description;

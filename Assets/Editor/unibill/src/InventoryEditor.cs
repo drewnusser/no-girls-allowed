@@ -16,7 +16,6 @@ using System.Xml.XPath;
 using Unibill;
 using Unibill.Impl;
 using System.Diagnostics;
-using Newtonsoft.Json;
 
 public enum GooglePlayLocale {
     zh_TW,
@@ -112,31 +111,6 @@ public class InventoryEditor : EditorWindow {
         AssetDatabase.ImportAsset(path);
     }
 
-#if UNITY_ANDROID
-    [MenuItem("Window/Unibill/Install Amazon Test client")]   
-    static void root () {
-        Process p = new Process ();
-        
-        string adbLocation = Path.Combine(EditorPrefs.GetString ("AndroidSdkRoot"), "platform-tools/adb");
-        
-        FileInfo adb = new FileInfo (adbLocation);
-        
-        if (!adb.Exists) {
-            adb = new FileInfo(adbLocation + ".exe");
-            if (!adb.Exists) {
-                UnityEngine.Debug.LogError("Unable to find adb. Verify that your Android SDK location is set correctly in Unity.");
-                return;
-            }
-        }
-
-        p.StartInfo.FileName = adb.FullName;
-        string apkPath = new FileInfo(string.Format("Assets{0}Plugins{0}unibill{0}static{0}AmazonSDKTester.apk", Path.DirectorySeparatorChar)).FullName;
-
-		p.StartInfo.Arguments = string.Format("install \"{0}\"", apkPath);
-        p.Start();
-    }
-#endif
-
     private Vector2 scrollPosition = new Vector2();
     void OnGUI () {
 
@@ -174,11 +148,24 @@ public class InventoryEditor : EditorWindow {
         config.macAppStoreSKU = EditorGUILayout.TextField ("Mac App Store SKU:", config.macAppStoreSKU);
 
         EditorGUILayout.EndVertical();
+
+        GUIStyle wrap = new GUIStyle ();
+        wrap.wordWrap = true;
+
+        EditorGUILayout.BeginVertical (GUI.skin.box);
+        EditorGUILayout.LabelField ("Downloadable Content");
+        EditorGUILayout.Space();
+        GUILayout.Label ("Serve paid downloadable content to your users using Unicontent, our fully hosted, secure & reliable subscription service that's built into Unibill.", wrap);
+        EditorGUILayout.Space();
+        if (GUILayout.Button ("Find out more", GUILayout.Width(100))) {
+            Application.OpenURL ("http://www.outlinegames.com/unicontent");
+        }
+        EditorGUILayout.EndVertical ();
+
         EditorGUILayout.BeginVertical (GUI.skin.box);
         EditorGUILayout.LabelField ("Unibill Analytics");
         EditorGUILayout.Space();
-        GUIStyle wrap = new GUIStyle ();
-        wrap.wordWrap = true;
+
         GUILayout.Label("Free analytics of your App's performance. View daily sales, installs & engagement across all platforms, all from one place!", wrap);
         EditorGUILayout.Space ();
         if (GUILayout.Button ("Sign up for free!", GUILayout.Width(100))) {
@@ -216,7 +203,7 @@ public class InventoryEditor : EditorWindow {
 
     private void serialise () {
         using (StreamWriter o = new StreamWriter(InventoryPostProcessor.UNIBILL_JSON_INVENTORY_PATH)) {
-            var json = JsonConvert.SerializeObject(config.Serialize(), Newtonsoft.Json.Formatting.Indented);
+            var json = MiniJSON.jsonEncode(config.Serialize());
             o.Write(json);
         }
 
@@ -276,7 +263,7 @@ public class InventoryEditor : EditorWindow {
 
             if (visible) {
                 item.PurchaseType = (PurchaseType)EditorGUILayout.EnumPopup ("Purchase type:", item.PurchaseType, new GUILayoutOption[0]);
-                item.Id = EditorGUILayout.TextField ("Id:", item.Id);
+                item.Id = EditorGUILayout.TextField ("Unibill Id:", item.Id);
                 item.name = EditorGUILayout.TextField ("Name:", item.name);
                 item.description = EditorGUILayout.TextField ("Description:", item.description);
 
@@ -366,8 +353,8 @@ public class InventoryEditor : EditorWindow {
         public override void onGUI () {
             base.onGUI ();
 			int priceTier = 1;
-			int.TryParse(rootItem.platformBundles[BillingPlatform.AppleAppStore].getString("appleAppStorePriceTier"), out priceTier);
-			rootItem.platformBundles[BillingPlatform.AppleAppStore]["appleAppStorePriceTier"] = EditorGUILayout.IntSlider("Price tier:", priceTier, 0, 85);
+            int.TryParse(rootItem.platformBundles[BillingPlatform.AppleAppStore].getString("appleAppStorePriceTier"), out priceTier);
+            rootItem.platformBundles[BillingPlatform.AppleAppStore]["appleAppStorePriceTier"] = EditorGUILayout.IntSlider("Price tier:", priceTier, 0, 85);
             screenshot = (Texture2D)EditorGUILayout.ObjectField ("Screenshot:", screenshot, typeof(Texture2D), false);
             rootItem.platformBundles[BillingPlatform.AppleAppStore]["screenshotPath"] = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(screenshot));
         }

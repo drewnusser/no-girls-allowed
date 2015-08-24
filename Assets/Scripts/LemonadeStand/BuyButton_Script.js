@@ -15,11 +15,15 @@ var lemonadeZoomButtonScript : LemonadeZoomButton_Script;
 var unitHolderArray : GameObject[];
 var unitLemonadeZoomButtonScript : LemonadeZoomButton_Script;
 var audioChaChing : AudioClip;
+var FBConsole : GameObject;
+var FBScript : InteractiveConsole;
 
 function Start () {
 	lemonadeZoomButtonScript = transform.parent.GetComponentInChildren(LemonadeZoomButton_Script);
 	lemonadeCameraScript = GameObject.FindGameObjectWithTag("MainCamera").GetComponent("LemonadeCamera_Script");
 	unitHolderArray = GameObject.FindGameObjectsWithTag("UnitHolder");
+	FBConsole = GameObject.FindGameObjectWithTag("FacebookConsole");
+	FBScript = FBConsole.GetComponent("InteractiveConsole");
 }
 
 function UpdateUnit(currentUnit : String, unitType : String, currentOrder : int, cost : int, baseUnit : String){
@@ -46,7 +50,8 @@ function UnGrayButton(){
 function OnMouseDown(){
 	try{
 		if(grayedOut == false){
-			Debug.Log("Unlocked: (parent) " + parentUnit);
+		    Debug.Log("Unlocked: (parent) " + parentUnit);
+		    FBScript.fbPosted = false;
 			UnlockItem(parentType, parentOrder, parentUnit);
 			audio.PlayOneShot(audioChaChing);
 		}

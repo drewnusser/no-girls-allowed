@@ -2,10 +2,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Uniject;
 
 namespace Unibill.Impl
 {
-	public class HTTPClient  : MonoBehaviour, IHTTPClient
+    public class HTTPClient : IHTTPClient
 	{
 		private class PostRequest
 		{
@@ -18,16 +19,15 @@ namespace Unibill.Impl
 		}
 		private Queue<PostRequest> events = new Queue<PostRequest>();
 
-		public void Start() {
-			DontDestroyOnLoad (this.gameObject);
-			StartCoroutine ("pump");
+        public HTTPClient(IUtil util) {
+            util.InitiateCoroutine (pump ());
 		}
 
 		public void doPost (string url, params PostParameter[] parameters)
 		{
 			events.Enqueue(new PostRequest(url, parameters));
 		}
-
+            
         private WaitForSeconds wait = new WaitForSeconds(5f);
 		IEnumerator pump() {
 			while(true) {

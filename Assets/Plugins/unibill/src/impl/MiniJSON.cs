@@ -617,9 +617,6 @@ namespace Unibill.Impl {
     	
     	protected static bool serializeValue( object value, StringBuilder builder )
     	{
-    		//Type t = value.GetType();
-    		//UnityEngine.Debug.Log("type: " + t.ToString() + " isArray: " + t.IsArray);
-
     		if( value == null )
     		{
     			builder.Append( "null" );
@@ -636,6 +633,12 @@ namespace Unibill.Impl {
     		{
     			serializeString( Convert.ToString( (char)value ), builder );
     		}
+            else if (value is int) {
+                serializeString(Convert.ToString((int)value), builder);
+            }
+            else if (value is double) {
+                serializeNumber(Convert.ToDouble((double)value), builder);
+            }
     		else if( value is decimal )
     		{
     			serializeString( Convert.ToString( (decimal)value ), builder );
@@ -806,6 +809,15 @@ namespace Unibill.Impl {
     		return MiniJSON.jsonEncode( obj );
     	}
 
+        public static string toJson( this string[] array)
+        {
+            var list = new List<object>();
+            foreach (var s in array) {
+                list.Add(s);
+            }
+
+            return MiniJSON.jsonEncode(list);
+        }
 
         public static List<object> arrayListFromJson(this string json)
     	{

@@ -1,61 +1,138 @@
+#if UNITY_IOS || UNITY_STANDALONE
 //-----------------------------------------------------------------
 //  Copyright 2013 Alex McAusland and Ballater Creations
 //  All rights reserved
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
+using Uniject;
+using AOT;
 
 namespace Unibill.Impl {
-    public class StoreKitPluginImpl : IStoreKitPlugin {
+    public class StoreKitPluginImpl : MonoBehaviour, IStoreKitPlugin {
 
-#if UNITY_IOS
-        [DllImport("__Internal")]
-        private static extern bool _storeKitPaymentsAvailable();
-        
-        [DllImport("__Internal")]
-        private static extern void _storeKitRequestProductData (string productIdentifiers);
-        
-        [DllImport("__Internal")]
-        private static extern void _storeKitPurchaseProduct (string productId);
-        
-        [DllImport("__Internal")]
-        private static extern void _storeKitRestoreTransactions();
-#endif
-        public void initialise(AppleAppStoreBillingService svc) {
-            GameObject host = new GameObject();
-            host.AddComponent<AppleAppStoreCallbackMonoBehaviour>().initialise(svc);
-        }
+        private delegate void UnibillSendMessageCallback(string subject, string payload, string receipt);
 
-        public bool storeKitPaymentsAvailable () {
-            #if UNITY_IOS
-            return _storeKitPaymentsAvailable();
-            #else
-            throw new NotImplementedException();
-            #endif
-        }
-        public void storeKitRequestProductData (string productIdentifiers, string[] productIds) {
-            #if UNITY_IOS
-            _storeKitRequestProductData(productIdentifiers);
-            #else
-            throw new NotImplementedException();
-            #endif
-        }
-        public void storeKitPurchaseProduct (string productId) {
-            #if UNITY_IOS
-            _storeKitPurchaseProduct(productId);
-            #else
-            throw new NotImplementedException();
-            #endif
-        }
-        public void storeKitRestoreTransactions () {
-            #if UNITY_IOS
-            _storeKitRestoreTransactions();
+        #if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+        #else
+        [DllImport("__Internal")]
+        #endif
+        private static extern bool _unibillPaymentsAvailable();
+
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
 #else
-            throw new NotImplementedException();
+        [DllImport("__Internal")]
 #endif
+        private static extern void _unibillInitialise (UnibillSendMessageCallback AsyncCallback);
+        
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+#else
+        [DllImport("__Internal")]
+#endif
+        private static extern void _unibillRequestProductData (string productIdentifiers);
+        
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+#else
+        [DllImport("__Internal")]
+#endif
+        private static extern void _unibillPurchaseProduct (string productId);
+        
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+#else
+        [DllImport("__Internal")]
+#endif
+        private static extern void _unibillRestoreTransactions();
+
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+#else
+        [DllImport("__Internal")]
+#endif
+        private static extern void _unibillAddTransactionObserver();
+
+#if UNITY_STANDALONE_OSX
+        [DllImport("unibillosx")]
+#else
+        [DllImport("__Internal")]
+#endif
+        private static extern void _unibillFinishTransaction(string transactionId);
+
+        private static StoreKitPluginImpl instance;
+        private AppleAppStoreBillingService service;
+        private static IUtil util;
+
+        [MonoPInvokeCallback(typeof(UnibillSendMessageCallback))]
+        private static void MessageCallback(string subject, string payload, string receipt) {
+            util.RunOnMainThread(() => {   
+                instance.processMessage (subject, payload, receipt);
+            });
+        }
+
+        public void initialise(AppleAppStoreBillingService service, IUtil util) {
+            instance = this;
+            this.service = service;
+            StoreKitPluginImpl.util = util;
+            _unibillInitialise (MessageCallback);
+        }
+
+        public bool unibillPaymentsAvailable () {
+            return _unibillPaymentsAvailable();
+        }
+        public void unibillRequestProductData (string payload) {
+            _unibillRequestProductData(payload);
+        }
+        public void unibillPurchaseProduct (string productId) {
+            _unibillPurchaseProduct(productId);
+        }
+        public void unibillRestoreTransactions () {
+            _unibillRestoreTransactions();
+        }
+
+        public void addTransactionObserver () {
+            _unibillAddTransactionObserver();
+        }
+
+        public void finishTransaction (string transactionIdentifier)
+        {
+            _unibillFinishTransaction(transactionIdentifier);
+        }
+
+        private void processMessage(string subject, string payload, string receipt) {
+            switch (subject) {
+            case "onProductListReceived":
+                service.onProductListReceived (payload);
+                break;
+            case "onProductPurchaseSuccess":
+                service.onPurchaseSucceeded (payload, receipt);
+                break;
+            case "onProductPurchaseCancelled":
+                service.onPurchaseCancelled (payload);
+                break;
+            case "onProductPurchaseFailed":
+                service.onPurchaseFailed (payload);
+                break;
+            case "onProductPurchaseDeferred":
+                service.onPurchaseDeferred (payload);
+                break;
+            case "onTransactionsRestoredSuccess":
+                service.onTransactionsRestoredSuccess ();
+                break;
+            case "onTransactionsRestoredFail":
+                service.onTransactionsRestoredFail (payload);
+                break;
+            case "onFailedToRetrieveProductList":
+                service.onFailedToRetrieveProductList ();
+                break;
+            }
         }
     }
 }
-
+#endif

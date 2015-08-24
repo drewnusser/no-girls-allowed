@@ -8,6 +8,7 @@ using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Uniject;
 
 namespace Unibill.Impl {
 
@@ -22,38 +23,42 @@ namespace Unibill.Impl {
         private ProductIdRemapper remapper;
         private HashSet<PurchasableItem> products;
         private HashSet<string> productsNotReturnedByStorekit = new HashSet<string>();
+        private string appReceipt;
+        private ILogger logger;
         public IStoreKitPlugin storekit { get; private set; }
 
-        public AppleAppStoreBillingService(UnibillConfiguration db, ProductIdRemapper mapper, IStoreKitPlugin storekit) {
+        public AppleAppStoreBillingService(UnibillConfiguration db, ProductIdRemapper mapper, IStoreKitPlugin storekit, IUtil util, ILogger logger) {
             this.storekit = storekit;
             this.remapper = mapper;
-            storekit.initialise(this);
+            this.logger = logger;
+            storekit.initialise(this, util);
             products = new HashSet<PurchasableItem>(db.AllPurchasableItems);
         }
 
         public void initialise (IBillingServiceCallback biller) {
             this.biller = biller;
-            bool available = storekit.storeKitPaymentsAvailable ();
+            bool available = storekit.unibillPaymentsAvailable ();
             if (available) {
-                string[] platformSpecificProductIds = remapper.getAllPlatformSpecificProductIds();
-                storekit.storeKitRequestProductData (string.Join (",", platformSpecificProductIds), platformSpecificProductIds);
+                storekit.unibillRequestProductData (remapper.getAllPlatformSpecificProductIds().toJson());
             } else {
                 biller.logError(UnibillError.STOREKIT_BILLING_UNAVAILABLE);
                 biller.onSetupComplete(false);
             }
         }
 
-        public void purchase (string item) {
+        public void purchase (string item, string developerPayload) {
             if (productsNotReturnedByStorekit.Contains (item)) {
                 biller.logError(UnibillError.STOREKIT_ATTEMPTING_TO_PURCHASE_PRODUCT_NOT_RETURNED_BY_STOREKIT, item);
                 biller.onPurchaseFailedEvent(item);
                 return;
             }
-            storekit.storeKitPurchaseProduct(item);
+            storekit.unibillPurchaseProduct(item);
         }
 
+        private bool restoreInProgress;
         public void restoreTransactions () {
-            storekit.storeKitRestoreTransactions();
+            restoreInProgress = true;
+            storekit.unibillRestoreTransactions();
         }
 
         public void onProductListReceived (string productListString) {
@@ -63,7 +68,9 @@ namespace Unibill.Impl {
                 return;
             }
 
-            Dictionary<string, object> response = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(productListString);
+            Dictionary<string, object> responseObject = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(productListString);
+            this.appReceipt = responseObject.getString ("appReceipt");
+            Dictionary<string, object> response = responseObject.getHash ("products");
             HashSet<PurchasableItem> productsReceived = new HashSet<PurchasableItem>();
             foreach (var identifier in response.Keys) {
                 if (!remapper.canMapProductSpecificId (identifier.ToString ())) {
@@ -74,6 +81,7 @@ namespace Unibill.Impl {
                 var item = remapper.getPurchasableItemFromPlatformSpecificId(identifier.ToString());
                 Dictionary<string, object> details = (Dictionary<string, object>)response[identifier];
 
+                PurchasableItem.Writer.setAvailable (item, true);
                 PurchasableItem.Writer.setLocalizedPrice(item, details["price"].ToString());
                 PurchasableItem.Writer.setLocalizedTitle(item, details["localizedTitle"].ToString());
                 PurchasableItem.Writer.setLocalizedDescription(item, details["localizedDescription"].ToString());
@@ -97,13 +105,37 @@ namespace Unibill.Impl {
 
             this.productsNotReturnedByStorekit = new HashSet<string>(productsNotReceived.Select(x => remapper.mapItemIdToPlatformSpecificId(x)));
 
+            // Register our storekit transaction observer.
+            // We must wait until we have initialised to do this.
+            storekit.addTransactionObserver ();
+
+            if (this.appReceipt != null) {
+                biller.setAppReceipt (this.appReceipt);
+            }
+
             // We should complete so long as we have at least one purchasable product.
             biller.onSetupComplete(true);
         }
         
-        public void onPurchaseSucceeded(string data) {
+        public void onPurchaseSucceeded(string data, string receipt) {
             Dictionary<string, object> response = (Dictionary<string, object>)Unibill.Impl.MiniJSON.jsonDecode(data);
-            biller.onPurchaseSucceeded((string) response["productId"], (string) response["receipt"]);
+            this.appReceipt = receipt;
+            var productId = (string)response ["productId"];
+            var transactionId = response.getString ("transactionIdentifier");
+            // If we're restoring, make sure it isn't a consumable.
+            if (restoreInProgress) {
+                if (remapper.canMapProductSpecificId (productId)) {
+                    if (remapper.getPurchasableItemFromPlatformSpecificId (productId).PurchaseType == PurchaseType.Consumable) {
+                        // Silently ignore this consumable.
+                        logger.Log ("Ignoring restore of consumable: " + productId);
+                        // We must close the transaction or storekit will keep sending it to us.
+                        storekit.finishTransaction (transactionId);
+                        return;
+                    }
+                }
+            }
+
+            biller.onPurchaseSucceeded(productId, appReceipt, transactionId);
         }
         
         public void onPurchaseCancelled(string productId) {
@@ -113,18 +145,30 @@ namespace Unibill.Impl {
         public void onPurchaseFailed(string productId) {
             biller.onPurchaseFailedEvent(productId);
         }
+
+        public void onPurchaseDeferred(string productId) {
+            biller.onPurchaseDeferredEvent(productId);
+        }
         
         public void onTransactionsRestoredSuccess() {
+            restoreInProgress = false;
             biller.onTransactionsRestoredSuccess();
         }
         
         public void onTransactionsRestoredFail(string error) {
+            restoreInProgress = false;
             biller.onTransactionsRestoredFail(error);
         }
 
         public void onFailedToRetrieveProductList() {
             biller.logError(UnibillError.STOREKIT_FAILED_TO_RETRIEVE_PRODUCT_DATA);
             biller.onSetupComplete(true); // We should still be able to buy things, assuming they are correctly setup.
+        }
+
+        public void finishTransaction (string transactionId)
+        {
+            logger.Log ("Finishing transaction " + transactionId);
+            storekit.finishTransaction (transactionId);
         }
     }
 }

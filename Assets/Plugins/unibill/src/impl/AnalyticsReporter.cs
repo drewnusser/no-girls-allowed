@@ -10,7 +10,7 @@ namespace Unibill.Impl
 	{
         private const string ANALYTICS_URL = "http://stats.unibiller.com/stats";
 		private const string USER_ID_KEY = "com.outlinegames.unilytics.analytics.userId";
-        private const string UNIBILL_VERSION = "1.5.3";
+        public const string UNIBILL_VERSION = "1.9.2";
 
 		private UnibillConfiguration config;
 		private IHTTPClient client;
@@ -148,7 +148,6 @@ namespace Unibill.Impl
             dic.Add("deviceModel", util.DeviceModel);
             dic.Add("deviceName", util.DeviceName);
             dic.Add("deviceType", util.DeviceType.ToString());
-            dic.Add("deviceId", util.DeviceId);
             dic.Add("os", util.OperatingSystem);
             return dic;
         }

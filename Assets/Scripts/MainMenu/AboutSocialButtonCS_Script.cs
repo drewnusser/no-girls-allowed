@@ -30,9 +30,6 @@ public class AboutSocialButtonCS_Script : MonoBehaviour {
 	bool emailSlidingUp;
 	public GUIStyle emailTextStyle;
 	public GUIStyle headerTextStyle;
-	string fromEmailString = "from@me.com";
-	string subjectString = "About No Girls Allowed...";
-	string bodyString = "Message text...";
 
 	// Use this for initialization
 	void Start () {

@@ -24,7 +24,7 @@
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
 		<fightSpeed>0.08</fightSpeed>
-		<points>15</points>
+		<points>20</points>
 		<walkingTex>images/spritesheets/deedee/deedeeWalking</walkingTex>
 		<fightingTex>images/spritesheets/deedee/deedeeAttack</fightingTex>
 		<fallingTex>images/spritesheets/deedee/deedeeFalling</fallingTex>
@@ -40,7 +40,7 @@
 		<fightoffset>9</fightoffset>
 		<animSpeed>0.03</animSpeed>
 		<fightSpeed>0.1</fightSpeed>
-		<points>25</points>
+		<points>35</points>
 		<walkingTex>images/spritesheets/nerdgirl/nerdWalking</walkingTex>
 		<fightingTex>images/spritesheets/nerdgirl/nerdAttack</fightingTex>
 		<fallingTex>images/spritesheets/nerdgirl/nerdFalling</fallingTex>
@@ -50,13 +50,13 @@
 	<girltype>
 		<name>Fairy</name>
 		<health>120</health>
-		<power>40</power>
+		<power>30</power>
 		<speed>8</speed>
 		<range>12</range>
 		<fightoffset>10</fightoffset>
 		<animSpeed>.03</animSpeed>
 		<fightSpeed>.1</fightSpeed>
-		<points>50</points>
+		<points>60</points>
 		<walkingTex>images/spritesheets/fairy/fairyWalking</walkingTex>
 		<fightingTex>images/spritesheets/fairy/fairyAttack</fightingTex>
 		<fallingTex>images/spritesheets/fairy/fairyFalling</fallingTex>
@@ -73,7 +73,7 @@
 		<secondfightoffset>12</secondfightoffset>
 		<animSpeed>0.03</animSpeed>
 		<fightSpeed>0.1</fightSpeed>
-		<points>80</points>
+		<points>100</points>
 		<walkingTex>images/spritesheets/bertha/berthaWalking</walkingTex>
 		<fightingTex>images/spritesheets/bertha/berthaAttack</fightingTex>
 		<fallingTex>images/spritesheets/bertha/berthaFalling</fallingTex>
@@ -91,7 +91,7 @@
 		<thirdfightoffset>13</thirdfightoffset>
 		<animSpeed>0.02</animSpeed>
 		<fightSpeed>0.1</fightSpeed>
-		<points>150</points>
+		<points>180</points>
 		<walkingTex>images/spritesheets/paratrooper/paraTrooperWalking</walkingTex>
 		<fightingTex>images/spritesheets/paratrooper/paraTrooperAttack</fightingTex>
 		<fallingTex>images/spritesheets/paratrooper/paraTrooperFalling</fallingTex>
@@ -107,7 +107,7 @@
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.005</animSpeed>
 		<fightSpeed>0.1</fightSpeed>
-		<points>250</points>
+		<points>300</points>
 		<walkingTex>images/spritesheets/ellie/ellieWalking</walkingTex>
 		<fightingTex>images/spritesheets/ellie/ellieAttack</fightingTex>
 		<fallingTex>images/spritesheets/ellie/ellieFalling</fallingTex>
@@ -164,8 +164,8 @@
 	</girltype>
 	<girltype>
 		<name>Witch</name>
-		<health>800</health>
-		<power>160</power>
+		<health>600</health>
+		<power>120</power>
 		<speed>16</speed>
 		<range>3</range>
 		<fightoffset>11</fightoffset>

@@ -4,6 +4,7 @@
 //  www.outlinegames.com
 //-----------------------------------------------------------------
 using System;
+using Uniject;
 
 namespace Unibill.Impl {
 
@@ -12,11 +13,13 @@ namespace Unibill.Impl {
     /// </summary>
     public interface IStoreKitPlugin {
 
-        void initialise(AppleAppStoreBillingService callback);
+        void initialise(AppleAppStoreBillingService callback, IUtil util);
 
-        bool storeKitPaymentsAvailable();
-        void storeKitRequestProductData (string productIdentifiers, string[] productIds);
-        void storeKitPurchaseProduct (string productId);
-        void storeKitRestoreTransactions();
+        bool unibillPaymentsAvailable();
+        void unibillRequestProductData (string payload);
+        void unibillPurchaseProduct (string productId);
+        void finishTransaction (string transactionIdentifier);
+        void unibillRestoreTransactions();
+        void addTransactionObserver();
     }
 }

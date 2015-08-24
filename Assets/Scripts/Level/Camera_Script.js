@@ -123,6 +123,12 @@ var pauseQuitTexture : Texture;
 var pauseNextLevelTexture : Texture;
 var pauseBackToFortTexture : Texture;
 var pauseShopTexture : Texture;
+var pauseResumePressedTexture : Texture;
+var pauseRestartPressedTexture : Texture;
+var pauseQuitPressedTexture : Texture;
+var pauseNextLevelPressedTexture : Texture;
+var pauseBackToFortPressedTexture : Texture;
+var pauseShopPressedTexture : Texture;
 var pauseOverlayTexture : Texture;
 var targetTexture : Texture;
 var targetSlideTexture : Texture;
@@ -168,8 +174,11 @@ var preview : GameObject;
 var houseScript : Roof_Script;
 var house : GameObject;
 var hills : GameObject;
+var hills2 : GameObject;
+var grassHolder : GameObject;
 var mountains : GameObject;
 var trail : GameObject;
+var bush : GameObject;
 var fort : GameObject;
 var fortScript : Fort_Script;
 public var zooming : boolean;
@@ -460,8 +469,10 @@ function SetGameObjects(){
 	houseScript = house.GetComponent("Roof_Script");
 	mountains = GameObject.FindGameObjectWithTag("Mountains");
 	hills = GameObject.FindGameObjectWithTag("Hills");
+	hills2 = GameObject.FindGameObjectWithTag("Hills2");
 	fort = GameObject.FindGameObjectWithTag("Fort");
 	fortScript = fort.GetComponent("Fort_Script");
+	bush = GameObject.FindGameObjectWithTag("Bush");
 	yield;
 }
 
@@ -474,7 +485,9 @@ function LoadGirlGenerator(){
 
 function Update () {
 	hills.transform.position.x = transform.position.x * (.1);
-	mountains.transform.position.x = transform.position.x * (.3);
+	hills2.transform.position.x = transform.position.x * (.3);
+	mountains.transform.position.x = transform.position.x * (.4);
+	bush.transform.position.x = transform.position.x * (-.1);
 	
 	if(Input.GetKeyDown(KeyCode.Escape)) {
 		if(!isPaused){
@@ -770,6 +783,12 @@ function LoadPauseTextures(){
 	pauseNextLevelTexture = Resources.Load("images/pause_menu/NextLevel");
 	pauseBackToFortTexture = Resources.Load("images/pause_menu/BackToFort");
 	pauseShopTexture = Resources.Load("images/pause_menu/Upgrades");
+	pauseResumePressedTexture = Resources.Load("images/pause_menu/ContinueGameMenuPressed");
+	pauseRestartPressedTexture = Resources.Load("images/pause_menu/RestartGameMenuPressed");
+	pauseQuitPressedTexture = Resources.Load("images/pause_menu/QuitPressed");
+	pauseNextLevelPressedTexture = Resources.Load("images/pause_menu/NextLevelPressed");
+	pauseBackToFortPressedTexture = Resources.Load("images/pause_menu/BackToFortPressed");
+	pauseShopPressedTexture = Resources.Load("images/pause_menu/UpgradesPressed");
 	pauseOverlayTexture = Resources.Load("images/pause_menu/PauseBack");
 	yield;
 }
@@ -1026,15 +1045,17 @@ function OnGUI(){
 		GUI.DrawTexture(Rect(0, 0, 1280, 720), pauseOverlayTexture, ScaleMode.ScaleToFit, true, 1.78f);
 		GUI.DrawTexture(Rect(450, 135, 300, 350), pauseBackBoardTexture, ScaleMode.ScaleToFit, true, 0.6f);
 		if(GUI.Button(Rect(490, pauseY + 40, 224, 99), pauseResumeTexture, myGUIStyle)){
-			UnPauseGame();
+		    UnPauseGame();
 		};
 		if(GUI.Button(Rect(490, pauseY + 140, 224, 99), pauseRestartTexture, myGUIStyle)){
+		    pauseRestartTexture = pauseRestartPressedTexture;
 			SetLoadingScreen();
 			loadY = 0;
 			Application.LoadLevel(Application.loadedLevel);
 		};
 		if(GUI.Button(Rect(490, pauseY + 240, 224, 99), pauseQuitTexture, myGUIStyle)){
-			Application.LoadLevel("InsideFort");
+		    pauseQuitTexture = pauseQuitPressedTexture;
+		    Application.LoadLevel("InsideFort");
 		};
 	}
 			
@@ -1044,15 +1065,17 @@ function OnGUI(){
 		if(pauseY <= 135){			
 			GUI.DrawTexture(Rect(450, pauseY, 300, 350), pauseBackBoardTexture, ScaleMode.ScaleToFit, true, 0.6f);
 			if(GUI.Button(Rect(490, pauseY + 40, 224, 99), pauseResumeTexture, myGUIStyle)){
-				UnPauseGame();
+			    UnPauseGame();
 			};
 			if(GUI.Button(Rect(490, pauseY + 140, 224, 99), pauseRestartTexture, myGUIStyle)){
+			    pauseRestartTexture = pauseRestartPressedTexture;
 				SetLoadingScreen();
 				loadY = 0;
 				Application.LoadLevel(Application.loadedLevel);
 			};
 			if(GUI.Button(Rect(490, pauseY + 240, 224, 99), pauseQuitTexture, myGUIStyle)){
-				Application.LoadLevel("InsideFort");
+			    pauseQuitTexture = pauseQuitPressedTexture;
+			    Application.LoadLevel("InsideFort");
 			};
 			pauseY += 20;
 		}else{
@@ -1977,9 +2000,11 @@ function ShowVictoryMenu(){
 	Time.timeScale = 0;
 	
 	if(statusUpdated == false){
-		var oldMaxLevel = maxLevel.ToString();
-		var newMaxLevel : String = (parseInt(oldMaxLevel) + 1).ToString();
-		PlayerPrefs.SetInt("level", parseInt(newMaxLevel));
+		if(currentLevel == maxLevel){
+			var oldMaxLevel = maxLevel.ToString();
+			var newMaxLevel : String = (parseInt(oldMaxLevel) + 1).ToString();
+			PlayerPrefs.SetInt("level", parseInt(newMaxLevel));
+		}
 		var newMoney : String = money.ToString();
 		PlayerPrefs.SetInt("money", parseInt(newMoney));
 		audio.PlayOneShot(audioChaChing);
