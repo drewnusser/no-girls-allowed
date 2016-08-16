@@ -32,6 +32,10 @@ var loadY : float = -1280.0;
 var loadScreenTexture : Texture;
 var bigTextStyle : GUIStyle;
 var warPlanScript : WarPlan_Script;
+var buttonScript : SelectableButton_Script;
+
+var aButtonTex : Texture;
+var bButtonTex : Texture;
 
 //Pinch to zoom
 var zoomSpeed : int = 1;
@@ -45,7 +49,7 @@ var curDist : Vector2 = new Vector2(0,0);
 var speedTouch0 : float = 0.0F;
 var speedTouch1 : float = 0.0F;
 var startingDistance : Vector2 = new Vector2(0,0);
-var positionSet : boolean;
+public var positionSet : boolean;
 var startPosition: Vector2;
 
 //Double-Click
@@ -75,6 +79,24 @@ var panning : boolean;
 
 var nicknameY : float;
 
+var warPlanButton : GameObject;
+var facebookButton : GameObject;
+var leaderboardButton : GameObject;
+var tutorialButton : GameObject;
+var shopButton : GameObject;
+var rateButton : GameObject;
+var quitButton : GameObject;
+public var buttonArray : GameObject[];
+public var selectableButtonScripts : SelectableButton_Script[];
+
+public var levelButtonArray : GameObject[];
+			
+var targetPosition : Vector2;
+var deltaPosition : Vector2;
+var lastPosition : Vector2;
+
+public var selectedLevel : int = 0;
+
 function Start () {
 	muted = PlayerPrefs.GetInt("muted");
 	if(muted == 1){
@@ -89,6 +111,7 @@ function Start () {
 	warPlanScript = GameObject.FindGameObjectWithTag("WarPlan").GetComponent("WarPlan_Script");
 	
 	
+	SetupClickableButtons();
 	yield SetupTextures();
 	yield HandleFirstLogin();
 	
@@ -103,7 +126,29 @@ function Start () {
 	usernameGUIStyle.fontSize = 34;
 	
 	SetLoadingScreen();
+	//Set up stuff for controller
+	/*buttonArray = [warPlanButton, facebookButton, leaderboardButton, tutorialButton, shopButton, rateButton, quitButton];
 	
+	selectableButtonScripts = new SelectableButton_Script[buttonArray.Length];
+	for(var ii = 0; ii < buttonArray.Length; ii++){
+		var thisScript = buttonArray[ii].GetComponent("SelectableButton_Script");
+		selectableButtonScripts[ii] = thisScript;
+	}
+
+	if(Input.GetJoystickNames().Length > 0){
+		buttonArray[0].GetComponent.<SelectableButton_Script>().Select();
+	}*/
+	
+}
+
+function SetupClickableButtons(){
+    warPlanButton = GameObject.Find("WarPlan");
+    facebookButton = GameObject.Find("FacebookButton");
+    leaderboardButton = GameObject.Find("LeaderboardButton");
+    tutorialButton = GameObject.Find("TutorialButton");
+    shopButton = GameObject.Find("ShopButton");
+    rateButton = GameObject.Find("RateButton");
+    quitButton = GameObject.Find("QuitButton");
 }
 
 function HandleFirstLogin(){
@@ -138,15 +183,7 @@ function SetupTextures(){
 	yield;
 }
 
-function Update () {
-	if(Input.GetKeyDown(KeyCode.Escape)) {
-		if(warPlanScript.zoomedIn == true){
-			warPlanScript.ZoomOut();
-		}else{
-			Application.LoadLevel("MainScreen");
-		}
-	}
-	
+function Update () {	
 	//Pinch to zoom
 	if(warPlanScript.zoomedIn == true && warPlanScript.zoomingOut == false){		
 	    //double tap/click to zoom    
@@ -169,32 +206,32 @@ function Update () {
 			}
 		}
 		
-		if(dblClkZoomIn == true && camera.orthographicSize > 0.4){
-			camera.orthographicSize -= 0.1;
+		if(dblClkZoomIn == true && GetComponent.<Camera>().orthographicSize > 0.4){
+			GetComponent.<Camera>().orthographicSize -= 0.1;
 		}
-		if(camera.orthographicSize < 0.4){
-			camera.orthographicSize = 0.4;
+		if(GetComponent.<Camera>().orthographicSize < 0.4){
+			GetComponent.<Camera>().orthographicSize = 0.4;
 			dblClkZoomIn = false;
 		}
-		if(dblClkZoomOut == true && camera.orthographicSize < 1.6){
-			camera.orthographicSize += 0.1;
+		if(dblClkZoomOut == true && GetComponent.<Camera>().orthographicSize < 1.6){
+			GetComponent.<Camera>().orthographicSize += 0.1;
 		}
-		if(camera.orthographicSize > 1.6){
-			camera.orthographicSize = 1.6;
+		if(GetComponent.<Camera>().orthographicSize > 1.6){
+			GetComponent.<Camera>().orthographicSize = 1.6;
 			dblClkZoomOut = false;
 		}
 	
-		if(Input.touchCount == 0 && dblClkZoomIn == false && dblClkZoomOut == false){
+		if(Input.touchCount == 0 && !Input.GetMouseButton(0) && !dblClkZoomIn && !dblClkZoomOut){
 			panning = false;
 			positionSet = false;
 			pinching = false;	
 			//Snap to positions & sizes
-			if(camera.orthographicSize > 1.2){
-				camera.orthographicSize = 1.6;
+			if(GetComponent.<Camera>().orthographicSize > 1.2){
+				GetComponent.<Camera>().orthographicSize = 1.6;
 				transform.position = Vector3(2, -1, 4);
 			}
-			if(camera.orthographicSize <= 1.2 && camera.orthographicSize > 0.8){
-				camera.orthographicSize = 1.2;
+			if(GetComponent.<Camera>().orthographicSize <= 1.2 && GetComponent.<Camera>().orthographicSize > 0.8){
+				GetComponent.<Camera>().orthographicSize = 1.2;
 				transform.position.x = 2;
 				if(transform.position.y < -1.2){ 
 					transform.position.y = -1.2;
@@ -204,8 +241,8 @@ function Update () {
 				}
 				transform.position.x = 2.0;
 			}
-			if(camera.orthographicSize <= 0.8 && camera.orthographicSize > 0.6){
-				camera.orthographicSize = 0.8;
+			if(GetComponent.<Camera>().orthographicSize <= 0.8 && GetComponent.<Camera>().orthographicSize > 0.6){
+				GetComponent.<Camera>().orthographicSize = 0.8;
 				if(transform.position.y < -1.6){ 
 					transform.position.y = -1.6;
 				}
@@ -214,8 +251,8 @@ function Update () {
 				}
 				transform.position.x = 2.0;
 			}
-			if(camera.orthographicSize <= 0.6){
-				camera.orthographicSize = 0.4;
+			if(GetComponent.<Camera>().orthographicSize <= 0.6){
+				GetComponent.<Camera>().orthographicSize = 0.4;
 				if(transform.position.y < -2.0){ 
 					transform.position.y = -2.0;
 				}
@@ -231,60 +268,73 @@ function Update () {
 			}
 		}
 		
-		if(Input.touchCount == 1 && dblClkZoomIn == false && dblClkZoomOut == false){
-			if(camera.orthographicSize == 1.6){
+		if(Input.touchCount == 1 || Input.GetMouseButton(0)){
+			if(dblClkZoomIn == false && dblClkZoomOut == false){
+			if(GetComponent.<Camera>().orthographicSize == 1.6){
 				panSpeed = 0.0;
 			}			
-			if(camera.orthographicSize == 1.2){
-				panSpeed = 0.006;
+			if(GetComponent.<Camera>().orthographicSize == 1.2){
+				panSpeed = 0.0012;
 			}
-			if(camera.orthographicSize == 0.8){
-				panSpeed = 0.004;
+			if(GetComponent.<Camera>().orthographicSize == 0.8){
+				panSpeed = 0.0008;
 			}
-			if(camera.orthographicSize <= 0.6){
-				panSpeed = 0.003;
+			if(GetComponent.<Camera>().orthographicSize <= 0.6){
+				panSpeed = 0.0006;
 			}
-			
-			if(Input.GetTouch(0).phase == TouchPhase.Moved && dblClkZoomIn == false && dblClkZoomOut == false){
-				if(positionSet == false){
-					startPosition = Input.GetTouch(0).position;
+				if(Input.touchCount == 1){
+					if(Input.GetTouch(0).phase == TouchPhase.Moved){
+						targetPosition = Input.GetTouch(0).position;
+					}
+				}
+				if(Input.GetMouseButton(0)){
+					targetPosition = Input.mousePosition;
+				}
+				if(!positionSet){
+					startPosition = targetPosition;
+					lastPosition = targetPosition;
 					positionSet = true;
 				}
-				//Debug.Log((Input.GetTouch(0).position - startPosition) + " " + panning);
-				if(Input.GetTouch(0).position.x - startPosition.x > 20.0 || Input.GetTouch(0).position.x - Input.GetTouch(0).deltaPosition.x < -20.0 && panning == false){
+				
+				deltaPosition = targetPosition - lastPosition;
+				//Debug.Log("Delta: " + (targetPosition + " - " + lastPosition) + " = " + deltaPosition);
+				lastPosition = new Vector2(targetPosition.x, targetPosition.y);
+				
+				if(startPosition.x - targetPosition.x > 20.0 || startPosition.x - targetPosition.x < -20.0 && panning == false){
+					panning = true;
+				}					
+				
+				if(startPosition.y - targetPosition.y > 20.0 || startPosition.y - targetPosition.y < -20.0 && panning == false){
 					panning = true;
 				}
+								
+				if(GetComponent.<Camera>().orthographicSize == 0.4 && panning){
+					transform.Translate(-deltaPosition.x * panSpeed, -deltaPosition.y * panSpeed, 0);
+				}
+				else if(GetComponent.<Camera>().orthographicSize < 1.6){
+					transform.Translate(0, -deltaPosition.y * panSpeed, 0);
+				}
+
 				
-				if(Input.GetTouch(0).position.y - startPosition.y > 20.0 || Input.GetTouch(0).position.y - startPosition.y < -20.0 && panning == false){
-					panning = true;
-				}
-				
-				if(camera.orthographicSize == 0.4){
-					transform.Translate(-Input.GetTouch(0).deltaPosition.x * panSpeed, -Input.GetTouch(0).deltaPosition.y * panSpeed, 0);
-				}
-				else if(camera.orthographicSize < 1.6){
-					transform.Translate(0, -Input.GetTouch(0).deltaPosition.y * panSpeed, 0);
-				}
+		   	}
+			if(Input.touchCount == 2 && dblClkZoomIn == false && dblClkZoomOut == false){
+				pinching = true;
+				if (Input.touchCount == 2 && Input.GetTouch(0).phase == TouchPhase.Moved && Input.GetTouch(1).phase == TouchPhase.Moved){
+			        curDist = Input.GetTouch(0).position - Input.GetTouch(1).position; //current distance between finger touches
+			        prevDist = ((Input.GetTouch(0).position - Input.GetTouch(0).deltaPosition) - (Input.GetTouch(1).position - Input.GetTouch(1).deltaPosition)); //difference in previous locations using delta positions
+			        touchDelta = curDist.magnitude - prevDist.magnitude;
+			        speedTouch0 = Input.GetTouch(0).deltaPosition.magnitude / Input.GetTouch(0).deltaTime;
+			        speedTouch1 = Input.GetTouch(1).deltaPosition.magnitude / Input.GetTouch(1).deltaTime;	 
+			 
+			        if ((touchDelta + varianceInDistances <= 1) && (speedTouch0 > minPinchSpeed) && (speedTouch1 > minPinchSpeed)){	
+		            GetComponent.<Camera>().orthographicSize = Mathf.Clamp(GetComponent.<Camera>().orthographicSize + (.03 * zoomSpeed),MINSCALE,MAXSCALE);
+			        }
+			        if ((touchDelta +varianceInDistances > 1) && (speedTouch0 > minPinchSpeed) && (speedTouch1 > minPinchSpeed)){
+		            GetComponent.<Camera>().orthographicSize = Mathf.Clamp(GetComponent.<Camera>().orthographicSize - (.03 * zoomSpeed),MINSCALE,MAXSCALE);
+			        }		 
+			    }
 			}
 		}
-		
-		if(Input.touchCount == 2 && dblClkZoomIn == false && dblClkZoomOut == false){
-			pinching = true;
-			if (Input.touchCount == 2 && Input.GetTouch(0).phase == TouchPhase.Moved && Input.GetTouch(1).phase == TouchPhase.Moved){
-		        curDist = Input.GetTouch(0).position - Input.GetTouch(1).position; //current distance between finger touches
-		        prevDist = ((Input.GetTouch(0).position - Input.GetTouch(0).deltaPosition) - (Input.GetTouch(1).position - Input.GetTouch(1).deltaPosition)); //difference in previous locations using delta positions
-		        touchDelta = curDist.magnitude - prevDist.magnitude;
-		        speedTouch0 = Input.GetTouch(0).deltaPosition.magnitude / Input.GetTouch(0).deltaTime;
-		        speedTouch1 = Input.GetTouch(1).deltaPosition.magnitude / Input.GetTouch(1).deltaTime;	 
-		 
-		        if ((touchDelta + varianceInDistances <= 1) && (speedTouch0 > minPinchSpeed) && (speedTouch1 > minPinchSpeed)){	
-		            camera.orthographicSize = Mathf.Clamp(camera.orthographicSize + (.03 * zoomSpeed),MINSCALE,MAXSCALE);
-		        }
-		        if ((touchDelta +varianceInDistances > 1) && (speedTouch0 > minPinchSpeed) && (speedTouch1 > minPinchSpeed)){
-		            camera.orthographicSize = Mathf.Clamp(camera.orthographicSize - (.03 * zoomSpeed),MINSCALE,MAXSCALE);
-		        }		 
-		    }
-	   	}
 	}
 }
 
@@ -314,7 +364,7 @@ function OnGUI(){
 	GUI.Box(Rect(20, 80, 200, 200),"Touches: " + Input.touchCount +"\n"
 													+"Zoomed In: " + warPlanScript.zoomedIn + "\n"
 													+"Panning: " + panning + "\n"
-													+"Camera Size: " + camera.orthographicSize + "\n"
+													+"Camera Size: " + GetComponent.<Camera>().orthographicSize + "\n"
 													+"Current Distance: " + curDist + "\n"
 													+"Start Distance: " + prevDist + "\n"
 													+"Delta & Variance: " + (touchDelta + varianceInDistances) + "%");	
@@ -399,6 +449,10 @@ function OnGUI(){
 			overlayActive = false;
 			DismissTutorial();
 		}
+		/*if(Input.GetJoystickNames().Length > 0){
+			GUI.DrawTexture(Rect(375, 385, 20, 20), aButtonTex, ScaleMode.ScaleToFit, true, 1.0f);
+			GUI.DrawTexture(Rect(775, 385, 20, 20), bButtonTex, ScaleMode.ScaleToFit, true, 1.0f);
+		}*/
 	}
 	
 	if(slidingLoadScreen){
@@ -457,11 +511,10 @@ function UnMute(){
 }
 
 function OnDoubleClick(){
-	Debug.Log("DBLCLK");
-	if(camera.orthographicSize <= 0.4){
+	if(GetComponent.<Camera>().orthographicSize <= 0.4){
 		dblClkZoomOut = true;
 	}
-	if(camera.orthographicSize > 0.4){
+	if(GetComponent.<Camera>().orthographicSize > 0.4){
 		dblClkZoomIn = true;
 	}
 }
@@ -498,6 +551,18 @@ function DismissTutorial(){
 
 function SlideLoadScreenIn(){
 	slidingLoadScreen = true;
+}
+
+
+
+function PressEnter(){
+/*
+	for(var ii = 0; ii < buttonArray.Length; ii++){
+		buttonScript = buttonArray[ii].GetComponent("MainScreenButton_Script");
+		if(buttonScript.selected == true){
+			buttonScript.Clickeroo();
+		}
+	}*/
 }
 
 var backupStyle : GUIStyle;

@@ -1,8 +1,14 @@
 ﻿<Properties>
-  <MonoDevelop.Ide.Workspace />
-  <MonoDevelop.Ide.Workbench ActiveDocument="..\NoGirlsAllowedWindows\Assets\AdRotator\defaultAdSettingsWP8.xml">
+  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
+  <MonoDevelop.Ide.Workbench ActiveDocument="Assets\Scripts\Level\Camera_Script.js">
     <Files>
-      <File FileName="..\NoGirlsAllowedWindows\Assets\AdRotator\defaultAdSettingsWP8.xml" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\Level\Camera_Script.js" Line="397" Column="2" />
+      <File FileName="Assets\Scripts\Misc\Button_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\InsideFort\InsideFort_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\InsideFort\InsideFortBackButton_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\InsideFort\InsideFortButton_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\MainScreenButton_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\MainScreen_Script.js" Line="1" Column="1" />
     </Files>
   </MonoDevelop.Ide.Workbench>
   <MonoDevelop.Ide.DebuggingService.Breakpoints>

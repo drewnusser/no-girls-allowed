@@ -13,13 +13,7 @@ var destroyedCloud : boolean;
 function Start () {
 	mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
 	cameraScript = mainCamera.GetComponent("Camera_Script");
-	IgnoreCollisions("Scanner");
-	IgnoreCollisions("Fort");
-	IgnoreCollisions("Boy");
-	IgnoreCollisions("RangeObject");
-	IgnoreCollisions("LifeBar");
-	IgnoreCollisions("Bottom Border");
-	audio.PlayOneShot(audioThrowCouch);
+	GetComponent.<AudioSource>().PlayOneShot(audioThrowCouch);
 }
 
 function Update () {
@@ -44,9 +38,9 @@ function Update () {
 
 function Drop(){
 	dropping = true;
-	rigidbody.velocity.y = 1;
-	rigidbody.velocity.x = 4;
-	rigidbody.useGravity = true;
+	GetComponent.<Rigidbody>().velocity.y = 1;
+	GetComponent.<Rigidbody>().velocity.x = 4;
+	GetComponent.<Rigidbody>().useGravity = true;
 	transform.position.z = 3.3;
 }
 
@@ -55,9 +49,9 @@ function Land(){
 	dropping = false;
 	transform.position.z = 3.1;
 	transform.position.y = -2.0;
-	rigidbody.constraints = RigidbodyConstraints.FreezeAll;
+	GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
 	newDustCloud = Instantiate(dustCloud, Vector3(-6, -3, 3.5), Quaternion.identity);
-	dustCloudParticleSystem = newDustCloud.particleSystem;
+	dustCloudParticleSystem = newDustCloud.GetComponent.<ParticleSystem>();
 }
 
 function OnCollisionEnter(col : Collision){
@@ -65,12 +59,4 @@ function OnCollisionEnter(col : Collision){
 		girlScript = col.gameObject.GetComponent("Girl_Script");
 		girlScript.Couchify();
 	}
-}
-
-function IgnoreCollisions(tag : String) { 
-    var objects = GameObject.FindGameObjectsWithTag(tag); 
-    for (o in objects) { 
-        if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
 }

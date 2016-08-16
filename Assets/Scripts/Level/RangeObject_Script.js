@@ -21,6 +21,9 @@ var animationSpeed : float = 0.05;
 var nextFrameTime : float;
 var rising : boolean = true;
 var lowering : boolean;
+var dissolving : boolean;
+var spawnTime : float;
+var myColor : Color;
 
 var xFrameOffsetArray = [0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75];
 var yFrameOffsetArray = [0.75,0.75,0.75,0.75,0.5,0.5,0.5,0.5,0.25,0.25,0.25,0.25,0.0,0.0,0.0,0.0];
@@ -34,12 +37,14 @@ function Start () {
 	IgnoreCollisions("Scanner");
 	IgnoreCollisions("RangeObject");
 	IgnoreCollisions(gameObject.tag);
+	spawnTime = Time.time;
+	myColor = GetComponent.<Renderer>().material.color;
 }
 
 function Update () {
 	if(!cameraScript.isPaused){
-		yFrameOffset = renderer.material.mainTextureOffset.y;
-		xFrameOffset = renderer.material.mainTextureOffset.x;
+		yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+		xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 		if(unitType == "Girl"){
 			if(girlScript.thisGirl == "Witch" && Time.time >= nextFrameTime){
 				if(i <= 15){
@@ -51,8 +56,8 @@ function Update () {
 						Destroy(gameObject);
 					}
 					nextFrameTime = Time.time + animationSpeed;
-					renderer.material.mainTextureOffset.y = yFrameOffset;
-					renderer.material.mainTextureOffset.x = xFrameOffset;
+					GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+					GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 				}
 			}
 			if(girlScript.thisGirl == "Ellie" && Time.time >= nextFrameTime){
@@ -65,8 +70,8 @@ function Update () {
 						Destroy(gameObject);
 					}
 					nextFrameTime = Time.time + animationSpeed;
-					renderer.material.mainTextureOffset.y = yFrameOffset;
-					renderer.material.mainTextureOffset.x = xFrameOffset;
+					GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+					GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 				}
 			}
 			if(girlScript.thisGirl == "Princess"){
@@ -96,6 +101,20 @@ function Update () {
 				}else if(transform.localScale.x <= 1.990){
 					growing = true;
 					shrinking = false;
+				}
+				if(Time.time - spawnTime > 0.2 && !dissolving){
+					dissolving = true;
+				}
+				if(dissolving){				
+					if(myColor.a > 0.0){
+						myColor.a -= .007;
+						GetComponent.<Renderer>().material.color = myColor;
+						transform.localScale.x += .01;
+						transform.localScale.y += .01;
+					}
+					else{
+						Destroy(gameObject);
+					}
 				}
 			}	
 		}
@@ -144,7 +163,7 @@ function IgnoreCollisions(tag : String) {
     var objects = GameObject.FindGameObjectsWithTag(tag); 
     for (o in objects) { 
         if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
+        Physics.IgnoreCollision(GetComponent.<Collider>(), o.GetComponent.<Collider>()); 
     } 
 }
 
@@ -159,14 +178,14 @@ function SetObject(unit : GameObject){
 		power = boyScript.power;
 		if(boyScript.thisBoy == "Ninja"){
 			myTexture = Resources.Load("images/spritesheets/rangedobjects/Star");
-			rigidbody.AddTorque (0, 0, 100);
-			rigidbody.velocity.y = 1;
-			rigidbody.velocity.x = 14;
+			GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
+			GetComponent.<Rigidbody>().velocity.y = 1;
+			GetComponent.<Rigidbody>().velocity.x = 14;
 		}
 		if(boyScript.thisBoy == "Cowboy"){
 			myTexture = Resources.Load("images/spritesheets/rangedobjects/Dart");
-			rigidbody.velocity.y = 1;
-			rigidbody.velocity.x = 18;
+			GetComponent.<Rigidbody>().velocity.y = 1;
+			GetComponent.<Rigidbody>().velocity.x = 18;
 		}	
 	}
 	if(unit.CompareTag("Girl")){
@@ -178,39 +197,39 @@ function SetObject(unit : GameObject){
 			transform.localScale.x = transform.localScale.x * .5;
 			transform.localScale.y = transform.localScale.y * .5;
 			myTexture = Resources.Load("images/spritesheets/Princess/Lips");
-			rigidbody.velocity.x = -4;
-			rigidbody.useGravity = false;
+			GetComponent.<Rigidbody>().velocity.x = -4;
+			GetComponent.<Rigidbody>().useGravity = false;
 		}
 		if(girlScript.thisGirl == "Fairy"){
 			myTexture = Resources.Load("images/spritesheets/Fairy/PoofBall");
-			rigidbody.AddTorque (0, 0, 100);
-			rigidbody.velocity.x = -6;
-			rigidbody.useGravity = false;
+			GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
+			GetComponent.<Rigidbody>().velocity.x = -6;
+			GetComponent.<Rigidbody>().useGravity = false;
 		}
 		if(girlScript.thisGirl == "Trooper"){
 			myTexture = Resources.Load("images/spritesheets/weapons/Paintball");
 			transform.localScale.x -= 1.6;
 			transform.localScale.y -= 1.6;
-			rigidbody.velocity.y = .5;
-			rigidbody.velocity.x = -21.5;
-			rigidbody.useGravity = true;
+			GetComponent.<Rigidbody>().velocity.y = .5;
+			GetComponent.<Rigidbody>().velocity.x = -22.5;
+			GetComponent.<Rigidbody>().useGravity = true;
 		}
 		if(girlScript.thisGirl == "Witch"){
 			myTexture = Resources.Load("images/spritesheets/witch/Lightning");
-			rigidbody.velocity.x = 0;
-			rigidbody.useGravity = false;
-			renderer.material.mainTextureScale = Vector2(.25, .25);
+			GetComponent.<Rigidbody>().velocity.x = 0;
+			GetComponent.<Rigidbody>().useGravity = false;
+			GetComponent.<Renderer>().material.mainTextureScale = Vector2(.25, .25);
 			transform.localScale.x += 3;
 		}
 		if(girlScript.thisGirl == "Ellie"){
 			myTexture = Resources.Load("images/spritesheets/ellie/WaterSpray");
-			rigidbody.velocity.x = 0;
-			rigidbody.useGravity = false;
-			renderer.material.mainTextureScale = Vector2(.25, .25);
+			GetComponent.<Rigidbody>().velocity.x = 0;
+			GetComponent.<Rigidbody>().useGravity = false;
+			GetComponent.<Renderer>().material.mainTextureScale = Vector2(.25, .25);
 			transform.localScale.y += 1;
 			transform.localScale.x += 2;
 		}
 	}
-	renderer.material.mainTexture = myTexture;
+	GetComponent.<Renderer>().material.mainTexture = myTexture;
 	IgnoreCollisions(unit.tag);
 }

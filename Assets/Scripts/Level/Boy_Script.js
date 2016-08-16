@@ -106,6 +106,10 @@ var bigHealth : int;
 
 var houseHealth : int;
 
+var colliderSize : Vector3;
+
+var currentCollisions : Array = [];
+
 function Start () {
 	mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
 	cameraScript = mainCamera.GetComponent("Camera_Script");
@@ -114,10 +118,6 @@ function Start () {
 	houseScript = house.GetComponent("Roof_Script");
 	fort = GameObject.FindGameObjectWithTag("Fort");
 	fortScript = fort.GetComponent("Fort_Script");
-	IgnoreCollisions("Scanner");
-	IgnoreCollisions("Fort");
-	IgnoreCollisions("Boy");
-	IgnoreCollisions("Couch");
 	startScaleX = transform.localScale.x;
 	startScaleY = transform.localScale.y;
 	bigScaleX = transform.localScale.x * 1.5;
@@ -132,6 +132,8 @@ function Start () {
 	if(unlockedBinoculars == 1){
 		SpawnLifeBar();
 	}
+	colliderSize = GetComponent.<BoxCollider>().size;
+	GetComponent.<BoxCollider>().size = new Vector3(colliderSize.x + Random.Range(-0.1, 0.1), colliderSize.y, colliderSize.z);
 }
 
 function Update () {
@@ -169,8 +171,8 @@ function Update () {
 			}
 		}
 		
-		yFrameOffset = renderer.material.mainTextureOffset.y;
-		xFrameOffset = renderer.material.mainTextureOffset.x;
+		yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+		xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 		
 		//Set up states
 		if(health <= 0 && fell == false){
@@ -210,12 +212,12 @@ function Update () {
 				i++;
 				if(i == 2){				
 					if(thisBoy == "Dog"){
-						audio.PlayOneShot(cameraScript.audioDogFall);
+						GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioDogFall);
 					}
 				}
 				if(i == 8){
 					if(thisBoy != "Dog" && thisBoy != "Rosebush"){
-						audio.PlayOneShot(cameraScript.audioFall);
+						GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioFall);
 					}
 				}
 				if(i == 15){
@@ -231,8 +233,8 @@ function Update () {
 				}
 				transform.Translate(Vector3(speed * Time.deltaTime * (-.1), 0, 0));
 				nextFrameTime = Time.time + fallAnimationSpeed;
-				renderer.material.mainTextureOffset.y = yFrameOffset;
-				renderer.material.mainTextureOffset.x = xFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			}
 		}
 	
@@ -247,10 +249,10 @@ function Update () {
 				i++;
 				if(i == 3){
 					if(thisBoy == "Mikey"){
-						audio.PlayOneShot(cameraScript.audioMikeyAttack);
+						GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioMikeyAttack);
 					}
 					if(thisBoy == "Dog"){
-						audio.PlayOneShot(cameraScript.audioDogAttack);
+						GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioDogAttack);
 					}
 				}
 				if(i == fightOffset || i == secondFightOffset || i == thirdFightOffset){
@@ -262,10 +264,10 @@ function Update () {
 					else{
 						if(collidedWith != null){
 							if(thisBoy == "Knight" || thisBoy == "Baseball"){
-								audio.PlayOneShot(cameraScript.audioStick);		
+								GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioStick);		
 							}
 							if(thisBoy == "Mikey"){
-								audio.PlayOneShot(cameraScript.audioSlap);
+								GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioSlap);
 							}
 							if(collidedWith.CompareTag("Girl")){
 								girlScript.TakeDamage(power);
@@ -279,17 +281,18 @@ function Update () {
 				if(i == 15){
 					i = 0;
 				}
+				GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
 				transform.Translate(Vector3(0 , 0, 0));	
 				nextFrameTime = Time.time + fightAnimationSpeed;
-				renderer.material.mainTextureOffset.y = yFrameOffset;
-				renderer.material.mainTextureOffset.x = xFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			}
 		}
 	
 	
 		//Retreating
 		if(state == "Retreating" && Time.time > nextFrameTime){
-			Retreat();		
+			Retreat();
 			if(i <= 15){
 				xFrameOffset = xFrameOffsetArray[i];
 				yFrameOffset = yFrameOffsetArray[i];
@@ -309,8 +312,8 @@ function Update () {
 					transform.Translate(Vector3(speed * Time.deltaTime * (-1), 0, 0));
 				}
 				nextFrameTime = Time.time + retreatAnimationSpeed;
-				renderer.material.mainTextureOffset.y = yFrameOffset;
-				renderer.material.mainTextureOffset.x = xFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			}
 		}
 		
@@ -330,8 +333,8 @@ function Update () {
 					}
 				}
 				nextFrameTime = Time.time + 0.01;
-				renderer.material.mainTextureOffset.y = yFrameOffset;
-				renderer.material.mainTextureOffset.x = xFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			}
 		}
 		
@@ -348,7 +351,7 @@ function Update () {
 					newFireCracker = Instantiate(fireCracker, Vector3(transform.position.x + .5, transform.position.y - 1,transform.position.z), Quaternion.identity);
 				}
 				if(thisBoy == "Mikey" && i == 4){
-					audio.PlayOneShot(cameraScript.audioMikeyWalk);
+					GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioMikeyWalk);
 				}
 				if(i == 15){
 					i = 0;
@@ -370,8 +373,8 @@ function Update () {
 				}
 				
 				nextFrameTime = Time.time + animationSpeed;
-				renderer.material.mainTextureOffset.y = yFrameOffset;
-				renderer.material.mainTextureOffset.x = xFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+				GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			}
 		}
 	}
@@ -380,6 +383,7 @@ function Update () {
 function OnCollisionEnter(col : Collision){
 	if(thisBoy == "Cannon"){
 		if(col.gameObject.CompareTag("Girl")){
+			currentCollisions.push(col.gameObject);
 			collidedWith = col.gameObject;
 			girlScript = collidedWith.GetComponent("Girl_Script");
 			girlHealth = girlScript.health;
@@ -387,6 +391,7 @@ function OnCollisionEnter(col : Collision){
 			TakeDamage(girlHealth);
 		}
 		if(col.gameObject.CompareTag("Roof")){
+			currentCollisions.push(col.gameObject);
 			reachedHouse = true;
 			houseHealth = houseScript.health;
 			houseScript.TakeDamage(health);				
@@ -394,6 +399,7 @@ function OnCollisionEnter(col : Collision){
 		}
 	}else{
 		if(col.gameObject.CompareTag("Girl")){
+			currentCollisions.push(col.gameObject);
 			collideCount++;
 			if(collideCount > 0){
 				collidedWith = col.gameObject;
@@ -407,30 +413,31 @@ function OnCollisionEnter(col : Collision){
 			Destroy(gameObject);
 		}
 		if(col.gameObject.CompareTag("Roof")){
+			currentCollisions.push(col.gameObject);
 			collideCount++;
 			reachedHouse = true;
 			collidedWith = col.gameObject;
 		}
 	}
+	//Debug.Log("Added: " + girlScript.thisGirl);
 }
 
 function OnCollisionExit(col : Collision){
-	if(col.gameObject.CompareTag("Girl")){
-		if(thisBoy == "Rosebush"){
-			transform.position.x -= .1;
-		}else{
-			transform.position.x -= .2;
+	if(col.gameObject.CompareTag("Girl") || col.gameObject.CompareTag("Roof")){
+		for(var i = 0; i < currentCollisions.length; i++){
+			if(currentCollisions[i] == col.gameObject){
+				currentCollisions.splice(i, 1);
+				//Debug.Log("Removed: " + girlScript.thisGirl);
+			}
 		}
 		collideCount--;
 		if(collideCount == 0){
 			collidedWith = null;
 		}
-		if(collideCount == 1){
-			if(reachedHouse == true){
-				collidedWith = GameObject.FindGameObjectWithTag("Roof");
-			}else{
-				collidedWith = col.gameObject;
-			}
+		else{
+			collidedWith = currentCollisions[Random.Range(0, currentCollisions.length - 1)];
+			girlScript = collidedWith.GetComponent.<Girl_Script>();
+			//Debug.Log("New target: " + collidedWith.GetComponent.<Girl_Script>().thisGirl);
 		}
 	}
 }
@@ -462,9 +469,9 @@ function GetSmall(){
 }
 
 function Fight(){
-	renderer.material.mainTexture=fightingTex;
+	GetComponent.<Renderer>().material.mainTexture=fightingTex;
 	if(fighting == false){
-		i = 0;
+		i = Random.Range(0,4);
 	}
 	walking = false;
 	fighting = true;
@@ -474,14 +481,15 @@ function Fall(){
 	walking = false;
 	fighting = false;
 	alive = false;
-	renderer.material.mainTexture=fallingTex;
+	GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotation;
+	GetComponent.<Renderer>().material.mainTexture=fallingTex;
 	if(thisBoy == "Rosebush"){
 		transform.position.y -= .1;
 	}
 	else{
 		transform.position.y += .05;	
 	}
-	transform.position.z = 3.1;
+	transform.position.z = Random.Range(3.01, 3.15);
 	if(falling == false){
 		i = 0;
 	}
@@ -489,28 +497,29 @@ function Fall(){
 }
 
 function ResumeWalking(){
-	i = 0;
+	i = Random.Range(0, 8);
 	walking = true;
 	fighting = false;
+	GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotation;
 	if(thisBoy == "Cannon"){
 		if(firedCannon == true){
 			if(transform.position.x >= -11){
-				renderer.material.mainTexture=cannonFightingTex;
+				GetComponent.<Renderer>().material.mainTexture=cannonFightingTex;
 			}if(transform.position.x < -11){
-				renderer.material.mainTexture=cannonRollingAwayTex;
+				GetComponent.<Renderer>().material.mainTexture=cannonRollingAwayTex;
 			}
 		}else{
-			renderer.material.mainTexture=walkingTex;
+			GetComponent.<Renderer>().material.mainTexture=walkingTex;
 		}
 	}
 	else{
-		renderer.material.mainTexture=walkingTex;
+		GetComponent.<Renderer>().material.mainTexture=walkingTex;
 	}
 }
 
 function Retreat(){
 	falling = false;
-	renderer.material.mainTexture=retreatTex;
+	GetComponent.<Renderer>().material.mainTexture=retreatTex;
 }
 
 
@@ -596,9 +605,9 @@ function SetBoy(boyType : String){
 function FireCannon(){
 	if(firedCannon == false){
 		transform.position.x = -10.5;
-		renderer.material.mainTexture = cannonFightingTex;
+		GetComponent.<Renderer>().material.mainTexture = cannonFightingTex;
 		newBoy = Instantiate(boy, Vector3(-11.1,-2.6, 3.1 ), Quaternion.identity);
-		audio.PlayOneShot(cameraScript.audioCannon);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioCannon);
 		boyScript = newBoy.GetComponent("Boy_Script");
 		boyScript.SetBoy("Cannon");
 		boyScript.firedCannon = true;
@@ -610,7 +619,7 @@ function FireCannon(){
 function Electrocute(damage : int){
 	fighting = false;
 	walking = false;
-	audio.PlayOneShot(cameraScript.audioElectrocute);
+	GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioElectrocute);
 	transform.position.x -= 0.5;
 	i = 0;
 	electrocuting = true;
@@ -618,31 +627,23 @@ function Electrocute(damage : int){
 	state = "Electrocuting";
 	if(thisBoy != "Rosebush"){
 		if(thisBoy == "Dog"){
-			renderer.material.mainTexture=dogSkeletonTex;
+			GetComponent.<Renderer>().material.mainTexture=dogSkeletonTex;
 		}
 		else{
-			renderer.material.mainTexture=skeletonTex;
+			GetComponent.<Renderer>().material.mainTexture=skeletonTex;
 		}
 	}
 }
 
 function RollCannonAway(){
 	state = "Retreating";	
-	renderer.material.mainTexture=cannonRollingAwayTex;
+	GetComponent.<Renderer>().material.mainTexture=cannonRollingAwayTex;
 }
 
 function ScanForTarget() {
 	newScanner = Instantiate(scanner, Vector3(transform.position.x +2, transform.position.y,transform.position.z), Quaternion.identity);
 	scannerScript = newScanner.GetComponent("Scanner_Script");
 	scannerScript.SetReferrer(gameObject, range);
-}
-
-function IgnoreCollisions(tag : String) { 
-    var objects = GameObject.FindGameObjectsWithTag(tag); 
-    for (o in objects) { 
-        if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
 }
 
 function SpawnLifeBar(){

@@ -14,20 +14,30 @@ var xFrameOffset : float;
 var yFrameOffset : float;
 var mainScreenScript : MainScreen_Script;
 var mainScreen : GameObject;
+var selected : boolean;
+public var startSize : Vector3;
+var growing : boolean = true;
+var shrinking : boolean;
+var gamepadButton : GameObject;
 
 var audioClick : AudioClip;
 
 function Start () {
+    gamepadButton = transform.FindChild("Button").gameObject;
 	mainScreen = GameObject.FindGameObjectWithTag("MainCamera");
 	mainScreenScript = mainScreen.GetComponent("MainScreen_Script");
 	playScript = GameObject.FindGameObjectWithTag("PlayButton").GetComponent("MainScreenButton_Script");
 	aboutScript = GameObject.FindGameObjectWithTag("AboutButton").GetComponent("MainScreenButton_Script");
 	quitScript = GameObject.FindGameObjectWithTag("QuitButton").GetComponent("MainScreenButton_Script");
+	startSize = transform.localScale;
+	if(!selected){
+	    gamepadButton.GetComponent.<Renderer>().enabled = false;
+	}
 }
 
 function Update () {
-	renderer.material.mainTextureOffset.x = xFrameOffsetArray[i];
-	renderer.material.mainTextureOffset.y = yFrameOffsetArray[i];
+	GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffsetArray[i];
+	GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffsetArray[i];
 
 	//play
 	if(play == true && Time.time > nextFrameTime){
@@ -39,8 +49,8 @@ function Update () {
 				Application.LoadLevel("InsideFort");
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	//about
@@ -53,8 +63,8 @@ function Update () {
 				mainScreenScript.SlideAboutIn();
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	//quit
@@ -67,15 +77,50 @@ function Update () {
 				Application.Quit();
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
+	if(selected){
+		if(transform.localScale.x < 3.5 && growing){
+			transform.localScale.x += .08;
+			transform.localScale.y += .08;
+		}else{
+			//growing = false;
+		}
+	/*
+		if(!play && !about && !quit){
+			if(transform.localScale.x < 3.5 && growing){
+				transform.localScale.x += .01;
+				transform.localScale.y += .01;
+			}
+			else if(transform.localScale.x > startSize.x && shrinking){
+				transform.localScale.x -= .01;
+				transform.localScale.y -= .01;
+			}else if(transform.localScale.x >= 3.5){
+				growing = false;
+				shrinking = true;
+			}else if(transform.localScale.x <= startSize.x){
+				growing = true;
+				shrinking = false;
+			}
+		}*/
+	}
 }
 
-function OnMouseDown(){
-	audio.PlayOneShot(audioClick);
+public function SetGamepadButton(buttonActive : boolean){
+    if(gamepadButton == null){
+        gamepadButton = transform.FindChild("Button").gameObject;
+    }
+    gamepadButton.GetComponent.<Renderer>().enabled = buttonActive;
+}
+
+public function Clickeroo(){
+    SetGamepadButton(false);
+	selected = false;
+	transform.localScale = startSize;
+	GetComponent.<AudioSource>().PlayOneShot(audioClick);
 	if(gameObject.CompareTag("PlayButton")){
 		if(aboutScript.about == false && quitScript.quit == false){
 			play = true;
@@ -92,6 +137,10 @@ function OnMouseDown(){
 		}
 	}
 	transform.position.z = 0.65;
+}
+
+function OnMouseDown(){
+	Clickeroo();
 }
 
 function OnGUI(){

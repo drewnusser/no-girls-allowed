@@ -104,71 +104,71 @@ statsPopulated = false;
 		
 		//Recruits
 		if(gameObject.CompareTag("Knight")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, 1.15, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, 1.0, 1));
 		}
 		if(gameObject.CompareTag("Ninja")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, 1.15, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, 1.0, 1));
 		}
 		if(gameObject.CompareTag("Mikey")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, 1.15, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, 1.0, 1));
 		}
 		if(gameObject.CompareTag("Baseball")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, -.4, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, -.4, 1));
 		}
 		if(gameObject.CompareTag("Cowboy")){
 			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, -.4, 1));
 		}
 		if(gameObject.CompareTag("Sumo")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, -.4, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, -.4, 1));
 		}
 		if(gameObject.CompareTag("HangGlider")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, -1.95, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, -1.8, 1));
 		}
 		if(gameObject.CompareTag("Dog")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, -1.95, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, -1.8, 1));
 		}
 		if(gameObject.CompareTag("Cannon")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, -1.95, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, -1.8, 1));
 		}
 		
 		//Weapons
 		if(gameObject.CompareTag("Acorn")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, .75, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, .75, 1));
 		}
 		if(gameObject.CompareTag("SpitWad")){
 			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, .75, 1));
 		}
 		if(gameObject.CompareTag("Paintball")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, .75, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, .75, 1));
 		}
 		if(gameObject.CompareTag("Apple")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, -1.5, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, -1.5, 1));
 		}
 		if(gameObject.CompareTag("Balloon")){
 			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, -1.5, 1));
 		}
 		if(gameObject.CompareTag("Diaper")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, -1.5, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, -1.5, 1));
 		}
 		
 		//Upgrades
 		if(gameObject.CompareTag("FortLv1")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, .75, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, .75, 1));
 		}
 		if(gameObject.CompareTag("FortLv2")){
 			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, .75, 1));
 		}
 		if(gameObject.CompareTag("FortLv3")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, .75, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, .75, 1));
 		}
 		if(gameObject.CompareTag("PopPointsLv1")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(3.1, -1.5, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(2.9, -1.5, 1));
 		}
 		if(gameObject.CompareTag("PopPointsLv2")){
 			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(0, -1.5, 1));
 		}
 		if(gameObject.CompareTag("PopPointsLv3")){
-			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-3.1, -1.5, 1));
+			lemonadeCameraScript.ZoomToRecruitOrWeapon(Vector3(-2.9, -1.5, 1));
 		}		
 	}
 }

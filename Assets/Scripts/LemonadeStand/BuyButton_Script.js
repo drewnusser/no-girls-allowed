@@ -39,12 +39,12 @@ function Update () {
 
 function GrayOutButton(){
 	grayedOut = true;
-	renderer.material.mainTexture = grayTex;
+	GetComponent.<Renderer>().material.mainTexture = grayTex;
 }
 
 function UnGrayButton(){
 	grayedOut = false;
-	renderer.material.mainTexture = greenTex;
+	GetComponent.<Renderer>().material.mainTexture = greenTex;
 }
 
 function OnMouseDown(){
@@ -53,7 +53,7 @@ function OnMouseDown(){
 		    Debug.Log("Unlocked: (parent) " + parentUnit);
 		    FBScript.fbPosted = false;
 			UnlockItem(parentType, parentOrder, parentUnit);
-			audio.PlayOneShot(audioChaChing);
+			GetComponent.<AudioSource>().PlayOneShot(audioChaChing);
 		}
 	}
 	catch (err) {

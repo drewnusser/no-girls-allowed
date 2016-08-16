@@ -8,6 +8,7 @@ using com.shephertz.app42.paas.sdk.csharp;
 using com.shephertz.app42.paas.sdk.csharp.game;
 using com.shephertz.app42.paas.sdk.csharp.social;
 using System.Collections.Generic;
+using Facebook.Unity;
 
 public class FBLeaderBoard : MonoBehaviour {
 
@@ -71,7 +72,7 @@ public class FBLeaderBoard : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		FBConsole = GameObject.FindGameObjectWithTag("FacebookConsole");
-		FBScript = FBConsole.GetComponent("InteractiveConsole") as InteractiveConsole;
+		FBScript = FBConsole.GetComponent<InteractiveConsole>();
 		currentLeaderBoard = "Friends";
 		muted = PlayerPrefs.GetInt("muted");
 		if(muted == 1){
@@ -81,9 +82,9 @@ public class FBLeaderBoard : MonoBehaviour {
 		username = PlayerPrefs.GetString ("username");
 		money = PlayerPrefs.GetInt ("money");
 		App42socialService = App42API.BuildSocialService (); // Initializing Social Service.
-		App42socialService.LinkUserFacebookAccount(FB.UserId, FB.AccessToken, new UnityCallBack());
+		App42socialService.LinkUserFacebookAccount(AccessToken.CurrentAccessToken.UserId, AccessToken.CurrentAccessToken.TokenString, new UnityCallBack());
 		defaultLoadingMessage = "Please Wait...";
-		SaveScoreForFacebookUser(FB.UserId, PlayerPrefs.GetInt ("level").ToString());
+		SaveScoreForFacebookUser(AccessToken.CurrentAccessToken.UserId, PlayerPrefs.GetInt ("level").ToString());
 
 		usernameGUIStyle.fontSize = 34;
 		usernameGUIStyle.normal.textColor = Color.black;
@@ -99,7 +100,7 @@ public class FBLeaderBoard : MonoBehaviour {
 		smallHeadGUIStyle.font = myFont;
 
 		//CallFBInit();
-		//Debug.Log ("Ah yes, here we are: " + FB.UserId + " " + FB.AccessToken);
+		//Debug.Log ("Ah yes, here we are: " + AccessToken.CurrentAccessToken.UserId + " " + AccessToken.CurrentAccessToken.TokenString);
 
 	}
 	
@@ -109,19 +110,19 @@ public class FBLeaderBoard : MonoBehaviour {
 		{
 			defaultLoadingMessage = "SuccessFully Saved...";
 			AppConstant.SetSaved(false);
-			ShowApp42LeaderBoard(FB.AccessToken);
+			ShowApp42LeaderBoard(AccessToken.CurrentAccessToken.TokenString);
 			defaultLoadingMessage = "";
 			LeaderBoardCallBack.fList = new List<object>();
 		}
 		/*
-		if(FB.AccessToken !="" && app42)
+		if(AccessToken.CurrentAccessToken.TokenString !="" && app42)
 		{
 			app42 = false;
-			ShowApp42LeaderBoard(FB.AccessToken);
+			ShowApp42LeaderBoard(AccessToken.CurrentAccessToken.TokenString);
 			LeaderBoardCallBack.fList = new List<object>();
 		}*/
 
-		if(Input.GetKeyDown(KeyCode.Escape)) {
+		if(Input.GetKeyDown(KeyCode.Escape) || Input.GetButtonDown("Cancel")) {
 			Application.LoadLevel("InsideFort");
 		}
 		
@@ -223,7 +224,7 @@ public class FBLeaderBoard : MonoBehaviour {
 	//		defaultLoadingMessage = "Saving Score...";
 	//		scoreFromTxtFld = Regex.Replace(scoreFromTxtFld, @"[^0-9]", "");
 	//
-	//		SaveScoreForFacebookUser(FB.UserId, scoreFromTxtFld);
+	//		SaveScoreForFacebookUser(AccessToken.CurrentAccessToken.UserId, scoreFromTxtFld);
 	//	}
 		/*
 		if	(GUILayout.Button("Global LeaderBoard", GUILayout.Height(30),GUILayout.Width(510)))
@@ -237,7 +238,7 @@ public class FBLeaderBoard : MonoBehaviour {
 			currentLeaderBoard = "Friends";
 			listCountSet = false;
 			Application.LoadLevel(Application.loadedLevel);
-			//ShowApp42LeaderBoard(FB.AccessToken);
+			//ShowApp42LeaderBoard(AccessToken.CurrentAccessToken.TokenString);
 		}
 		if(GUI.Button (new Rect(685, 600, 200, 65), lbGlobalTex, myGUIStyle)){
 			defaultLoadingMessage = "Please Wait...";
@@ -327,8 +328,10 @@ public class FBLeaderBoard : MonoBehaviour {
 	private void CallFBLogin()
 	{
 		defaultLoadingMessage = "";
-
-		FB.Login("email");
+		var readPerms = new List<string>() { "email", "public_profile", "user_friends" };
+		FB.LogInWithReadPermissions(readPerms);
+		var perms = new List<string>() { "publish_actions" };
+		FB.LogInWithPublishPermissions(perms);
 	}
 	//==============FB_INIT==============================
 

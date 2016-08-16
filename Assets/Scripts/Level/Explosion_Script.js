@@ -4,7 +4,7 @@ var audioExplosion : AudioClip;
 var girlScript : Girl_Script;
 
 function Start () {
-	audio.PlayOneShot(audioExplosion);
+	GetComponent.<AudioSource>().PlayOneShot(audioExplosion);
 }
 
 function Update () {

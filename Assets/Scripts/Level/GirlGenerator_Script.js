@@ -142,7 +142,7 @@ function LoadGirlXML(){
 		yield LoadGirlImages(girlStringArray[i], i, girlXmlText);
 		if(i == (girlStringArray.Length - 1)){
 			girlsLoaded = true;
-			Debug.Log("Girls Loaded");
+			//Debug.Log("Girls Loaded");
 		}
 	}
 	yield;

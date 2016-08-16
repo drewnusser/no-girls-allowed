@@ -30,8 +30,8 @@ function Update () {
 			i = 0;
 		}
 		nextFrameTime = Time.time + animationSpeed;
-		renderer.material.mainTextureOffset.y = yFrameOffset;
-		renderer.material.mainTextureOffset.x = xFrameOffset;
+		GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+		GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 	}
 	if(cameraScript.dblClkZoomOut == true){
 		gameObject.SetActive(false);

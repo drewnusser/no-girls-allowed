@@ -17,6 +17,8 @@ var popUpBGTex : Texture;
 var fbLogout : boolean;
 var loggedIn : boolean;
 
+var ButtonArray : GameObject[];
+
 var maxLevel : int;
 var money : int;
 
@@ -34,15 +36,15 @@ function Start () {
 	maxLevel = PlayerPrefs.GetInt("maxLevel");
 	money = PlayerPrefs.GetInt("money");
 	SetPressedTexture();
-	startTex = renderer.material.mainTexture;
+	startTex = GetComponent.<Renderer>().material.mainTexture;
 }
 
 function Update () {
 
-	yFrameOffset = renderer.material.mainTextureOffset.y;
-	xFrameOffset = renderer.material.mainTextureOffset.x;
+	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 
-	if(gameObject.CompareTag("FacebookButton") || gameObject.CompareTag("GoogleButton") || gameObject.CompareTag("TwitterButton")){
+	if(gameObject.CompareTag("FacebookButton") || gameObject.CompareTag("LeaderboardButton") || gameObject.CompareTag("TwitterButton")){
 		if(i <= 7 && Time.time > nextFrameTime){
 			xFrameOffset = xFrameOffsetArray[i];
 			yFrameOffset = yFrameOffsetArray[i];
@@ -51,8 +53,8 @@ function Update () {
 				i = 0;		
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 }
@@ -64,13 +66,13 @@ function OnApplicationFocus(focusStatus : boolean) {
 }
 
 function ResetButton(){
-    renderer.material.mainTexture = startTex;
+    GetComponent.<Renderer>().material.mainTexture = startTex;
 }
 
 function OnMouseDown(){
-    if(FBScript.fbActive == false && mainCameraScript.hasUsername == true /* && gpgScript.gpgActive == false*/){
-        audio.PlayOneShot(audioClick);
-        renderer.material.mainTexture = pressedTex;
+    if(!FBScript.fbActive && mainCameraScript.hasUsername /* && gpgScript.gpgActive == false*/){
+        GetComponent.<AudioSource>().PlayOneShot(audioClick);
+        GetComponent.<Renderer>().material.mainTexture = pressedTex;
         if(gameObject.CompareTag("Shop")){
             Application.LoadLevel("LemonadeStand");
         }
@@ -83,7 +85,7 @@ function OnMouseDown(){
         if(gameObject.CompareTag("TwitterButton")){
             Application.LoadLevel("demo");
         }
-        if(gameObject.CompareTag("GoogleButton")){		
+        if(gameObject.CompareTag("LeaderboardButton")){		
             FBScript.InitLeaderBoard();
         }
         if(gameObject.CompareTag("Tutorial")){
@@ -91,8 +93,8 @@ function OnMouseDown(){
             mainCameraScript.SlideLoadScreenIn();
         }		
         if(gameObject.CompareTag("Rate")){
-            //Application.OpenURL("https://play.google.com/store/apps/details?id=com.TrickBow.NoGirlsAllowed");
-            Application.OpenURL("amzn://apps/android?p=com.TrickBow.NoGirlsAllowed");
+            Application.OpenURL("https://play.google.com/store/apps/details?id=com.TrickBow.NoGirlsAllowed");
+            //Application.OpenURL("amzn://apps/android?p=com.TrickBow.NoGirlsAllowed");
         }		
     }
 }
@@ -112,7 +114,7 @@ function SetPressedTexture(){
     if(gameObject.CompareTag("FacebookButton")){
         pressedTex = Resources.Load("images/buttons/facebookPressed");
     }
-    if(gameObject.CompareTag("GoogleButton")){	
+    if(gameObject.CompareTag("LeaderboardButton")){	
         pressedTex = Resources.Load("images/buttons/GrayLBPressed");
     }
 }

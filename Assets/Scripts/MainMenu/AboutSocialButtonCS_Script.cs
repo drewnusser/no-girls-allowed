@@ -40,8 +40,8 @@ public class AboutSocialButtonCS_Script : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
-		yFrameOffset = renderer.material.mainTextureOffset.y;
-		xFrameOffset = renderer.material.mainTextureOffset.x;
+		yFrameOffset = GetComponent<Renderer>().material.mainTextureOffset.y;
+		xFrameOffset = GetComponent<Renderer>().material.mainTextureOffset.x;
 		if(i <= 7 && Time.time > nextFrameTime){
 			xFrameOffset = xFrameOffsetArray[i];
 			yFrameOffset = yFrameOffsetArray[i];
@@ -50,7 +50,7 @@ public class AboutSocialButtonCS_Script : MonoBehaviour {
 				i = 0;		
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.SetTextureOffset("_MainTex", new Vector2(xFrameOffsetArray[i], yFrameOffsetArray[i]));
+			GetComponent<Renderer>().material.SetTextureOffset("_MainTex", new Vector2(xFrameOffsetArray[i], yFrameOffsetArray[i]));
 		}
 		if(emailSlidingDown){
 			if(emailHolderY < 0f){
@@ -84,7 +84,7 @@ public class AboutSocialButtonCS_Script : MonoBehaviour {
 			}
 			if(gameObject.CompareTag("EmailButton")){
 				//emailSlidingDown = true;
-				Application.OpenURL("mailto:support@trickbow.com?subject=From No Girls Allowed&body=Dear Trick-Bow fellas:\n\n");
+				Application.OpenURL("mailto:support@trickbow.com?subject=From%20No%20Girls%20Allowed&body=Dear%20Trick-Bow%20fellas:%0A%0A");
 			}
 		}
 	}

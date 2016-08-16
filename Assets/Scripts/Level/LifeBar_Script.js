@@ -29,11 +29,11 @@ function Update () {
 			childLifebar.localPosition.x = (anchor.localPosition.x - (childLifebar.localScale.x/2)) * .98 - .01;
 			if(boyScript.health < (.67*startHealth) && boyScript.health >= (.33*startHealth) && setYellow == false){
 				setYellow = true;
-				childLifebar.renderer.material.mainTexture = yellowTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = yellowTex;
 			}
 			if(boyScript.health < (.33*startHealth) && boyScript.health >= 1 && setRed == false){
 				setRed = true;
-				childLifebar.renderer.material.mainTexture = redTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = redTex;
 			}
 			if(boyScript.health <= 0){
 				Destroy(gameObject);
@@ -45,11 +45,11 @@ function Update () {
 			childLifebar.localPosition.x = (anchor.localPosition.x - (childLifebar.localScale.x/2)) * .98 - .01;
 			if(girlScript.health < (.67*startHealth) && girlScript.health >= (.33*startHealth) && setYellow == false){
 				setYellow = true;
-				childLifebar.renderer.material.mainTexture = yellowTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = yellowTex;
 			}
 			if(girlScript.health < (.33*startHealth) && girlScript.health >= 1 && setRed == false){
 				setRed = true;
-				childLifebar.renderer.material.mainTexture = redTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = redTex;
 			}
 			if(girlScript.health <= 0){
 				Destroy(gameObject);
@@ -61,11 +61,11 @@ function Update () {
 			childLifebar.localPosition.x = (anchor.localPosition.x - (childLifebar.localScale.x/2)) * .98 - .01;
 			if(roofScript.health < (.67*startHealth) && roofScript.health >= (.33*startHealth) && setYellow == false){
 				setYellow = true;
-				childLifebar.renderer.material.mainTexture = yellowTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = yellowTex;
 			}
 			if(roofScript.health < (.33*startHealth) && roofScript.health >= 1 && setRed == false){
 				setRed = true;
-				childLifebar.renderer.material.mainTexture = redTex;
+				childLifebar.GetComponent.<Renderer>().material.mainTexture = redTex;
 			}
 			if(roofScript.health <= 0){
 				Destroy(gameObject);
@@ -74,7 +74,6 @@ function Update () {
 		
 	}else{
 		Destroy(gameObject);
-		Debug.Log("Killt it!");
 	}
 }
 

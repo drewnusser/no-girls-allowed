@@ -10,7 +10,7 @@ function Update () {
 }
 
 function OnMouseDown(){
-	if(!lemonadeCameraScript.overlayActive){
+	if(!lemonadeCameraScript.overlayActive && !lemonadeCameraScript.zoomedIn){
 		if(lemonadeCameraScript.weaponsActive){
 			lemonadeCameraScript.SlideWeaponsOut();
 		}

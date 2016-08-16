@@ -28,15 +28,15 @@ function OnLevelWasLoaded(level : int){
 	if(lastScene == 2){
 		if(level != 2){
 			AudioListener.pause = false;
-			audio.clip = musicMainMenu;
-			audio.Play();
+			GetComponent.<AudioSource>().clip = musicMainMenu;
+			GetComponent.<AudioSource>().Play();
 		}
 	}
-	audio.loop = true;
+	GetComponent.<AudioSource>().loop = true;
 	
 	if(level == 2){
 		AudioListener.pause = false;
-		audio.Stop();
+		GetComponent.<AudioSource>().Stop();
 	}
 	
 	if(level != 2){	
@@ -48,25 +48,25 @@ function OnLevelWasLoaded(level : int){
 	switch(level)
     {
        case 0 :
-         this.audio.Stop();
+         this.GetComponent.<AudioSource>().Stop();
        break;
  
        case 1 :
-         //audio.clip = musicMainMenu;
+         //GetComponent.<AudioSource>().clip = musicMainMenu;
        break;
  
        case 2 :
-       	audio.Stop();
-         audio.clip = musicLevel1;
-         audio.Play();
+       	GetComponent.<AudioSource>().Stop();
+         GetComponent.<AudioSource>().clip = musicLevel1;
+         GetComponent.<AudioSource>().Play();
        break;
        
        case 3 :
-         //audio.clip = musicMainMenu;
+         //GetComponent.<AudioSource>().clip = musicMainMenu;
        break;
        
        case 4 :
-         //audio.clip = musicMainMenu;
+         //GetComponent.<AudioSource>().clip = musicMainMenu;
        break;
  
     }*/

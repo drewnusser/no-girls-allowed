@@ -45,7 +45,7 @@ function Update () {
 		nextFrameTime = Time.time + animationSpeed;
 	}
 	if(i == 2 && audioPlayed == false){
-		audio.PlayOneShot(audioIntro);
+		GetComponent.<AudioSource>().PlayOneShot(audioIntro);
 		audioPlayed = true;
 	}
 	if(i >= 5){

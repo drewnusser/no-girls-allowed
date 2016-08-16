@@ -38,24 +38,24 @@ function Update () {
 function OnMouseDown(){
 	if(!somethingActive){
 		if(gameObject.CompareTag("WeaponsButton")){
-			audio.PlayOneShot(audioClick);
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);
 			lemonadeCameraScript.SlideWeaponsIn();
 		}
 		if(gameObject.CompareTag("RecruitsButton")){
-			audio.PlayOneShot(audioClick);
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);
 			lemonadeCameraScript.SlideRecruitsIn();
 		}	
 		if(gameObject.CompareTag("InfoButton")){
-			audio.PlayOneShot(audioClick);
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);
 			lemonadeCameraScript.SlideInfoIn();
 		}
 		if(gameObject.CompareTag("FortButton")){	
-			audio.PlayOneShot(audioClick);
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);
 			lemonadeCameraScript.SlideFortIn();
 		}
 		if(gameObject.CompareTag("MoneyButton")){
-			audio.PlayOneShot(audioClick);
-			Application.LoadLevel("unibill");
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);
+			Application.LoadLevel("IAP");
 		}
 	}
 }

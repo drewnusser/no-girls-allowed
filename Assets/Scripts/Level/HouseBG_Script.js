@@ -32,8 +32,8 @@ function Update () {
 				halving = false;
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 
@@ -53,13 +53,13 @@ function Update () {
 			if(i == 15){			
 				dead = true;
 				dying = false;
-				renderer.enabled = false;
+				GetComponent.<Renderer>().enabled = false;
 				i = 0;
 			}
 			transform.Translate(Vector3(0, -3 * Time.deltaTime, 0));
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 }

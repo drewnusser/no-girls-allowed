@@ -9,7 +9,6 @@ using com.shephertz.app42.paas.sdk.csharp;
 using com.shephertz.app42.paas.sdk.csharp.game;
 using System.Security.Cryptography.X509Certificates;
 using SimpleJSON;
-using AssemblyCSharp;
 using System.Threading;
 
 public class SaveCallback : App42CallBack 

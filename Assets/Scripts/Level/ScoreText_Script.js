@@ -10,8 +10,8 @@ function Start () {
 function Update () {
 	if(girlDead == true){
 		transform.position = Vector3.Lerp(transform.position, Vector3(transform.position.x, transform.position.y + .2, 3.8), Time.deltaTime * 2.0);
-		renderer.material.color.a -= .01;
-		if(renderer.material.color.a <= 0.1){
+		GetComponent.<Renderer>().material.color.a -= .01;
+		if(GetComponent.<Renderer>().material.color.a <= 0.1){
 			Destroy(gameObject);
 		}
 	}

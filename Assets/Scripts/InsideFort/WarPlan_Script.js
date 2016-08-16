@@ -20,13 +20,18 @@ var mainCamera : GameObject;
 var xFrameOffsetArray = [0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75];
 var yFrameOffsetArray = [0.75,0.75,0.75,0.75,0.5,0.5,0.5,0.5,0.25,0.25,0.25,0.25,0.0,0.0,0.0,0.0];
 var insideFortScript : InsideFort_Script;
-var levelNumberArray : GameObject[];
+public var levelNumberArray : GameObject[];
 var index : int;
 var FBScript : InteractiveConsole;
+var highLevel : int;
+var zoomSize : float = 0.4f;
 
 var backButtonTex : Texture;
 var backButtonBGTex : Texture;
 var myGUIStyle : GUIStyle;
+public var higherLevelButton : GameObject;
+public var lowerLevelButton : GameObject;
+public var selectedLevelButton : GameObject;
 
 function Start () {
 	FBScript = GameObject.FindGameObjectWithTag("FacebookConsole").GetComponent("InteractiveConsole");
@@ -35,8 +40,17 @@ function Start () {
 	insideFortScript = mainCamera.GetComponent("InsideFort_Script");
 	levelNumberArray = GameObject.FindGameObjectsWithTag("LevelNumber");
 	for(index = 0; index < levelNumberArray.length; index++){
-		levelNumberArray[index].GetComponent(TextMesh).renderer.material.color = textColor;
+		levelNumberArray[index].GetComponent(TextMesh).GetComponent.<Renderer>().material.color = textColor;
 		levelNumberArray[index].transform.parent.gameObject.SetActive(false);
+		/*if(parseInt(levelNumberArray[index].GetComponent(TextMesh).text) <= insideFortScript.maxLevel){
+		    levelNumberArray[index].transform.parent.gameObject.SetActive(true);
+		    if(parseInt(levelNumberArray[index].GetComponent(TextMesh).text) == insideFortScript.maxLevel){
+		        levelNumberArray[index].transform.parent.gameObject.GetComponent.<LevelHolder_Script>().Select();
+		        selectedLevelButton = levelNumberArray[index].transform.parent.gameObject;
+		        higherLevelButton = levelNumberArray[index + 1].transform.parent.gameObject;
+		        lowerLevelButton = levelNumberArray[index - 1].transform.parent.gameObject;
+		    }
+		}*/
 	}
 	zoomedIn = false;
 	zoomingIn = false;
@@ -44,12 +58,13 @@ function Start () {
 	animating = false;
 	nextFrameTime = 0.0;
 	nextLoopTime = 0.0;
+	highLevel = PlayerPrefs.GetInt("level");
 }
 
 function Update () {
 
-	yFrameOffset = renderer.material.mainTextureOffset.y;
-	xFrameOffset = renderer.material.mainTextureOffset.x;
+	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 
 	if(Time.time > nextLoopTime){
 		RandomAnim();
@@ -68,34 +83,34 @@ function Update () {
 				animating = false;
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
 	if(zoomedIn == false){
-		if(mainCamera.camera.orthographicSize <= 0.4){
-			mainCamera.camera.orthographicSize = 0.4;
+	    if(mainCamera.GetComponent.<Camera>().orthographicSize <= zoomSize){
+	        mainCamera.GetComponent.<Camera>().orthographicSize = zoomSize;
 			zoomingIn = false;
 			zoomedIn = true;
 		}
 	}
 	
 	if(zoomingIn == true && zoomedIn == false){	
-		mainCamera.camera.transform.position = Vector3.Lerp(mainCamera.transform.position, Vector3(2.6, -2, 4), Time.deltaTime * 10.0);
-		if(mainCamera.camera.orthographicSize > 0.4){
-    		mainCamera.camera.orthographicSize -= .1;
+		mainCamera.GetComponent.<Camera>().transform.position = Vector3.Lerp(mainCamera.transform.position, Vector3(2.6, -2, 4), Time.deltaTime * 10.0);
+		if(mainCamera.GetComponent.<Camera>().orthographicSize > zoomSize){
+    		mainCamera.GetComponent.<Camera>().orthographicSize -= .1;
 		}
 	}	
-	if(mainCamera.camera.orthographicSize >= 3.6){
-		mainCamera.camera.orthographicSize = 3.6;
+	if(mainCamera.GetComponent.<Camera>().orthographicSize >= 4.2){
+		mainCamera.GetComponent.<Camera>().orthographicSize = 4.2;
 		zoomingOut = false;
 		zoomedIn = false;
 	}
 	if(zoomingOut == true && zoomedIn == true){	
 		mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, Vector3(0, 0, 4), Time.deltaTime * 10.0);
-		if(mainCamera.camera.orthographicSize < 3.6){
-    		mainCamera.camera.orthographicSize += .1;
+		if(mainCamera.GetComponent.<Camera>().orthographicSize < 4.2){
+    		mainCamera.GetComponent.<Camera>().orthographicSize += .1;
 		}
 	}
 	
@@ -106,14 +121,32 @@ function RandomAnim(){
 }
 
 function ZoomIn(){
-	zoomingIn = true;	
+	zoomingIn = true;
 	for(index = 0; index < levelNumberArray.length; index++){
 		if(parseInt(levelNumberArray[index].GetComponent(TextMesh).text) <= insideFortScript.maxLevel){
-			levelNumberArray[index].transform.parent.gameObject.SetActive(true);
-			
-		}
-	}	
+		    levelNumberArray[index].transform.parent.gameObject.SetActive(true);
+	    }
+    }
 }
+
+public function ChangeSelection(direction : float){
+    //selectedLevelButton.GetComponent.<LevelHolder_Script>().DeSelect();
+    var dirToHigherButton : Vector3 = higherLevelButton.transform.position - selectedLevelButton.transform.position;
+    dirToHigherButton = selectedLevelButton.transform.InverseTransformDirection(dirToHigherButton);
+    var angleToHigherButton : float = Mathf.Atan2(dirToHigherButton.y, dirToHigherButton.x) * Mathf.Rad2Deg;
+    
+    var dirToLowerButton : Vector3 = lowerLevelButton.transform.position - selectedLevelButton.transform.position;
+    dirToHigherButton = selectedLevelButton.transform.InverseTransformDirection(dirToLowerButton);
+    var angleToLowerButton : float = Mathf.Atan2(dirToLowerButton.y, dirToLowerButton.x) * Mathf.Rad2Deg;
+
+
+    //Debug.Log(direction + " " + angleToHigherButton + "(up) " + angleToLowerButton + "(down)");
+
+
+    /*higherLevelButton.GetComponent.<LevelHolder_Script>().DeSelect();
+    lowerLevelButton.GetComponent.<LevelHolder_Script>().DeSelect();*/
+}
+
 
 function ZoomOut(){
 	zoomingOut = true;
@@ -132,7 +165,7 @@ function OnGUI(){
 	GUI.matrix = Matrix4x4.TRS(Vector3(0,0,0), Quaternion.identity, Vector3(rx,ry,1));
 	
 	if(zoomedIn == true){
-		if(mainCamera.camera.orthographicSize <= 0.4){
+	    if(mainCamera.GetComponent.<Camera>().orthographicSize <= zoomSize){
 			GUI.DrawTexture(Rect(0, 60, 100, 100), backButtonBGTex, ScaleMode.ScaleToFit, true, 1.0f);
 		}		
 		if(GUI.Button(Rect(20, 80, 80, 80), backButtonTex, myGUIStyle)){
@@ -141,7 +174,12 @@ function OnGUI(){
 	}
 }
 
-function OnMouseUp(){
+function OnMouseDown(){
+    /*if(Input.GetJoystickNames().Length > 0){
+        zoomSize = 1.6f;
+    }else{
+        zoomSize = 0.4f;
+    }*/
 	if(FBScript.fbActive == false /* && gpgScript.gpgActive == false*/){
 		if(insideFortScript.overlayActive == false){
 			if(zoomedIn == false){

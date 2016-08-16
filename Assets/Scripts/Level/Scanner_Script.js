@@ -19,7 +19,9 @@ function Update () {
 			if(currentX - startX >= range){
 				if(referringUnit != null){
 					boyScript.shooting = false;
-					boyScript.ResumeWalking();
+					if(boyScript.health > 0){
+						boyScript.ResumeWalking();
+					}
 					Destroy(gameObject);
 				}
 			}
@@ -39,7 +41,7 @@ function Update () {
 	}
 }
 
-function OnCollisionEnter(col : Collision){
+function OnTriggerEnter(col : Collider){
 	if(referringUnit.CompareTag("Boy")){
 		if(col.gameObject.CompareTag("Roof")){
 			boyScript.state = "Fighting";
@@ -93,6 +95,6 @@ function IgnoreCollisions(tag : String) {
     var objects = GameObject.FindGameObjectsWithTag(tag); 
     for (o in objects) { 
         if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
+        Physics.IgnoreCollision(GetComponent.<Collider>(), o.GetComponent.<Collider>()); 
+	}
 }

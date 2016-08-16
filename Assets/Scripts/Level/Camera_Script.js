@@ -195,7 +195,7 @@ var backupStyle : GUIStyle;
 //Pinch to zoom
 var zoomSpeed : int = 1;
 var MINSCALE : float = 7.2F;
-var MAXSCALE : float = 15.2F;
+var MAXSCALE : float = 16.8F;
 var minPinchSpeed : float = 5.0F;
 var varianceInDistances : float = 5.0F;
 var touchDelta : float = 0.0F;
@@ -330,8 +330,6 @@ var loadScreenString : String;
 
 var tutorialRotate : GameObject;
 var tutorialTap : GameObject;
-
-var crapDevice : boolean;
 
 function Start () {
 	loadScreenTexture = Resources.Load(PlayerPrefs.GetString("LoadingImage"));
@@ -570,7 +568,7 @@ function Update () {
 	
 	    //double tap/click to zoom    
 		if(Input.GetMouseButtonUp(0)){
-			if(Input.mousePosition.x < 1000 && Input.mousePosition.y > 120){
+			if(Input.mousePosition.x < 900 && Input.mousePosition.y > 200){
 				if((Time.time - dblClkStart) < 0.3f){
 					OnDoubleClick();
 					dblClkStart = -1;
@@ -590,31 +588,31 @@ function Update () {
 			}
 		}
 	
-		if(camera.orthographicSize > 15.2){
-			camera.orthographicSize = 15.2;
+		if(GetComponent.<Camera>().orthographicSize > 16.8){
+			GetComponent.<Camera>().orthographicSize = 16.8;
 			dblClkZoomOut = false;
 		}
-		if(camera.orthographicSize < 7.2){
-			camera.orthographicSize = 7.2;
+		if(GetComponent.<Camera>().orthographicSize < 7.2){
+			GetComponent.<Camera>().orthographicSize = 7.2;
 			dblClkZoomIn = false;
 			transform.position.y = 0;
 		}
         
         //Set up movement when no touch/click events are happening
 	    if(dblClkZoomIn == false && dblClkZoomOut == false){
-	        if(camera.orthographicSize > 7.2 && camera.orthographicSize <= 11.1999999){
-    			camera.orthographicSize -= .4;
+	        if(GetComponent.<Camera>().orthographicSize > 7.2 && GetComponent.<Camera>().orthographicSize <= 11.1999999){
+    			GetComponent.<Camera>().orthographicSize -= .4;
     		}
-    		if(camera.orthographicSize < 15.2 && camera.orthographicSize >= 11.2){
-    			camera.orthographicSize += .4;
+    		if(GetComponent.<Camera>().orthographicSize < 16.8 && GetComponent.<Camera>().orthographicSize >= 11.2){
+    			GetComponent.<Camera>().orthographicSize += .4;
     		}
-    		if(camera.orthographicSize == 15.2){
+    		if(GetComponent.<Camera>().orthographicSize == 16.8){
     			transform.position.x = -2;
     			transform.position.y = 6;
     		}
 			
 			//allow scrolling if camera is sized at 7.2
-			if(camera.orthographicSize == 7.2){
+			if(GetComponent.<Camera>().orthographicSize == 7.2){
 				if(Input.GetAxis("Horizontal") > 0){
 					if(collidedWith != null && collidedWith.CompareTag("Right Border")){
 						return;
@@ -659,17 +657,17 @@ function Update () {
 
     if(lost == false && won == false && dblClkZoomOut == true){
 		transform.position = Vector3.Lerp(transform.position, Vector3(-2, 6, 4), Time.deltaTime * 5.0);
-        transform.position.y = (camera.orthographicSize - 7.2) * .75;
-    	if(camera.orthographicSize < 15.2){
-    		camera.orthographicSize += .4;
+        transform.position.y = (GetComponent.<Camera>().orthographicSize - 7.2) * .75;
+    	if(GetComponent.<Camera>().orthographicSize < 16.8){
+    		GetComponent.<Camera>().orthographicSize += .4;
     		//nextZoomFrameTime += cameraZoomSpeed;
     	}
     }
     if(lost == false && won == false && dblClkZoomIn == true){
 		transform.position = Vector3.Lerp(transform.position, Vector3(0, 0, 4), Time.deltaTime * 5.0);
-        transform.position.y = (camera.orthographicSize - 7.2) * .75;
-    	if(camera.orthographicSize > 7.2){
-    		camera.orthographicSize -= .4;
+        transform.position.y = (GetComponent.<Camera>().orthographicSize - 7.2) * .75;
+    	if(GetComponent.<Camera>().orthographicSize > 7.2){
+    		GetComponent.<Camera>().orthographicSize -= .4;
     		//nextZoomFrameTime += cameraZoomSpeed;
     	}
     }
@@ -677,15 +675,15 @@ function Update () {
     
     if(lost == true && zooming == true && Time.time > nextFrameTime){
 		transform.position = Vector3.Lerp(transform.position, lostPoint, Time.deltaTime * 5.0);
-    	if(camera.orthographicSize > 3.5){
-    		camera.orthographicSize -= .1;
+    	if(GetComponent.<Camera>().orthographicSize > 3.5){
+    		GetComponent.<Camera>().orthographicSize -= .1;
     		nextFrameTime += cameraZoomSpeed;
     	}
     }
     if(won == true && zooming == true && Time.time > nextFrameTime){
 		transform.position = Vector3.Lerp(transform.position, wonPoint, Time.deltaTime * 5.0);
-    	if(camera.orthographicSize > 3.5){
-    		camera.orthographicSize -= .1;
+    	if(GetComponent.<Camera>().orthographicSize > 3.5){
+    		GetComponent.<Camera>().orthographicSize -= .1;
     		nextFrameTime += cameraZoomSpeed;
     	}
     }
@@ -693,17 +691,17 @@ function Update () {
 
 function OnDoubleClick(){
 	if(currentLevel != 0 || tutorialSequence == 3 || tutorialFinished){
-		if(camera.orthographicSize == 15.2){
+		if(GetComponent.<Camera>().orthographicSize == 16.8){
 			dblClkZoomIn = true;
 		}
-		if(camera.orthographicSize == 7.2){
+		if(GetComponent.<Camera>().orthographicSize == 7.2){
 			dblClkZoomOut = true;
 		}
 	}
 }
 
 function OnCollisionEnter(col : Collision){
-	collidedWith = col.gameObject;	
+	collidedWith = col.gameObject;
 }
 
 function OnCollisionExit(col : Collision){
@@ -825,7 +823,7 @@ function LoadWeaponTextures(){
 	diaperTex = Resources.Load("images/spritesheets/weapons/Diaper");
 	spitWadTex = Resources.Load("images/spritesheets/weapons/SpitWad");
 	paintballTex = Resources.Load("images/spritesheets/weapons/Paintball");
-	Debug.Log("Loaded Weapon Textures");
+	//Debug.Log("Loaded Weapon Textures");
 	yield;
 }
 
@@ -1371,7 +1369,7 @@ function OnGUI(){
 			};
 		}else{
 			if(GUI.Button(Rect(490, pauseY + 10, 220, 220), timeCardGetMoreTex, myGUIStyle)){
-				Application.LoadLevel("unibill");
+				Application.LoadLevel("IAP");
 			};
 		}
 		
@@ -1435,7 +1433,7 @@ function OnGUI(){
 				if(tutorialSequence == 3){
 					tutorialTap.SetActive(true);
 				}
-				if(camera.orthographicSize > 15.2){
+				if(GetComponent.<Camera>().orthographicSize > 16.8){
 					if(tutorialSequence == 3){
 						tutorialTap.SetActive(true);
 						waitingForAction = false;
@@ -1541,7 +1539,7 @@ function ClickTimeCard(){
 		numTimeCards -= 1;
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 	minutes += 2;
 	if(isPaused){
@@ -1555,7 +1553,7 @@ function ClickSlowCard(){
 		slowCardActive = true;
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 }
 
@@ -1565,7 +1563,7 @@ function ClickPopCard(){
 		popCardActive = true;
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 }
 
@@ -1575,7 +1573,7 @@ function ClickHealthCard(){
 		fortScript.health += (startingFortHealth * .5);
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 }
 
@@ -1585,7 +1583,7 @@ function ClickSpreadCard(){
 		spreadCardActive = true;
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 }
 
@@ -1595,7 +1593,7 @@ function ClickPowerCard(){
 		powerCardActive = true;
 	}
 	else{
-		audio.PlayOneShot(audioBuzzer);
+		GetComponent.<AudioSource>().PlayOneShot(audioBuzzer);
 	}
 }
 
@@ -1618,10 +1616,8 @@ function LoadTutorialImages(){
 	tutorialTiltTex = Resources.Load("images/spritesheets/tutorial/RotateSingle");
 	tutorialArrowTex = Resources.Load("images/spritesheets/tutorial/Arrow");
 	tutorialArrowBTex = Resources.Load("images/spritesheets/tutorial/ArrowUp");
-	Debug.Log("here");
 	tutorialRotate = Instantiate(Resources.Load("Prefabs/TutorialRotate", GameObject), Vector3(0,2.0,3.5), Quaternion.identity);
 	tutorialTap = Instantiate(Resources.Load("Prefabs/TutorialTap", GameObject), Vector3(0,2.0,3.5), Quaternion.identity);
-	Debug.Log("TR Tag: " + tutorialRotate.tag);
 	tutorialRotate.SetActive(false);
 	tutorialTap.SetActive(false);
 	yield;
@@ -1813,7 +1809,7 @@ function CreateWeaponButton(buttonY : int, buttonTexture : Texture, weaponString
 	
 	if(GUI.Button(Rect(buttonX, buttonY, 80, 80), buttonTexture, myGUIStyle)){	
 		if(isPaused == false && won == false && lost == false){	
-			audio.PlayOneShot(audioClick);	
+			GetComponent.<AudioSource>().PlayOneShot(audioClick);	
 			selectedItemClass = selectedItemString;
 			selectedItem = weaponString;
 		}
@@ -1825,7 +1821,7 @@ function CreateCouchButton(){
 	if(threwCouch == false){
 		if(GUI.Button(Rect(1095, 500, 80, 80), couchButtonTexture, myGUIStyle)){	
 			if(isPaused == false && won == false && lost == false){
-				audio.PlayOneShot(audioClick);
+				GetComponent.<AudioSource>().PlayOneShot(audioClick);
 				selectedItemClass = "couch";
 				selectedItem = "couch";
 			}
@@ -1846,7 +1842,7 @@ function CreateBoyButton(buttonX : int, buttonTexture : Texture, grayButtonTextu
 	if(popPoints >= requiredPopPoints){
 		if(GUI.Button(Rect(buttonX, 624, 80, 80), buttonTexture, myGUIStyle)){	
 			if(isPaused == false && won == false && lost == false && sentTutorialBoy == false){
-				audio.PlayOneShot(audioClick);
+				GetComponent.<AudioSource>().PlayOneShot(audioClick);
 				newBoy = Instantiate(boy, Vector3(-18.5, -3, 3.3), Quaternion.identity);
 				boyScript = newBoy.GetComponent("Boy_Script");
 				boyScript.SetBoy(boyString);
@@ -2007,7 +2003,7 @@ function ShowVictoryMenu(){
 		}
 		var newMoney : String = money.ToString();
 		PlayerPrefs.SetInt("money", parseInt(newMoney));
-		audio.PlayOneShot(audioChaChing);
+		GetComponent.<AudioSource>().PlayOneShot(audioChaChing);
 		UpdateCards();
 		statusUpdated = true;
 	}
@@ -2053,7 +2049,7 @@ function ZoomWon(){
 	zooming = true;
 	won = true;
 	if(playedCelebration == false){
-		audio.PlayOneShot(audioCelebrate);
+		GetComponent.<AudioSource>().PlayOneShot(audioCelebrate);
 		playedCelebration = true;
 	}
 }
@@ -2069,7 +2065,7 @@ function SlideCardsOut(){
 function SlidePauseIn(){
 	Time.timeScale = 0;
 	if(lost == false && won == false){
-		audio.PlayOneShot(audioTimeOut);
+		GetComponent.<AudioSource>().PlayOneShot(audioTimeOut);
 	}
 	slidingPauseIn = true;
 }
@@ -2112,7 +2108,7 @@ function ShowTrajectory(power : float, startPoint : float, itemClass : String){
     var pntEnd = Vector3((pntStart + power), -3.0, 3.0);
  
     for(var i = 0 ; i < gameObjects.length ; i++){
-		gameObjects[i].transform.renderer.enabled = true;
+		gameObjects[i].transform.GetComponent.<Renderer>().enabled = true;
 		if(itemClass == "thrownObject" || itemClass == "couch"){
     		gameObjects[i].transform.position.x = (0.2*i*power) + (startPoint + .2);
     	}
@@ -2137,7 +2133,7 @@ function ShowTrajectory(power : float, startPoint : float, itemClass : String){
 			gameObjects[9].transform.position.y = -1.7;
 		}
 		if(itemClass == "shotObject"){
-			gameObjects[0].renderer.enabled = false;
+			gameObjects[0].GetComponent.<Renderer>().enabled = false;
 			if(fortScript.halved == false){
 				gameObjects[0].transform.position.y = 4.0;
 				gameObjects[1].transform.position.y = 3.7;
@@ -2171,7 +2167,7 @@ function HideTrajectory(startPoint : float){
     gameObjects =  GameObject.FindGameObjectsWithTag("WeaponPreview");    
     for(var i = 0 ; i < gameObjects.length ; i ++){
 		gameObjects[i].transform.position.x = startPoint;
-		gameObjects[i].transform.renderer.enabled = false;
+		gameObjects[i].transform.GetComponent.<Renderer>().enabled = false;
 	}
 }
 
@@ -2192,7 +2188,7 @@ function BuildTrajectory(weaponClass : String){
 	var gameObjects =  GameObject.FindGameObjectsWithTag ("WeaponPreview");
  
     for(var ii = 0 ; ii < gameObjects.length ; ii++){
-		gameObjects[ii].transform.renderer.enabled = false;
+		gameObjects[ii].transform.GetComponent.<Renderer>().enabled = false;
 	}
 	yield;
 }

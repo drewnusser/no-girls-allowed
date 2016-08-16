@@ -12,7 +12,7 @@ function Update () {
 }
 
 function OnMouseDown(){
-	audio.PlayOneShot(audioClick);
+	GetComponent.<AudioSource>().PlayOneShot(audioClick);
 	if(gameObject.CompareTag("AboutLink")){
 		Application.OpenURL("http://trickbow.com");
 	}

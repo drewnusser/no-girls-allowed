@@ -8,7 +8,7 @@ function Start () {
 
 function Update () {
 	if(parentObject == null || transform.position.y <= 0){
-		particleSystem.Stop();
+		GetComponent.<ParticleSystem>().Stop();
 		deadCounter++;
 	}
 	else if(transform.position.y < -2){

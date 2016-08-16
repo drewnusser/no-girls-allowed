@@ -107,10 +107,10 @@ function SetBoyTextures(){
 
 function Update () {
 
-	yFrameOffset = renderer.material.mainTextureOffset.y;
-	xFrameOffset = renderer.material.mainTextureOffset.x;
+	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 	
-	if(fortScript.halved == true && fortScript.halving == false && fortScript.health > 0 && renderer.enabled == false){
+	if(fortScript.halved == true && fortScript.halving == false && fortScript.health > 0 && GetComponent.<Renderer>().enabled == false){
 		PopUp();
 	}
 	
@@ -172,8 +172,8 @@ function Update () {
 				firing = false;
 				i = 0;
 			}
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			nextFrameTime = Time.time + fireAnimationSpeed;
 		}
 	}
@@ -194,8 +194,8 @@ function Update () {
 				moving = false;
 			}
 			nextFrameTime = Time.time + idleAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -210,8 +210,8 @@ function Update () {
 				calling = false;
 			}
 			nextFrameTime = Time.time + hideAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -226,8 +226,8 @@ function Update () {
 				pushingCouch = false;
 			}
 			nextFrameTime = Time.time + hideAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -238,13 +238,13 @@ function Update () {
 			yFrameOffset = yFrameOffsetArray[i];
 			i++;
 			if(i == 15){
-				renderer.enabled = false;
+				GetComponent.<Renderer>().enabled = false;
 				i = 0;
 				hiding = false;
 			}
 			nextFrameTime = Time.time + hideAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -260,8 +260,8 @@ function Update () {
 				ResetTexture();
 			}
 			nextFrameTime = Time.time + hideAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -275,8 +275,8 @@ function Update () {
 				i = 0;
 			}
 			nextFrameTime = Time.time + hideAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 }
@@ -293,7 +293,7 @@ function Fire(weapon : String, weaponClass : String, distance : float){
 		
 		if(weaponType == "thrownObject"){
 			if(gameObject.CompareTag("FortBoy2")){
-				renderer.material.mainTexture=boy2FireTex;
+				GetComponent.<Renderer>().material.mainTexture=boy2FireTex;
 				startPosition = Vector3(-14.0, 4.3, 3.3);
 				startPositionHalved  = Vector3(-14.0, 4.3, 3.3);
 			}
@@ -301,17 +301,17 @@ function Fire(weapon : String, weaponClass : String, distance : float){
 		if(weaponType == "shotObject"){
 			if(gameObject.CompareTag("FortBoy1")){
 				if(thisWeapon == "Acorn"){
-					renderer.material.mainTexture=boy1FireTex;
+					GetComponent.<Renderer>().material.mainTexture=boy1FireTex;
 					startPosition = Vector3(-12.0, 4.3, 3.3);
 					startPositionHalved = Vector3(-11.0, 3.5, 3.3);
 				}
 				if(thisWeapon == "SpitWad"){
-					renderer.material.mainTexture = boy1SpitWadTex;
+					GetComponent.<Renderer>().material.mainTexture = boy1SpitWadTex;
 					startPosition = Vector3(-10.0, 3.0, 3.3);
 					startPositionHalved  = Vector3(-9.0, 2.0, 3.3);
 				}
 				if(thisWeapon == "Paintball"){
-					renderer.material.mainTexture = boy1PaintballTex;
+					GetComponent.<Renderer>().material.mainTexture = boy1PaintballTex;
 					startPosition = Vector3(-10.0, 3.0, 3.3);
 					startPositionHalved  = Vector3(-9.0, 2.0, 3.3);
 				}
@@ -321,13 +321,13 @@ function Fire(weapon : String, weaponClass : String, distance : float){
 }
 function ResetTexture(){
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerIdleTex;
+		GetComponent.<Renderer>().material.mainTexture=callerIdleTex;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
-		renderer.material.mainTexture=boy1IdleTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1IdleTex;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2IdleTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2IdleTex;
 	}
 	firing = false;
 	moving = false;
@@ -336,26 +336,26 @@ function ResetTexture(){
 }
 function RandomAnim(){
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerIdleTex;
+		GetComponent.<Renderer>().material.mainTexture=callerIdleTex;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
-		renderer.material.mainTexture=boy1IdleTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1IdleTex;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2IdleTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2IdleTex;
 	}
 	moving = true;
 }
 
 function Hide(){
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerHideTex;
+		GetComponent.<Renderer>().material.mainTexture=callerHideTex;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
-		renderer.material.mainTexture=boy1HideTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1HideTex;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2HideTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2HideTex;
 	}
 	firing = false;
 	moving = false;
@@ -364,33 +364,33 @@ function Hide(){
 
 function PopUp(){
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerPopTex;
+		GetComponent.<Renderer>().material.mainTexture=callerPopTex;
 		transform.position.y = 0.3;
 		transform.position.x = -9.9;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
-		renderer.material.mainTexture=boy1PopTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1PopTex;
 		transform.position.y = 1.3;
 		transform.position.x = -11.5;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2PopTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2PopTex;
 	}
 	popping = true;
-	renderer.enabled = true;
+	GetComponent.<Renderer>().enabled = true;
 }
 
 function Celebrate(){
-	renderer.enabled = true;
+	GetComponent.<Renderer>().enabled = true;
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerCelebrateTex;
+		GetComponent.<Renderer>().material.mainTexture=callerCelebrateTex;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
 		hideAnimationSpeed = 0.04;
-		renderer.material.mainTexture=boy1CelebrateTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1CelebrateTex;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2CelebrateTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2CelebrateTex;
 	}
 	moving = false;
 	celebrating = true;
@@ -402,21 +402,21 @@ function PlayGoGoGo(){
 	i = 0;
 	if(hiding == false){
 		if(randInt < 5.0){
-			renderer.material.mainTexture=callerGoGoGoTex;
-			audio.PlayOneShot(cameraScript.audioGoGoGo);
+			GetComponent.<Renderer>().material.mainTexture=callerGoGoGoTex;
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioGoGoGo);
 		}
 		else{
-			renderer.material.mainTexture=callerGoGoGoTex;
-			audio.PlayOneShot(cameraScript.audioGoGetEm);
+			GetComponent.<Renderer>().material.mainTexture=callerGoGoGoTex;
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioGoGetEm);
 		}
 	}
 }
 
 function PlayFire(){
 	i = 0;
-	audio.PlayOneShot(cameraScript.audioFire);
+	GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioFire);
 	if(celebrating == false && hiding == false){
-		renderer.material.mainTexture=callerFireTex;
+		GetComponent.<Renderer>().material.mainTexture=callerFireTex;
 		fired = false;
 		firing = true;
 	}
@@ -424,25 +424,25 @@ function PlayFire(){
 
 function PlayWeaponAudio(){
 	if(thisWeapon == "Acorn"){
-		audio.PlayOneShot(cameraScript.audioSlingShot);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioSlingShot);
 	}
 	if(thisWeapon == "SpitWad"){
-		audio.PlayOneShot(cameraScript.audioSpitWad);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioSpitWad);
 	}
 	if(thisWeapon == "Paintball"){
-		audio.PlayOneShot(cameraScript.audioPaintballGun);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioPaintballGun);
 	}
 }
 
 function PushCouch(){
 	if(gameObject.CompareTag("Caller")){
-		renderer.material.mainTexture=callerCouchTex;
+		GetComponent.<Renderer>().material.mainTexture=callerCouchTex;
 	}
 	if(gameObject.CompareTag("FortBoy1")){
-		renderer.material.mainTexture=boy1CouchTex;
+		GetComponent.<Renderer>().material.mainTexture=boy1CouchTex;
 	}
 	if(gameObject.CompareTag("FortBoy2")){
-		renderer.material.mainTexture=boy2CouchTex;
+		GetComponent.<Renderer>().material.mainTexture=boy2CouchTex;
 	}
 	pushingCouch = true;
 }

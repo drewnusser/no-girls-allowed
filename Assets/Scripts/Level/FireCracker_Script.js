@@ -7,11 +7,7 @@ var nextFrameTime : float;
 var explosionScript : Explosion_Script;
 
 function Start () {
-	audio.PlayOneShot(audioFuse);
-	IgnoreCollisions("Boy");
-	IgnoreCollisions("Fort");
-	IgnoreCollisions("Girl");
-	IgnoreCollisions("Roof");
+	GetComponent.<AudioSource>().PlayOneShot(audioFuse);
 }
 
 function Update () {
@@ -32,14 +28,6 @@ function Explode(){
 	yield MyWaitFunction(.2);
 	Instantiate(explosion, Vector3(transform.position.x + expX, -3.8 + expY, 3.3), Quaternion.identity);
 	i++;
-}
-
-function IgnoreCollisions(tag : String) { 
-    var objects = GameObject.FindGameObjectsWithTag(tag); 
-    for (o in objects) { 
-        if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
 }
 
 function MyWaitFunction (delay : float) {

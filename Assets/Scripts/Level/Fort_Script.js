@@ -51,13 +51,12 @@ function Start () {
 	cameraScript = mainCamera.GetComponent("Camera_Script");
 	SetLevel();
 	health = startHealth;
-	IgnoreCollisions("Couch");
 }
 
 function Update () {
 
-	yFrameOffset = renderer.material.mainTextureOffset.y;
-	xFrameOffset = renderer.material.mainTextureOffset.x;
+	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 	
 	if(transform.position.x != -11 && waving == false && punching == false){
 		transform.position.x = -11;
@@ -91,8 +90,8 @@ function Update () {
 				PopBoys();
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 
@@ -116,15 +115,15 @@ function Update () {
 			if(i == 15){
 				dead = true;
 				dying = false;
-				renderer.enabled = false;
-				caller.renderer.enabled = false;
-				fortBoy1.renderer.enabled = false;
-				fortBoy2.renderer.enabled = false;
+				GetComponent.<Renderer>().enabled = false;
+				caller.GetComponent.<Renderer>().enabled = false;
+				fortBoy1.GetComponent.<Renderer>().enabled = false;
+				fortBoy2.GetComponent.<Renderer>().enabled = false;
 				WaveFlag();
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -140,8 +139,8 @@ function Update () {
 				PunchGround();
 			}
 			nextFrameTime = Time.time + flagAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	//Punching the ground
@@ -154,8 +153,8 @@ function Update () {
 				cameraScript.SlideLostIn();
 			}
 			nextFrameTime = Time.time + flagAnimationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 }
@@ -173,7 +172,7 @@ function HideBoys(){
 }
 
 function PopBoys(){
-	audio.PlayOneShot(cameraScript.audioPopUp);
+	GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioPopUp);
 	callerScript.PopUp();
 	fortBoy1Script.PopUp();
 	fortBoy2Script.PopUp();	
@@ -181,21 +180,22 @@ function PopBoys(){
 
 function Halve(){
 	if(playedCrash1 == false){
-		audio.PlayOneShot(cameraScript.audioCrash1);
-		audio.PlayOneShot(cameraScript.audioBoysFalling1);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioCrash1);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioBoysFalling1);
 		playedCrash1 = true;
 	}
 	halving = true;
 }
 
 function Die(){
+	halving = false;
 	if(playedCrash2 == false){
-		audio.PlayOneShot(cameraScript.audioCrash2);
-		audio.PlayOneShot(cameraScript.audioBoysFalling2);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioCrash2);
+		GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioBoysFalling2);
 		playedCrash2 = true;
 	}
 	cameraScript.ZoomLost();
-	renderer.material.mainTexture=deadTex;
+	GetComponent.<Renderer>().material.mainTexture=deadTex;
 	if(deadSet == false){
 		i = 0;
 	}
@@ -207,9 +207,9 @@ function WaveFlag(){
 	if(playedSurrender == false){		
 		i = 0;
 		if(randFloat > 0.5){
-			audio.PlayOneShot(cameraScript.audioWahOh);
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioWahOh);
 		}else{
-			audio.PlayOneShot(cameraScript.audioTruce);
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioTruce);
 		}
 		playedSurrender = true;
 	}
@@ -218,14 +218,14 @@ function WaveFlag(){
 	transform.position.z = 3.4;
 	transform.localScale.x -= .8;
 	transform.localScale.y -= .8;
-	renderer.material.mainTexture=punchingTex;
-	renderer.enabled = true;
+	GetComponent.<Renderer>().material.mainTexture=punchingTex;
+	GetComponent.<Renderer>().enabled = true;
 	waving = true;
 }
 
 function PunchGround(){
-	renderer.material.mainTexture=punchingTex;
-	rigidbody.constraints = RigidbodyConstraints.FreezeAll;
+	GetComponent.<Renderer>().material.mainTexture=punchingTex;
+	GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
 	punching = true;
 }
 
@@ -252,7 +252,7 @@ function SetLevel(){
 					if(fortLevel == thisLevel){
 						if(reader.tagName == "halfTex"){
 							halfTex = Resources.Load(reader.content);
-							renderer.material.mainTexture = halfTex;
+							GetComponent.<Renderer>().material.mainTexture = halfTex;
 						}
 						if(reader.tagName == "deadTex"){
 							deadTex = Resources.Load(reader.content);
@@ -268,12 +268,4 @@ function SetLevel(){
 			}
 		}
 	}
-}
-
-function IgnoreCollisions(tag : String) { 
-    var objects = GameObject.FindGameObjectsWithTag(tag); 
-    for (o in objects) { 
-        if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
 }

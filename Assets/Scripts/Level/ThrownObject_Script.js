@@ -15,8 +15,6 @@ var mainCamera : GameObject;
 var cameraScript : Camera_Script;
 
 function Start () {
-	IgnoreCollisions("Boy");
-	IgnoreCollisions("Fort");
 }
 
 function Update () {
@@ -29,12 +27,12 @@ function OnCollisionEnter(col : Collision){
 	if(col.gameObject.CompareTag("Girl")){
 		transform.localScale.x = 1.2;
 		transform.localScale.y = 1.2;
-		renderer.material.mainTexture = cameraScript.thrownObjectHitTex;
+		GetComponent.<Renderer>().material.mainTexture = cameraScript.thrownObjectHitTex;
 		if(thisWeapon == "Diaper" || thisWeapon == "Paintball" || thisWeapon == "SpitWad" || thisWeapon == "Balloon"){
-			audio.PlayOneShot(cameraScript.audioSplat);
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioSplat);
 		}
 		if(thisWeapon == "Acorn" || thisWeapon == "Apple"){
-			audio.PlayOneShot(cameraScript.audioStick);
+			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioStick);
 		}
 		girlScript = col.gameObject.GetComponent("Girl_Script");
 		girlScript.TakeDamage(power);
@@ -42,10 +40,10 @@ function OnCollisionEnter(col : Collision){
 			transform.position.y = -1.5;
 		}
 		transform.position.z = 3.4;
-		rigidbody.constraints = RigidbodyConstraints.FreezeAll;
+		GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
 		yield WaitForSeconds(0.2);
 		Destroy(gameObject);
-		//renderer.enabled = false;
+		//GetComponent.<Renderer>().enabled = false;
 		//transform.position.z = -1;
 	}
 }
@@ -72,9 +70,9 @@ function LaunchWeapon(distance : float, weaponClass : String, weapon : String){
 			power = 200;
 			myTexture = cameraScript.diaperTex;
 		}	
-		rigidbody.AddTorque (0, 0, 100);
-		rigidbody.velocity.y = 5;
-		rigidbody.velocity.x = distance;
+		GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
+		GetComponent.<Rigidbody>().velocity.y = 5;
+		GetComponent.<Rigidbody>().velocity.x = distance;
 	}
 	if(weaponType == "shotObject"){	
 		if(weapon == "Acorn"){
@@ -90,17 +88,9 @@ function LaunchWeapon(distance : float, weaponClass : String, weapon : String){
 			power = 120;
 			myTexture = cameraScript.paintballTex;Resources.Load("images/spritesheets/weapons/Paintball");
 		}
-		rigidbody.AddTorque (0, 0, 100);
-		rigidbody.velocity.y = 1;
-		rigidbody.velocity.x = distance;
+		GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
+		GetComponent.<Rigidbody>().velocity.y = 1;
+		GetComponent.<Rigidbody>().velocity.x = distance;
 	}
-	renderer.material.mainTexture=myTexture;
-}
-
-function IgnoreCollisions(tag : String) { 
-    var objects = GameObject.FindGameObjectsWithTag(tag); 
-    for (o in objects) { 
-        if (o.GetComponent("Collider") && o != gameObject)
-        Physics.IgnoreCollision(collider, o.collider); 
-    } 
+	GetComponent.<Renderer>().material.mainTexture=myTexture;
 }

@@ -7,13 +7,13 @@ function Start () {
 
 function Update () {
 	if(cameraScript.minutes == 0 && cameraScript.seconds <= 10 && cameraScript.isPaused == false){
-		if(!audio.isPlaying){
-			audio.Play();
+		if(!GetComponent.<AudioSource>().isPlaying){
+			GetComponent.<AudioSource>().Play();
 		}
 	}
 	if(cameraScript.isPaused || cameraScript.minutes > 0 || cameraScript.seconds > 10){
-		if(audio.isPlaying){
-			audio.Stop();
+		if(GetComponent.<AudioSource>().isPlaying){
+			GetComponent.<AudioSource>().Stop();
 		}
 	}	
 }

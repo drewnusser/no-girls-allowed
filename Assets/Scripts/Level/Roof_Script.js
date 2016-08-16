@@ -59,8 +59,8 @@ function Start () {
 }
 
 function Update () {
-	yFrameOffset = renderer.material.mainTextureOffset.y;
-	xFrameOffset = renderer.material.mainTextureOffset.x;
+	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
+	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
 	
 	if(health <= (startHealth/2) && health > 0 && halved == false && halving == false){	
 		Halve();
@@ -94,8 +94,8 @@ function Update () {
 				halving = false;
 			}
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 
@@ -117,14 +117,14 @@ function Update () {
 				cameraScript.ZoomWon();
 				dead = true;
 				dying = false;
-				renderer.enabled = false;
+				GetComponent.<Renderer>().enabled = false;
 				timeVictory = true;
 				i = 0;
 			}
 			transform.Translate(Vector3(0, -3 * Time.deltaTime, 0));
 			nextFrameTime = Time.time + animationSpeed;
-			renderer.material.mainTextureOffset.y = yFrameOffset;
-			renderer.material.mainTextureOffset.x = xFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
+			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
 	
@@ -148,7 +148,7 @@ function Die(){
 	callerScript.Celebrate();
 	fortBoy1Script.Celebrate();
 	fortBoy2Script.Celebrate();
-	audio.PlayOneShot(audioHouseCrash1);
+	GetComponent.<AudioSource>().PlayOneShot(audioHouseCrash1);
 	if(deadSet == false){
 		i = 0;
 	}
@@ -156,7 +156,7 @@ function Die(){
 }
 
 function Halve(){
-	audio.PlayOneShot(audioHouseCrash1);
+	GetComponent.<AudioSource>().PlayOneShot(audioHouseCrash1);
 	halving = true;
 }
 
@@ -174,8 +174,8 @@ function SetHouse(currentLevel : int){
 		startHealth = 2000;
 		isCastle = true;
 	}
-	renderer.material.mainTexture = roofTex;
-	houseBG.renderer.material.mainTexture = houseBGTex;
+	GetComponent.<Renderer>().material.mainTexture = roofTex;
+	houseBG.GetComponent.<Renderer>().material.mainTexture = houseBGTex;
 }
 
 function SpawnLifeBar(){

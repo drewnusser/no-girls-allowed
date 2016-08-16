@@ -218,12 +218,12 @@ function Update () {
 		}
 	}
 	
-	if(camera.orthographicSize <= 0.9){
+	if(GetComponent.<Camera>().orthographicSize <= 1.2){
 		zoomingIn = false;
 		zoomedIn = true;
 	}
 	
-	if(camera.orthographicSize >= 3.4){
+	if(GetComponent.<Camera>().orthographicSize >= 3.4){
 		zoomingOut = false;
 		zoomedOut = true;
 		zoomedIn = false;
@@ -231,14 +231,14 @@ function Update () {
 	
 	if(zoomingIn){
 		transform.position = Vector3.Lerp(transform.position, zoomIntoPosition, Time.deltaTime * 10.0);
-		if(camera.orthographicSize > 0.9){
-    		camera.orthographicSize -= .1;
+		if(GetComponent.<Camera>().orthographicSize > 1.2){
+    		GetComponent.<Camera>().orthographicSize -= .1;
 		}
 	}
 	if(zoomingOut){
 		transform.position = Vector3.Lerp(transform.position, Vector3(0,0,1), Time.deltaTime * 10.0);
-		if(camera.orthographicSize < 3.5){
-    		camera.orthographicSize += .1;
+		if(GetComponent.<Camera>().orthographicSize < 3.5){
+    		GetComponent.<Camera>().orthographicSize += .1;
 		}
 	}
 }
@@ -290,19 +290,19 @@ function OnGUI(){
 		//FB Share Button
 		if(FBScript.fbLoggedIn == false){
 			GUI.Label(Rect((native_width/2 - 230), 215, 460, 80), "Want some easy money? Sign in to Facebook.", myGUIStyle);
-			if(GUI.Button(Rect((native_width/2 - 200), 375, 400, 100), facebookLoginTex, myGUIStyle)){
+			if(GUI.Button(Rect((native_width/2 - 200), 355, 400, 100), facebookLoginTex, myGUIStyle)){
 				FBScript.CallFBLogin();
 			};		
 		}else{		
 		if(FBScript.fbLoggedIn == true && FBScript.fbPosted == false){
 			GUI.Label(Rect((native_width/2 - 230), 215, 460, 80), "Want 10% back? Get $" + (bonusMoney / 10) +" by bragging about it:", smallGUIStyle);
-			if(GUI.Button(Rect((native_width/2) - 200, 375, 400, 100), facebookShareTex, myGUIStyle)){
+			if(GUI.Button(Rect((native_width/2) - 200, 355, 400, 100), facebookShareTex, myGUIStyle)){
 				FBScript.bonusMoney = bonusMoney;
 				FBScript.BragAboutItem(itemString);
 			};
 		}else{
 			GUI.Label(Rect((native_width/2 - 230), 215, 460, 80), "Congrats, you've shared it with your friends.", smallGUIStyle);
-			GUI.DrawTexture(Rect((native_width/2) - 200, 375, 400, 100), facebookShareGrayTex);
+			GUI.DrawTexture(Rect((native_width/2) - 200, 355, 400, 100), facebookShareGrayTex, ScaleMode.ScaleToFit);
 		}
 		/*
 		if(GUI.Button(Rect(480, 375, 300, 75), twitterShareTex, myGUIStyle)){
@@ -419,7 +419,7 @@ function ShowSharingScreen(itemName : String, cost : int){
 	sharingActive = true;
 	itemString = itemName;
 	bonusMoney = (cost/10);
-	audio.PlayOneShot(audioChaChing);
+	GetComponent.<AudioSource>().PlayOneShot(audioChaChing);
 }
 
 var backupStyle : GUIStyle;
