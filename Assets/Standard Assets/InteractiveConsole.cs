@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Facebook.Unity;
 using Facebook.MiniJSON;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public sealed class InteractiveConsole : MonoBehaviour
 {
@@ -35,6 +37,9 @@ public sealed class InteractiveConsole : MonoBehaviour
 	AccessToken currentToken;
 	public string fbname;
 	public string get_data;
+	public Sprite fbLogin;
+	public Sprite fbPostBlue;
+	public Sprite fbPostGrey;
 
     private void CallFBActivateApp()
     {
@@ -53,7 +58,7 @@ public sealed class InteractiveConsole : MonoBehaviour
 				CallFBLogin();
 				PlayerPrefs.SetInt ("FirstLeaderboardInit", 1);
 			}*/
-			Application.LoadLevel("App42-FB-LeaderBoard");
+			SceneManager.LoadScene("LeaderBoard");
 		}
 	}
 
@@ -85,7 +90,7 @@ public sealed class InteractiveConsole : MonoBehaviour
 	public void BragAboutLevel(string currentLevel){
 		Debug.Log("onBragClicked");
 		FB.ShareLink(
-			contentURL: new Uri("http://www.nogirlsallowedgame.com"),
+			contentURL: new Uri("http://nogirlsallowed.trickbow.com"),
 			contentDescription: "I just beat " + currentLevel + " in No Girls Allowed! How far can you get?", 
 			photoURL: new Uri("https://lh5.googleusercontent.com/-qpiXZuNrSo0/UoEPEl19pWI/AAAAAAAAKFw/cG0NzmH4C1E/h120/app_icon.png"),
 			contentTitle: "I'm Dominating in No Girls Allowed!",
@@ -97,7 +102,7 @@ public sealed class InteractiveConsole : MonoBehaviour
 	public void BragAboutItem(string thisItem){
 		Debug.Log("onBragClicked");                                                                                            
 		FB.ShareLink(      
-			contentURL: new Uri("http://www.nogirlsallowedgame.com"),                                                                                                            
+			contentURL: new Uri("http://nogirlsallowed.trickbow.com"),                                                                                                            
 			contentDescription: "I just unlocked " + thisItem + " in No Girls Allowed! Have you tried it yet?",
 			photoURL: new Uri("https://lh5.googleusercontent.com/-qpiXZuNrSo0/UoEPEl19pWI/AAAAAAAAKFw/cG0NzmH4C1E/h120/app_icon.png"),                                                    
 			contentTitle: "I'm Dominating in No Girls Allowed!",                                                                 
@@ -116,13 +121,26 @@ public sealed class InteractiveConsole : MonoBehaviour
 		{
 			// Print post identifier of the shared content
 			Debug.Log(result.PostId);
+			Debug.Log(SceneManager.GetActiveScene().name);
+			PlayerPrefs.SetInt("money", PlayerPrefs.GetInt("money") + bonusMoney);
+			if(SceneManager.GetActiveScene().name == "Main"){
+				Debug.Log(bonusMoney);
+				GameObject.Find("FacebookButton").GetComponent<Image>().sprite = fbPostGrey;
+				GameObject.Find("FacebookText").GetComponent<Text>().text = "Thanks for sharing!";
+			}
 			fbPosted = true;
+
 		}
 		else
 		{
-			fbPosted = true;
 			// Share succeeded without postID
 			Debug.Log("ShareLink success!");
+			PlayerPrefs.SetInt("money", PlayerPrefs.GetInt("money") + bonusMoney);
+			if(SceneManager.GetActiveScene().name == "Main"){
+				GameObject.Find("FacebookButton").GetComponent<Image>().sprite = fbPostGrey;
+				GameObject.Find("FacebookText").GetComponent<Text>().text = "Thanks for sharing!";
+			}
+			fbPosted = true;
 		}
 	}
 
@@ -207,59 +225,20 @@ public sealed class InteractiveConsole : MonoBehaviour
 		DontDestroyOnLoad(this.gameObject);
     }
 
-	void OnLevelWasLoaded(int level){
+	void OnEnable(){
+		SceneManager.sceneLoaded += OnSceneLoaded;
+	}
+
+	void OnDisable(){
+		SceneManager.sceneLoaded -= OnSceneLoaded;
+	}
+	// Use this for initialization
+	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
 		fbPosted = false;
 		if(!FB.IsInitialized){
 			FB.Init();
 		}
 	}
-
-    private void FriendFilterArea() {
-#if UNITY_WEBPLAYER
-        GUILayout.BeginHorizontal();
-#endif
-#if UNITY_WEBPLAYER
-        GUILayout.EndHorizontal();
-
-        // Filter groups are not supported on mobile so no need to display
-        // these buttons if not in web player.
-        if (NumFriendFilterGroups > 0)
-        {
-            GUILayout.BeginVertical();
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Filter group name:", GUILayout.MaxWidth(150));
-            GUILayout.Label("IDs (comma separated):");
-            GUILayout.EndHorizontal();
-
-            int deleteGroup = -1;
-            for (int i = 0; i < FriendFilterGroupNames.Count(); i++)
-            {
-                GUILayout.BeginHorizontal();
-                FriendFilterGroupNames[i] = GUILayout.TextField(FriendFilterGroupNames[i], GUILayout.MaxWidth(150));
-                FriendFilterGroupIDs[i] = GUILayout.TextField(FriendFilterGroupIDs[i]);
-                if (GUILayout.Button("del", GUILayout.ExpandWidth(false)))
-                {
-                    deleteGroup = i;
-                }
-                GUILayout.EndHorizontal();
-            }
-            if (deleteGroup >= 0)
-            {
-                NumFriendFilterGroups--;
-                FriendFilterGroupNames.RemoveAt(deleteGroup);
-                FriendFilterGroupIDs.RemoveAt(deleteGroup);
-            }
-            GUILayout.EndVertical();
-        }
-
-        if (Button("Add filter group..."))
-        {
-            FriendFilterGroupNames.Add("");
-            FriendFilterGroupIDs.Add("");
-            NumFriendFilterGroups++;
-        }
-#endif
-    }
 
     void OnGUI()
     {
@@ -292,155 +271,7 @@ public sealed class InteractiveConsole : MonoBehaviour
 			if(GUI.Button (new Rect(((native_width/2)-360), 110, 100, 100), closeBtnTex, myGUIStyle)){
 				fbActive = false;
 			}
-		}
-
-        /*AddCommonHeader ();
-
-        if (Button("Publish Install"))
-        {
-            CallFBActivateApp();
-            status = "Install Published";
-        }
-
-        GUI.enabled = FB.IsLoggedIn;
-        GUILayout.Space(10);
-        LabelAndTextField("Title (optional): ", ref FriendSelectorTitle);
-        LabelAndTextField("Message: ", ref FriendSelectorMessage);
-        LabelAndTextField("Exclude Ids (optional): ", ref FriendSelectorExcludeIds);
-        FriendFilterArea();
-        LabelAndTextField("Max Recipients (optional): ", ref FriendSelectorMax);
-        LabelAndTextField("Data (optional): ", ref FriendSelectorData);
-        if (Button("Open Friend Selector"))
-        {
-            try
-            {
-                CallAppRequestAsFriendSelector();
-                status = "Friend Selector called";
-            }
-            catch (Exception e)
-            {
-                status = e.Message;
-            }
-        }
-        GUILayout.Space(10);
-        LabelAndTextField("Title (optional): ", ref DirectRequestTitle);
-        LabelAndTextField("Message: ", ref DirectRequestMessage);
-        LabelAndTextField("To Comma Ids: ", ref DirectRequestTo);
-        if (Button("Open Direct Request"))
-        {
-            try
-            {
-                CallAppRequestAsDirectRequest();
-                status = "Direct Request called";
-            }
-            catch (Exception e)
-            {
-                status = e.Message;
-            }
-        }
-        GUILayout.Space(10);
-        LabelAndTextField("To Id (optional): ", ref FeedToId);
-        LabelAndTextField("Link (optional): ", ref FeedLink);
-        LabelAndTextField("Link Name (optional): ", ref FeedLinkName);
-        LabelAndTextField("Link Desc (optional): ", ref FeedLinkDescription);
-        LabelAndTextField("Link Caption (optional): ", ref FeedLinkCaption);
-        LabelAndTextField("Picture (optional): ", ref FeedPicture);
-        LabelAndTextField("Media Source (optional): ", ref FeedMediaSource);
-        LabelAndTextField("Action Name (optional): ", ref FeedActionName);
-        LabelAndTextField("Action Link (optional): ", ref FeedActionLink);
-        LabelAndTextField("Reference (optional): ", ref FeedReference);
-        GUILayout.BeginHorizontal();
-        GUILayout.Label("Properties (optional)", GUILayout.Width(150));
-        IncludeFeedProperties = GUILayout.Toggle(IncludeFeedProperties, "Include");
-        GUILayout.EndHorizontal();
-        if (Button("Open Feed Dialog"))
-        {
-            try
-            {
-                CallFBFeed();
-                status = "Feed dialog called";
-            }
-            catch (Exception e)
-            {
-                status = e.Message;
-            }
-        }
-        GUILayout.Space(10);
-
-#if UNITY_WEBPLAYER
-        LabelAndTextField("Product: ", ref PayProduct);
-        if (Button("Call Pay"))
-        {
-            CallFBPay();
-        }
-        GUILayout.Space(10);
-#endif
-
-        LabelAndTextField("API: ", ref ApiQuery);
-        if (Button("Call API"))
-        {
-            status = "API called";
-            CallFBAPI();
-        }
-        GUILayout.Space(10);
-        if (Button("Take & upload screenshot"))
-        {
-            status = "Take screenshot";
-
-            StartCoroutine(TakeScreenshot());
-        }
-
-        if (Button("Get Deep Link"))
-        {
-            CallFBGetDeepLink();
-        }
-
-        GUI.enabled = true;
-        if (Button("Log FB App Event"))
-        {
-            status = "Logged FB.AppEvent";
-            CallAppEventLogEvent();
-        }
-
-#if UNITY_WEBPLAYER
-        GUI.enabled = FB.IsInitialized;
-        GUILayout.Space(10);
-
-        LabelAndTextField("Game Width: ", ref Width);
-        LabelAndTextField("Game Height: ", ref Height);
-        GUILayout.BeginHorizontal();
-        GUILayout.Label("Center Game:", GUILayout.Width(150));
-        CenterVertical = GUILayout.Toggle(CenterVertical, "Vertically");
-        CenterHorizontal = GUILayout.Toggle(CenterHorizontal, "Horizontally");
-        GUILayout.EndHorizontal();
-        GUILayout.BeginHorizontal();
-        LabelAndTextField("or set Padding Top: ", ref Top);
-        LabelAndTextField("set Padding Left: ", ref Left);
-        GUILayout.EndHorizontal();
-        if (Button("Set Resolution"))
-        {
-            status = "Set to new Resolution";
-            CallCanvasSetResolution();
-        }
-        GUI.enabled = true;
-#endif
-
-        GUILayout.Space(10);
-
-        GUILayout.EndVertical();
-        GUILayout.EndScrollView();
-
-        if (IsHorizontalLayout())
-        {
-            GUILayout.EndVertical();
-        }
-
-        AddCommonFooter();
-
-        if (IsHorizontalLayout())
-        {
-            GUILayout.EndHorizontal();
-        }*/
+		}        
     }
 
     #endregion
@@ -449,10 +280,17 @@ public sealed class InteractiveConsole : MonoBehaviour
 
 	public void CallFBLogin()
 	{
-		var readPerms = new List<string>() { "email", "public_profile", "user_friends" };
-		FB.LogInWithReadPermissions(readPerms);
-		var perms = new List<string>() { "publish_actions" };
-		FB.LogInWithPublishPermissions(perms, LoginCallback);
+		if(FB.IsInitialized){
+			var readPerms = new List<string>() { "email", "public_profile", "user_friends" };
+			FB.LogInWithReadPermissions(readPerms);
+			var perms = new List<string>() { "publish_actions" };
+			FB.LogInWithPublishPermissions(perms, LoginCallback);
+		}
+		else{
+			Debug.Log("FB Initializing");
+			FB.Init();
+			CallFBLogin();
+		}
 	}
 
 	void LoginCallback(ILoginResult result)
@@ -472,6 +310,11 @@ public sealed class InteractiveConsole : MonoBehaviour
 			currentToken = AccessToken.CurrentAccessToken;
 			fbAccCode = currentToken.ToString();
 			fbUserId = currentToken.UserId;
+			Debug.Log(SceneManager.GetActiveScene().name);
+			if(SceneManager.GetActiveScene().name == "Main"){
+				GameObject.Find("FacebookButton").GetComponent<Image>().sprite = fbPostBlue;
+				GameObject.Find("FacebookText").GetComponent<Text>().text = "Want an easy $" + (PlayerPrefs.GetInt("currentlevel") * 100).ToString() + "? Brag about it.";
+			}
 		}
 	}
 

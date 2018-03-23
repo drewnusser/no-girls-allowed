@@ -13,6 +13,13 @@ var newDiaperCloud : GameObject;
 var diaperCloudScript : ParticleCloud_Script;
 var mainCamera : GameObject;
 var cameraScript : Camera_Script;
+public var appleTex : Texture;
+public var balloonTex : Texture;
+public var diaperTex : Texture;
+public var acornTex : Texture;
+public var spitWadTex : Texture;
+public var paintballTex : Texture;
+public var couchTex : Texture;
 
 function Start () {
 }
@@ -57,18 +64,18 @@ function LaunchWeapon(distance : float, weaponClass : String, weapon : String){
 		transform.localScale = Vector2(0.75, 0.75);
 		if(weapon == "Apple"){
 			power = 20;
-			myTexture = cameraScript.appleTex;
+			myTexture = appleTex;
 		}
 		if(weapon == "Balloon"){
 			power = 100;
-			myTexture = cameraScript.balloonTex;
+			myTexture = balloonTex;
 		}
 		if(weapon == "Diaper"){
 			var newDiaperCloud = Instantiate(diaperCloud, Vector3(transform.position.x, transform.position.y, 3.0), Quaternion.Euler(270, 0, 0));
 			diaperCloudScript = newDiaperCloud.GetComponent("ParticleCloud_Script");
 			diaperCloudScript.SetParent(gameObject);
 			power = 200;
-			myTexture = cameraScript.diaperTex;
+			myTexture = diaperTex;
 		}	
 		GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
 		GetComponent.<Rigidbody>().velocity.y = 5;
@@ -77,16 +84,16 @@ function LaunchWeapon(distance : float, weaponClass : String, weapon : String){
 	if(weaponType == "shotObject"){	
 		if(weapon == "Acorn"){
 			power = 10;
-			myTexture = cameraScript.acornTex;
+			myTexture = acornTex;
 		}
 		if(weapon == "SpitWad"){
 			power = 50;
-			myTexture = cameraScript.spitWadTex;
+			myTexture = spitWadTex;
 		}
 		if(weapon == "Paintball"){
 			transform.localScale = Vector2(0.4, 0.4);
 			power = 120;
-			myTexture = cameraScript.paintballTex;Resources.Load("images/spritesheets/weapons/Paintball");
+			myTexture = paintballTex;
 		}
 		GetComponent.<Rigidbody>().AddTorque (0, 0, 100);
 		GetComponent.<Rigidbody>().velocity.y = 1;

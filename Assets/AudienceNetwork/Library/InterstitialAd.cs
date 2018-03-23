@@ -381,13 +381,9 @@ namespace AudienceNetwork
             InterstitialAdBridgeListenerProxy proxy = new InterstitialAdBridgeListenerProxy (interstitialAd, bridgedInterstitialAd);
             bridgedInterstitialAd.Call ("setAdListener", proxy);
 
-            InterstitialAdBridgeImpressionListenerProxy impressionListenerProxy = new InterstitialAdBridgeImpressionListenerProxy (interstitialAd, bridgedInterstitialAd);
-            bridgedInterstitialAd.Call ("setImpressionListener", impressionListenerProxy);
-
             InterstitialAdContainer interstitialAdContainer = new InterstitialAdContainer (interstitialAd);
             interstitialAdContainer.bridgedInterstitialAd = bridgedInterstitialAd;
             interstitialAdContainer.listenerProxy = proxy;
-            interstitialAdContainer.impressionListenerProxy = impressionListenerProxy;
 
             int key = InterstitialAdBridgeAndroid.lastKey;
             InterstitialAdBridgeAndroid.interstitialAds.Add(key, interstitialAdContainer);
@@ -677,7 +673,6 @@ namespace AudienceNetwork
         #if UNITY_ANDROID
         internal AndroidJavaProxy listenerProxy;
         internal AndroidJavaObject bridgedInterstitialAd;
-        internal AndroidJavaProxy impressionListenerProxy;
         #endif
 
         internal InterstitialAdContainer (InterstitialAd interstitialAd)
@@ -758,21 +753,6 @@ namespace AudienceNetwork
                 }
             });
         }
-    }
-
-    internal class InterstitialAdBridgeImpressionListenerProxy : AndroidJavaProxy
-    {
-        private InterstitialAd interstitialAd;
-        #pragma warning disable 0414
-        private AndroidJavaObject bridgedInterstitialAd;
-        #pragma warning restore 0414
-
-        public InterstitialAdBridgeImpressionListenerProxy(InterstitialAd interstitialAd, AndroidJavaObject bridgedInterstitialAd)
-            : base("com.facebook.ads.ImpressionListener")
-        {
-            this.interstitialAd = interstitialAd;
-            this.bridgedInterstitialAd = bridgedInterstitialAd;
-        }
 
         void onLoggingImpression (AndroidJavaObject ad)
         {
@@ -783,6 +763,7 @@ namespace AudienceNetwork
             });
         }
     }
+
     #endif
 
 

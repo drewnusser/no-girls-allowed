@@ -1,14 +1,16 @@
 fileFormatVersion: 2
 guid: d4a2244962f0c9a40a78273ae485abdb
+timeCreated: 1506973974
+licenseType: Free
 MonoImporter:
   serializedVersion: 2
   defaultReferences:
   - collidedWith: {instanceID: 0}
-  - audioChaChing: {instanceID: 0}
-  - audioCelebrate: {instanceID: 0}
-  - audioClick: {instanceID: 0}
-  - audioTimeOut: {instanceID: 0}
-  - audioBuzzer: {instanceID: 0}
+  - audioChaChing: {fileID: 8300000, guid: 8c70f3b4d13df14439a42027a06f0e59, type: 3}
+  - audioCelebrate: {fileID: 8300000, guid: 769405504184ce14aa52896845711c3f, type: 3}
+  - audioClick: {fileID: 8300000, guid: 6774a4dafeec4ee4b84e5b0888df6641, type: 3}
+  - audioTimeOut: {fileID: 8300000, guid: fce1c147545be4c44a26e3a4b20fc260, type: 3}
+  - audioBuzzer: {fileID: 8300000, guid: 424168fbd2552fb4eb06696c100cec50, type: 3}
   - audioStick: {instanceID: 0}
   - audioSlap: {instanceID: 0}
   - audioLick: {instanceID: 0}
@@ -40,42 +42,14 @@ MonoImporter:
   - audioSlingShot: {instanceID: 0}
   - audioPaintballGun: {instanceID: 0}
   - audioSpitWad: {instanceID: 0}
-  - rightBoardTexture: {instanceID: 0}
-  - bottomBoardTexture: {instanceID: 0}
-  - weaponsBoardTexture: {instanceID: 0}
-  - checkMarkTexture: {instanceID: 0}
-  - cardsIconTex: {instanceID: 0}
-  - cardBGtex: {instanceID: 0}
-  - powerCardTex: {instanceID: 0}
-  - healthCardTex: {instanceID: 0}
-  - timeCardGetMoreTex: {instanceID: 0}
-  - timeCardTex: {instanceID: 0}
-  - popCardTex: {instanceID: 0}
-  - spreadCardTex: {instanceID: 0}
-  - slowCardTex: {instanceID: 0}
-  - powerCardGrayTex: {instanceID: 0}
-  - healthCardGrayTex: {instanceID: 0}
-  - timeCardGrayTex: {instanceID: 0}
-  - popCardGrayTex: {instanceID: 0}
-  - spreadCardGrayTex: {instanceID: 0}
-  - slowCardGrayTex: {instanceID: 0}
-  - appleButtonTexture: {instanceID: 0}
-  - slingButtonTexture: {instanceID: 0}
-  - spitWadButtonTexture: {instanceID: 0}
-  - balloonButtonTexture: {instanceID: 0}
-  - diaperButtonTexture: {instanceID: 0}
-  - paintballButtonTexture: {instanceID: 0}
-  - pauseButtonTexture: {instanceID: 0}
-  - pauseBackBoardTexture: {instanceID: 0}
-  - pauseResumeTexture: {instanceID: 0}
-  - pauseRestartTexture: {instanceID: 0}
-  - pauseQuitTexture: {instanceID: 0}
-  - pauseNextLevelTexture: {instanceID: 0}
-  - pauseBackToFortTexture: {instanceID: 0}
-  - pauseShopTexture: {instanceID: 0}
-  - pauseOverlayTexture: {instanceID: 0}
-  - targetTexture: {instanceID: 0}
-  - targetSlideTexture: {instanceID: 0}
+  - thrownObjectHitTex: {fileID: 2800000, guid: ffe580567e852e74a833fabf6a2096b3,
+      type: 3}
+  - appleTex: {fileID: 2800000, guid: 5c2c0a23c89ace64a904ba2c070c4078, type: 3}
+  - acornTex: {fileID: 2800000, guid: 9d71583938962f54d89d3fa4e24f695e, type: 3}
+  - spitWadTex: {fileID: 2800000, guid: e8bd9e7fceb66c742924465d46150c6d, type: 3}
+  - balloonTex: {fileID: 2800000, guid: 6d89be49bdc68924ea7e87c3396edd5d, type: 3}
+  - paintballTex: {fileID: 2800000, guid: 5c10d45b0e1ad004ebc733329c51a259, type: 3}
+  - diaperTex: {fileID: 2800000, guid: e058f75a4cdee024783560f1f25518f3, type: 3}
   - fortBoy1: {instanceID: 0}
   - fortBoy2: {instanceID: 0}
   - start: {instanceID: 0}
@@ -93,54 +67,28 @@ MonoImporter:
   - houseScript: {instanceID: 0}
   - house: {instanceID: 0}
   - hills: {instanceID: 0}
+  - hills2: {instanceID: 0}
+  - grassHolder: {instanceID: 0}
   - mountains: {instanceID: 0}
   - trail: {instanceID: 0}
+  - bush: {instanceID: 0}
   - fort: {instanceID: 0}
   - fortScript: {instanceID: 0}
-  - tutorialOKTex: {fileID: 2800000, guid: 41408e0c9ca220a40bfed2f16d396c77, type: 3}
-  - tutorialTex1: {instanceID: 0}
-  - tutorialTex2: {instanceID: 0}
-  - tutorialTex3: {instanceID: 0}
-  - tutorialTex4: {instanceID: 0}
-  - tutorialTex5: {instanceID: 0}
-  - tutorialTex6: {instanceID: 0}
-  - tutorialTex7: {instanceID: 0}
-  - tutorialTex8: {instanceID: 0}
-  - tutorialTex9: {instanceID: 0}
-  - tutorialTex10: {instanceID: 0}
-  - tutorialArrowTex: {instanceID: 0}
-  - tutorialArrowBTex: {instanceID: 0}
-  - sunglassesTex: {fileID: 2800000, guid: e16f0df6b12218b4aab702791d449685, type: 3}
-  - healthKitTex: {fileID: 2800000, guid: 333288ff7d911a84d942326669fc1fed, type: 3}
-  - popPointsBarTexture: {fileID: 2800000, guid: 0319e1f85b50f1f468c28d31c4dc787a,
-      type: 3}
-  - barBGTexture: {fileID: 2800000, guid: a8edbb0445cb5754388cfe78d7b1319d, type: 3}
-  - couchButtonTexture: {fileID: 2800000, guid: c11635e74bf147d4f8a475ff05e77325,
-      type: 3}
-  - couchButtonGrayTexture: {fileID: 2800000, guid: 3e1ed1396939bbf49a42738aa40527ab,
-      type: 3}
+  - tutorialRotate: {fileID: 21300000, guid: 5a0acdf7bccbdda409e9dab062651d9e, type: 3}
+  - tutorialTap: {fileID: 21300002, guid: 95fcd372810f5b9419a660be0709bd12, type: 3}
   - fortBoyCaller: {instanceID: 0}
   - fortBoyCallerScript: {instanceID: 0}
   - girlGenerator: {fileID: 100000, guid: e044c1632edf0514899c6aec8a77d133, type: 2}
   - girlGeneratorScript: {instanceID: 0}
-  - bragBGTex: {fileID: 2800000, guid: feb598f478b95b84aa426f3b0d9f3172, type: 3}
-  - facebookLoginTex: {fileID: 2800000, guid: 594a853f3d0ef724483394b152b689a0, type: 3}
-  - facebookShareTex: {fileID: 2800000, guid: eaa3f03b42aad3b46b9dfc43762855b5, type: 3}
-  - facebookShareGrayTex: {fileID: 2800000, guid: 841da9b79fd36184f8cb99ac6c1f31f9,
-      type: 3}
-  - googleShareTex: {fileID: 2800000, guid: 347b8c811224029448534217a8c191ca, type: 3}
-  - googleShareGrayTex: {fileID: 2800000, guid: 214ec72f8da91724d95c6c38e59564d2,
-      type: 3}
-  - twitterShareTex: {fileID: 2800000, guid: ea804119a8639c245a443d88972b140f, type: 3}
-  - twitterShareGrayTex: {fileID: 2800000, guid: dad236b414042c34ab9249f8064ebecc,
-      type: 3}
-  - newFBConsole: {fileID: 100000, guid: 8fce1f47a24afd342b85d01e04e01804, type: 2}
+  - newFBConsole: {instanceID: 0}
   - FBConsole: {instanceID: 0}
   - FBScript: {instanceID: 0}
-  - clockTex: {fileID: 2800000, guid: cff8044b34018474090276c0c44b9729, type: 3}
-  - soundTex: {fileID: 2800000, guid: 45db24acc403af144aa1f300c8701731, type: 3}
-  - muteTex: {fileID: 2800000, guid: 84c54ee18e95e654aba1d72c23d800b6, type: 3}
-  - boyXmlFile: {instanceID: 0}
+  - powerCard: {fileID: 21300000, guid: 9b9c46ea8900d5849875ac2613234819, type: 3}
+  - popCard: {fileID: 21300000, guid: 6bc2aad9a07868a4f82088e73860ee64, type: 3}
+  - slowCard: {fileID: 21300000, guid: 447cd0815d44f5e438a2277afe3fe86b, type: 3}
+  - spreadCard: {fileID: 21300000, guid: fd4ac483f4b9281438b9973bbcec78b4, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 
+  assetBundleName: 
+  assetBundleVariant: 

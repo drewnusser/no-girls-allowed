@@ -47,9 +47,17 @@ namespace AudienceNetwork
 
         public string CoverImageURL { get; private set; }
 
+        public string AdChoicesImageURL { get; private set; }
+
         public Sprite IconImage { get; private set; }
 
         public Sprite CoverImage { get; private set; }
+
+        public Sprite AdChoicesImage { get; private set; }
+
+        public string AdChoicesText { get; private set; }
+
+        public string AdChoicesLinkURL { get; private set; }
 
         public FBNativeAdBridgeCallback NativeAdDidLoad {
             internal get {
@@ -134,6 +142,7 @@ namespace AudienceNetwork
         private void Dispose (Boolean iAmBeingCalledFromDisposeAndNotFinalize)
         {
             if (this.handler) {
+                this.handler.stopImpressionValidation();
                 this.handler.removeFromParent ();
             }
             Debug.Log ("Native Ad Disposed.");
@@ -204,6 +213,18 @@ namespace AudienceNetwork
             }
         }
 
+        public IEnumerator LoadAdChoicesImage (string url)
+        {
+            Texture2D texture = new Texture2D (4, 4, NativeAd.imageFormat (), false);
+            WWW www = new WWW (url);
+            yield return www;
+            www.LoadImageIntoTexture (texture);
+
+            if (texture) {
+                this.AdChoicesImage = Sprite.Create (texture, new Rect (0, 0, texture.width, texture.height), new Vector2 (0.5f, 0.5f));
+            }
+        }
+
         /* Signals the native ad to load data from the server */
 
         public void LoadAd ()
@@ -233,13 +254,24 @@ namespace AudienceNetwork
         {
             // Register click handler
             foreach (Button button in clickableButtons) {
+                button.onClick.RemoveAllListeners();
                 button.onClick.AddListener (delegate() {
-                    AdLogger.Log ("Native ad clicked!");
+                    AdLogger.Log ("Native ad with unique id " + this.uniqueId + " clicked!");
                     this.ExternalClick ();
                 });
             }
 
-            this.createHandler (camera, gameObject);
+            // Release the current handler and register for new handler
+            // Whether or not the currentl handler has finished impression validation,
+            // start the impression validation for the new handler.
+            if (this.handler) {
+                this.handler.stopImpressionValidation ();
+                this.handler.removeFromParent ();
+                this.createHandler (camera, gameObject);
+                this.handler.startImpressionValidation ();
+            } else {
+                this.createHandler (camera, gameObject);
+            }
         }
 
         private void createHandler (GameObject gameObject)
@@ -251,12 +283,16 @@ namespace AudienceNetwork
                                     GameObject gameObject)
         {
             this.handler = gameObject.AddComponent<NativeAdHandler> ();
+            this.handler.camera = camera;
             this.handler.minAlpha = NativeAd.MIN_ALPHA;
             this.handler.maxRotation = NativeAd.MAX_ROTATION;
             this.handler.checkViewabilityInterval = NativeAd.CHECK_VIEWABILITY_INTERVAL;
             this.handler.validationCallback = (delegate(bool success) {
+                Debug.Log("Native ad viewability check for unique id " + this.uniqueId + " returned success? " + success);
                 if (success) {
+                    AdLogger.Log ("Native ad with unique id " + this.uniqueId + " registered impression!");
                     this.ExternalLogImpression ();
+                    this.handler.stopImpressionValidation();
                 }
             });
         }
@@ -295,15 +331,20 @@ namespace AudienceNetwork
             this.SocialContext = NativeAdBridge.Instance.GetSocialContext (uniqueId);
             this.CoverImageURL = NativeAdBridge.Instance.GetCoverImageURL (uniqueId);
             this.IconImageURL = NativeAdBridge.Instance.GetIconImageURL (uniqueId);
+            this.AdChoicesImageURL = NativeAdBridge.Instance.GetAdChoicesImageURL (uniqueId);
             this.isLoaded = true;
             this.minViewabilityPercentage = NativeAdBridge.Instance.GetMinViewabilityPercentage (uniqueId);
             this.handler.minViewabilityPercentage = this.minViewabilityPercentage;
+
             if (this.NativeAdDidLoad != null) {
                 this.handler.executeOnMainThread (() => {
                     this.NativeAdDidLoad ();
-                    this.handler.startImpressionValidation ();
                 });
             }
+
+            this.handler.executeOnMainThread (() => {
+                this.handler.startImpressionValidation ();
+            });
         }
 
         internal void executeOnMainThread (Action action)
@@ -341,6 +382,12 @@ namespace AudienceNetwork
         string GetIconImageURL (int uniqueId);
 
         string GetCoverImageURL (int uniqueId);
+
+        string GetAdChoicesImageURL (int uniqueId);
+
+        string GetAdChoicesText (int uniqueId);
+
+        string GetAdChoicesLinkURL (int uniqueId);
 
         int GetMinViewabilityPercentage (int uniqueId);
 
@@ -458,12 +505,27 @@ namespace AudienceNetwork
 
         public virtual string GetIconImageURL (int uniqueId)
         {
-            return "http://dragon.ak.fbcdn.net/hphotos-ak-prn1/t39.3079-6/851551_836527893040166_1350205352_n.png";
+            return "https://www.facebook.com/images/ad_network/audience_network_icon.png";
         }
 
         public virtual string GetCoverImageURL (int uniqueId)
         {
-            return "http://dragon.ak.fbcdn.net/hphotos-ak-ash3/t39.3079-6/851568_791289324214590_659409906_n.jpg";
+            return "https://www.facebook.com/images/ad_network/audience_network_test_cover.png";
+        }
+
+        public virtual string GetAdChoicesImageURL (int uniqueId)
+        {
+            return "";
+        }
+
+        public virtual string GetAdChoicesText (int uniqueId)
+        {
+            return "";
+        }
+
+        public virtual string GetAdChoicesLinkURL (int uniqueId)
+        {
+            return "";
         }
 
         public virtual int GetMinViewabilityPercentage (int uniqueId)
@@ -591,13 +653,9 @@ namespace AudienceNetwork
             NativeAdBridgeListenerProxy proxy = new NativeAdBridgeListenerProxy (nativeAd, bridgedNativeAd);
             bridgedNativeAd.Call ("setAdListener", proxy);
 
-            NativeAdBridgeImpressionListenerProxy impressionListenerProxy = new NativeAdBridgeImpressionListenerProxy (nativeAd, bridgedNativeAd);
-            bridgedNativeAd.Call ("setImpressionListener", impressionListenerProxy);
-
             NativeAdContainer nativeAdContainer = new NativeAdContainer (nativeAd);
             nativeAdContainer.bridgedNativeAd = bridgedNativeAd;
             nativeAdContainer.listenerProxy = proxy;
-            nativeAdContainer.impressionListenerProxy = impressionListenerProxy;
 
             int key = NativeAdBridgeAndroid.lastKey;
             NativeAdBridgeAndroid.nativeAds.Add(key, nativeAdContainer);
@@ -659,6 +717,21 @@ namespace AudienceNetwork
         public override string GetCoverImageURL (int uniqueId)
         {
             return this.getImageURLForNativeAdId (uniqueId, "getAdCoverImage");
+        }
+
+        public override string GetAdChoicesImageURL (int uniqueId)
+        {
+            return this.getImageURLForNativeAdId (uniqueId, "getAdChoicesIcon");
+        }
+
+        public override string GetAdChoicesText (int uniqueId)
+        {
+            return this.getStringForNativeAdId (uniqueId, "getAdChoicesText");
+        }
+
+        public override string GetAdChoicesLinkURL (int uniqueId)
+        {
+            return this.getStringForNativeAdId (uniqueId, "getAdChoicesLinkUrl");
         }
 
         public override int GetMinViewabilityPercentage (int uniqueId)
@@ -790,6 +863,15 @@ namespace AudienceNetwork
         private static extern string FBNativeAdBridgeGetCoverImageURL (int uniqueId);
 
         [DllImport ("__Internal")]
+        private static extern string FBNativeAdBridgeGetAdChoicesImageURL (int uniqueId);
+
+        [DllImport ("__Internal")]
+        private static extern string FBNativeAdBridgeGetAdChoicesText (int uniqueId);
+
+        [DllImport ("__Internal")]
+        private static extern string FBNativeAdBridgeGetAdChoicesLinkURL (int uniqueId);
+
+        [DllImport ("__Internal")]
         private static extern int FBNativeAdBridgeGetMinViewabilityPercentage (int uniqueId);
 
         [DllImport ("__Internal")]
@@ -885,6 +967,21 @@ namespace AudienceNetwork
         public override string GetCoverImageURL (int uniqueId)
         {
             return NativeAdBridgeIOS.FBNativeAdBridgeGetCoverImageURL (uniqueId);
+        }
+
+        public override string GetAdChoicesImageURL (int uniqueId)
+        {
+            return NativeAdBridgeIOS.FBNativeAdBridgeGetAdChoicesImageURL (uniqueId);
+        }
+
+        public override string GetAdChoicesText (int uniqueId)
+        {
+            return NativeAdBridgeIOS.FBNativeAdBridgeGetAdChoicesText (uniqueId);
+        }
+
+        public override string GetAdChoicesLinkURL (int uniqueId)
+        {
+            return NativeAdBridgeIOS.FBNativeAdBridgeGetAdChoicesLinkURL (uniqueId);
         }
 
         public override int GetMinViewabilityPercentage (int uniqueId)
@@ -1039,7 +1136,6 @@ namespace AudienceNetwork
         #if UNITY_ANDROID
         internal AndroidJavaProxy listenerProxy;
         internal AndroidJavaObject bridgedNativeAd;
-        internal AndroidJavaProxy impressionListenerProxy;
         #endif
 
         internal NativeAdContainer (NativeAd nativeAd)
@@ -1105,30 +1201,7 @@ namespace AudienceNetwork
                 }
             });
         }
-    }
 
-    internal class NativeAdBridgeImpressionListenerProxy : AndroidJavaProxy
-    {
-        private NativeAd nativeAd;
-        #pragma warning disable 0414
-        private AndroidJavaObject bridgedNativeAd;
-        #pragma warning restore 0414
-
-        public NativeAdBridgeImpressionListenerProxy(NativeAd nativeAd, AndroidJavaObject bridgedNativeAd)
-            : base("com.facebook.ads.ImpressionListener")
-        {
-            this.nativeAd = nativeAd;
-            this.bridgedNativeAd = bridgedNativeAd;
-        }
-
-        void onLoggingImpression (AndroidJavaObject ad)
-        {
-            this.nativeAd.executeOnMainThread(() => {
-                if (nativeAd.NativeAdWillLogImpression != null) {
-                    nativeAd.NativeAdWillLogImpression ();
-                }
-            });
-        }
     }
 
     #endif

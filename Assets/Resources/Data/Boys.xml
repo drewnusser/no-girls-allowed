@@ -85,7 +85,7 @@
 		<health>120</health>
 		<power>40</power>
 		<speed>5</speed>
-		<range>12</range>
+		<range>11</range>
 		<fightoffset>10</fightoffset>
 		<animSpeed>.03</animSpeed>
 		<fightSpeed>.1</fightSpeed>

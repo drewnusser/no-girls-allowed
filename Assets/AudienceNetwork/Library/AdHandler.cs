@@ -44,6 +44,9 @@ namespace AudienceNetwork
         public float minAlpha;
         public int maxRotation;
         public int checkViewabilityInterval;
+        #pragma warning disable 109
+        public new Camera camera;
+        #pragma warning restore 109
 
         public FBNativeAdHandlerValidationCallback validationCallback;
 
@@ -53,7 +56,15 @@ namespace AudienceNetwork
 
         public void startImpressionValidation ()
         {
+            if (!this.enabled) {
+                this.enabled = true;
+            }
             this.shouldCheckImpression = true;
+        }
+
+        public void stopImpressionValidation ()
+        {
+            this.shouldCheckImpression = false;
         }
 
         void OnGUI ()
@@ -70,22 +81,36 @@ namespace AudienceNetwork
                 this.lastImpressionCheckTime = currentTime;
 
                 GameObject currentObject = this.gameObject;
-                Camera camera = this.GetComponent<Camera>();
+                Camera camera = this.camera;
+                if (camera == null) {
+                    camera = this.GetComponent<Camera>();
+                }
                 if (camera == null) {
                     camera = Camera.main;
                 }
 
                 while (currentObject != null) {
+                    Canvas canvas = currentObject.GetComponent<Canvas>();
+                    if (canvas != null) {
+                        // Break if the current object is a nested world canvas
+                        if (canvas.renderMode == RenderMode.WorldSpace) {
+                            break;
+                        }
+                    }
+
                     bool currentObjectViewable = this.checkGameObjectViewability (camera, currentObject);
                     if (!currentObjectViewable) {
+                        if (this.validationCallback != null) {
+                            this.validationCallback(false);
+                        }
                         return false;
                     }
-                    Transform transform = currentObject.transform;
-                    Transform parentTransform = (transform == null) ? null : transform.parent;
-                    currentObject = (parentTransform == null) ? null : parentTransform.gameObject;
+                    currentObject = null;
                 };
-                //              this.nativeAd.ExternalLogImpression ();
-                this.validationCallback(true);
+
+                if (this.validationCallback != null) {
+                    this.validationCallback(true);
+                }
                 this.impressionLogged = true;
             }
             return this.impressionLogged;
@@ -115,48 +140,61 @@ namespace AudienceNetwork
                 return this.logViewability (false, "GameObject is not active in hierarchy.");
             }
 
-            RectTransform transform = gameObject.transform as RectTransform;
-            Vector3 position = transform.position;
-
-            Vector2 rect = transform.sizeDelta;
-            float width = rect.x;
-            float height = rect.y;
-            Vector3 positionOnScreen = this.calculateWorldPosition (position, camera); //camera.WorldToScreenPoint (position);
-
-            // position is in center of object, adjust
-            positionOnScreen.x = positionOnScreen.x - (width / 2.0f);
-            positionOnScreen.y = positionOnScreen.y - (0 / 2.0f);
-            Rect screenSize = camera.pixelRect;
-
-            if (width <= 0 && height <= 0) {
-                return this.logViewability (false, "GameObject's height/width is less than or equal to zero.");
-            }
-
-            CanvasGroup[] groups = gameObject.GetComponents<CanvasGroup> ();
-            foreach (CanvasGroup group in groups) {
+            // Cull items that do not pass the alpha test
+            CanvasGroup[] canvasGroups = gameObject.GetComponents<CanvasGroup>();
+            foreach (CanvasGroup group in canvasGroups) {
                 if (group.alpha < this.minAlpha) {
-                    return this.logViewability (false, "GameObject has a CanvasGroup with less than the minimum alpha required.");
+                    return this.logViewability(false, "GameObject has a CanvasGroup with less than the minimum alpha required.");
                 }
             }
 
-            if ((positionOnScreen.x < 0) || (positionOnScreen.x > (screenSize.width - width))) {
-                return this.logViewability (false, "GameObject is not on screen. (x axis)");
-            }
-            if (positionOnScreen.y < 0 || positionOnScreen.y > (screenSize.height - 0)) {
-                return this.logViewability (false, "GameObject is not on screen. (y axis)");
+            RectTransform transform = gameObject.transform as RectTransform;
+            Vector3 position = transform.position;
+
+            // Get object's width/height from the rect transform
+            float width = transform.rect.width;
+            float height = transform.rect.height;
+
+            // TODO: t15811089 - non-centered anchor points
+            // TODO: t15811196 - apply rotation to corner points
+
+            // Compute the screenSpace size by taking the 2 corners composing the rect in world space and projecting them in the camera space.
+            Vector3 bottomLeft = position;
+            bottomLeft.x -= width / 2.0f;
+            bottomLeft.y -= height / 2.0f;
+
+            Vector3 topRight = position;
+            topRight.x += width / 2.0f;
+            topRight.y += height / 2.0f;
+
+            // Projected values
+            Vector3 projectedBottomLeft = camera.WorldToScreenPoint(bottomLeft);
+            Vector3 projectedTopRight = camera.WorldToScreenPoint(topRight);
+
+            // Get the projected size
+            float projectedWidth = projectedTopRight.x - projectedBottomLeft.x;
+            float projectedHeight = projectedTopRight.y - projectedBottomLeft.y;
+
+            // Get the camera size
+            Rect pixelRect = camera.pixelRect;
+            Rect screenSize = new Rect(pixelRect.x * Screen.dpi, pixelRect.y * Screen.dpi, pixelRect.width * Screen.dpi, pixelRect.height * Screen.dpi);
+
+            // Check if the width / height are valid
+            if (projectedWidth <= 0 && projectedHeight <= 0) {
+                return this.logViewability (false, "GameObject's height/width is less than or equal to zero.");
             }
 
-            int verticalInvisibleThreshold = (int)(height * (100 - this.minViewabilityPercentage) / 100);
-
-            if (-positionOnScreen.y > verticalInvisibleThreshold) {
-                return this.logViewability (false, "GameObject is too far offscreen.");
+            // Check that the ad is in the camera rect
+            if (!CheckScreenPosition (projectedBottomLeft, projectedTopRight, screenSize)) {
+                return this.logViewability (false, "Not enough of the GameObject is inside the viewport.");
             }
 
-            if ((positionOnScreen.y + height) - (screenSize.height) > verticalInvisibleThreshold) {
-                return this.logViewability (false, "GameObject is too far offscreen.");
+            // Check that the item is not too small
+            if (projectedWidth / width < this.minViewabilityPercentage || projectedHeight / height < this.minViewabilityPercentage) {
+                return this.logViewability (false, "The GameObject is too small to count as an impression.");
             }
 
-            // Check rotation
+            // Check that item is not rotated too much
             Vector3 rotation = transform.eulerAngles;
             int xRotation = Mathf.FloorToInt (rotation.x);
             int yRotation = Mathf.FloorToInt (rotation.y);
@@ -176,17 +214,40 @@ namespace AudienceNetwork
             return this.logViewability (true, "--------------- VALID IMPRESSION REGISTERED! ----------------------");
         }
 
-        private Vector3 calculateWorldPosition(Vector3 position, Camera camera) {
-            Vector3 cameraNormal = camera.transform.forward;
-            Vector3 vectorFromCamera = position - camera.transform.position;
-            float cameraNormalDot = Vector3.Dot (cameraNormal, vectorFromCamera.normalized);
-            if (cameraNormalDot <= 0f) {
-                float camDot = Vector3.Dot (cameraNormal, vectorFromCamera);
-                Vector3 proj = (cameraNormal * camDot * 1.01f);
-                position = camera.transform.position + (vectorFromCamera - proj);
+        private bool CheckScreenPosition(Vector3 lowerLeft, Vector3 upperRight, Rect screen)
+        {
+            float exceedingWidth = 0.0f;
+            float exceedingHeight = 0.0f;
+
+            // Check that ad width does not exceed screen width
+            if (lowerLeft.x < screen.xMin) {
+                exceedingWidth += Mathf.Abs(lowerLeft.x - screen.xMin);
             }
 
-            return position;
+            if (upperRight.x > screen.xMax) {
+                exceedingWidth += Mathf.Abs(upperRight.x - screen.xMax);
+            }
+
+            float widthViewablePercentage = 1.0f - exceedingWidth / (upperRight.x - lowerLeft.x);
+            if (widthViewablePercentage < this.minViewabilityPercentage) {
+                return false;
+            }
+
+            // Check that ad height does not exceed screen height
+            if (lowerLeft.y < screen.yMin) {
+                exceedingHeight += Mathf.Abs(lowerLeft.y - screen.yMin);
+            }
+
+            if (upperRight.y > screen.yMax) {
+                exceedingHeight += Mathf.Abs(upperRight.y - screen.yMax);
+            }
+
+            float heightViewablePercentage = 1.0f - exceedingHeight / (upperRight.y - lowerLeft.y);
+            if (heightViewablePercentage < this.minViewabilityPercentage) {
+                return false;
+            }
+
+            return true;
         }
     }
 }

@@ -2,36 +2,22 @@
 var i : int;
 var audioExplosion : AudioClip;
 var girlScript : Girl_Script;
+var cameraScript : Camera_Script;
 
 function Start () {
+	cameraScript = Camera.main.GetComponent("Camera_Script");
 	GetComponent.<AudioSource>().PlayOneShot(audioExplosion);
 }
 
 function Update () {
-	if(i < 30){
-		if(i < 10){
-			transform.localScale.x -= .02;
-			transform.localScale.y -= .02;
-		}
+	if(!cameraScript.isPaused){
 		if(i < 20){
-			transform.localScale.x -= .1;
-			transform.localScale.y -= .1;
+			transform.localScale.x += .05;
+			transform.localScale.y += .05;
+			i++;
 		}
-		if(i < 25){
-			transform.localScale.x -= .02;
-			transform.localScale.y -= .02;
+		else{
+			Destroy(gameObject);
 		}
-		i++;
-	}
-	else{
-		Destroy(gameObject);
-	}
-
-}
-
-function OnCollisionEnter(col : Collision){
-	if(col.gameObject.CompareTag("Girl")){
-		girlScript = col.gameObject.GetComponent("Girl_Script");
-		girlScript.TakeDamage(100);
 	}
 }

@@ -5,19 +5,23 @@ var audioFuse : AudioClip;
 var animationSpeed : float = 0.1;
 var nextFrameTime : float;
 var explosionScript : Explosion_Script;
+var cameraScript : Camera_Script;
 
 function Start () {
+	cameraScript = Camera.main.GetComponent("Camera_Script");
 	GetComponent.<AudioSource>().PlayOneShot(audioFuse);
 }
 
 function Update () {
-	if(transform.position.y <= -3.8){
-		if(i < 100 && (i%4) == 0){
-			transform.position.y = -3.8;
-			Explode();
-		}
-		else{
-			Destroy(gameObject);
+	if(!cameraScript.isPaused){
+		if(transform.position.y <= -3.8){
+			if(i < 100 && (i%4) == 0){
+				transform.position.y = -3.8;
+				Explode();
+			}
+			else{
+				Destroy(gameObject);
+			}
 		}
 	}
 }

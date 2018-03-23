@@ -426,13 +426,9 @@ namespace AudienceNetwork
             AdViewBridgeListenerProxy proxy = new AdViewBridgeListenerProxy (adView, bridgedAdView);
             bridgedAdView.Call ("setAdListener", proxy);
 
-            AdViewBridgeImpressionListenerProxy impressionListenerProxy = new AdViewBridgeImpressionListenerProxy (adView, bridgedAdView);
-            bridgedAdView.Call ("setImpressionListener", impressionListenerProxy);
-
             AdViewContainer adViewContainer = new AdViewContainer (adView);
             adViewContainer.bridgedAdView = bridgedAdView;
             adViewContainer.listenerProxy = proxy;
-            adViewContainer.impressionListenerProxy = impressionListenerProxy;
 
             int key = AdViewBridgeAndroid.lastKey;
             AdViewBridgeAndroid.adViews.Add(key, adViewContainer);
@@ -764,7 +760,6 @@ namespace AudienceNetwork
         #if UNITY_ANDROID
         internal AndroidJavaProxy listenerProxy;
         internal AndroidJavaObject bridgedAdView;
-        internal AndroidJavaProxy impressionListenerProxy;
         #endif
 
         internal AdViewContainer (AdView adView)
@@ -827,22 +822,6 @@ namespace AudienceNetwork
             });
         }
 
-    }
-
-    internal class AdViewBridgeImpressionListenerProxy : AndroidJavaProxy
-    {
-        private AdView adView;
-        #pragma warning disable 0414
-        private AndroidJavaObject bridgedAdView;
-        #pragma warning restore 0414
-
-        public AdViewBridgeImpressionListenerProxy(AdView adView, AndroidJavaObject bridgedAdView)
-            : base("com.facebook.ads.ImpressionListener")
-        {
-            this.adView = adView;
-            this.bridgedAdView = bridgedAdView;
-        }
-
         void onLoggingImpression (AndroidJavaObject ad)
         {
             this.adView.executeOnMainThread(() => {
@@ -851,7 +830,9 @@ namespace AudienceNetwork
                 }
             });
         }
+
     }
+
     #endif
 
 

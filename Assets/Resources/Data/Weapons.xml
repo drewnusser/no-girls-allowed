@@ -5,7 +5,7 @@
 		<power>10</power>
 		<cost>0</cost>
 		<order>0</order>
-		<buttonY>200</buttonY>
+		<buttonY>220</buttonY>
 	</weapontype>
 	<weapontype>
 		<name>SpitWad</name>
@@ -13,7 +13,7 @@
 		<power>50</power>
 		<cost>4000</cost>
 		<order>1</order>
-		<buttonY>300</buttonY>
+		<buttonY>320</buttonY>
 	</weapontype>
 	<weapontype>
 		<name>Paintball</name>
@@ -21,7 +21,7 @@
 		<power>120</power>
 		<cost>10000</cost>
 		<order>2</order>
-		<buttonY>400</buttonY>
+		<buttonY>420</buttonY>
 	</weapontype>
 	<weapontype>
 		<name>Apple</name>
@@ -29,7 +29,7 @@
 		<power>20</power>
 		<cost>0</cost>
 		<order>0</order>
-		<buttonY>200</buttonY>
+		<buttonY>220</buttonY>
 	</weapontype>
 	<weapontype>
 		<name>Balloon</name>
@@ -37,7 +37,7 @@
 		<power>100</power>
 		<cost>8000</cost>
 		<order>1</order>
-		<buttonY>300</buttonY>
+		<buttonY>320</buttonY>
 	</weapontype>
 	<weapontype>
 		<name>Diaper</name>
@@ -45,6 +45,6 @@
 		<power>200</power>
 		<cost>20000</cost>
 		<order>2</order>
-		<buttonY>400</buttonY>
+		<buttonY>420</buttonY>
 	</weapontype>
 </xml>	

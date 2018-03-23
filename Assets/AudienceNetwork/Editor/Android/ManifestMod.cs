@@ -35,7 +35,7 @@ namespace AudienceNetwork.Editor
         public static string AudienceNetworkPath = Path.Combine(Application.dataPath, "AudienceNetwork/");
         public static string AudienceNetworkPluginsPath = Path.Combine(AudienceNetworkPath, "Plugins/");
 
-        public static string InterstitialActivityName = "com.facebook.ads.InterstitialAdActivity";
+        public static string InterstitialActivityName = "com.facebook.ads.AudienceNetworkActivity";
         public static string AndroidPluginPath = Path.Combine(AudienceNetworkPluginsPath, "Android/");
         public static string AndroidManifestName = "AndroidManifest.xml";
         public static string AndroidManifestPath = Path.Combine(AndroidPluginPath, AndroidManifestName);

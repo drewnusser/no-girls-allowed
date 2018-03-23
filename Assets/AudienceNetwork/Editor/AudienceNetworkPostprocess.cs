@@ -39,8 +39,18 @@ namespace AudienceNetwork.Editor
         public static void OnPostProcessBuild (BuildTarget target, string path)
         {
             if (target == BuildTarget.Android) {
-                // The default Bundle Identifier for Unity does magical things that causes bad stuff to happen
-                if (PlayerSettings.bundleIdentifier == "com.Company.ProductName") {
+                // Only allow builds for Gradle for Android
+                // Native video surfaces are broken with internal builds
+                AndroidBuildSystem currentBuildSystem = EditorUserBuildSettings.androidBuildSystem;
+                if (currentBuildSystem != AndroidBuildSystem.Gradle) {
+                    throw new PlatformNotSupportedException("Audience Network SDK must be built with Gradle. " +
+                        "Switch build system to \"Gradle (New)\" under Build Settings.");
+                }
+
+                var defaultIdentifier = "com.Company.ProductName";
+
+                // Find application identifier (backwards compatible prior to Unity 5.6)
+                if (Utility.GetApplicationIdentifier() == defaultIdentifier) {
                     Debug.LogError ("The default Unity Bundle Identifier (com.Company.ProductName) will not work correctly.");
                 }
 

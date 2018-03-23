@@ -1,14 +1,24 @@
-﻿<Properties>
-  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
-  <MonoDevelop.Ide.Workbench ActiveDocument="Assets\Scripts\Level\Camera_Script.js">
+﻿<Properties StartupItem="Assembly-CSharp.csproj">
+  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" PreferredExecutionTarget="Unity.Instance.Unity Editor" />
+  <MonoDevelop.Ide.Workbench ActiveDocument="Assets\Scripts\IAP\InAppPurchasesScene_Script.cs">
     <Files>
-      <File FileName="Assets\Scripts\Level\Camera_Script.js" Line="397" Column="2" />
-      <File FileName="Assets\Scripts\Misc\Button_Script.cs" Line="1" Column="1" />
-      <File FileName="Assets\Scripts\InsideFort\InsideFort_Script.js" Line="1" Column="1" />
-      <File FileName="Assets\Scripts\InsideFort\InsideFortBackButton_Script.js" Line="1" Column="1" />
-      <File FileName="Assets\Scripts\InsideFort\InsideFortButton_Script.js" Line="1" Column="1" />
-      <File FileName="Assets\Scripts\MainMenu\MainScreenButton_Script.js" Line="1" Column="1" />
-      <File FileName="Assets\Scripts\MainMenu\MainScreen_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\PlayButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\AboutButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\AboutSocialButtonCS_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\BlueLink_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\BackButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\MainMenu\QuitButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\InsideFort\InsideFortMenuHandler_Script.js" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\Level\PopBar_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\Level\BoyButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\IAP\InAppPurchasesScene_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\IAP\IAPProduct_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Plugins\UnityPurchasing\script\IAPButton.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\InsideFort\StatsCanvas_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Plugins\UnityPurchasing\script\IAPListener.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\IAP\IAPBuyButton_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\IAP\IAPCamera_Script.cs" Line="1" Column="1" />
+      <File FileName="Assets\Scripts\Level\FortBoy_Script.js" Line="1" Column="1" />
     </Files>
   </MonoDevelop.Ide.Workbench>
   <MonoDevelop.Ide.DebuggingService.Breakpoints>

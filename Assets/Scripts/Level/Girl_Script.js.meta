@@ -1,8 +1,11 @@
 fileFormatVersion: 2
 guid: 0d156f701a6050d4281cba7e327648e2
+timeCreated: 1489515639
+licenseType: Free
 MonoImporter:
   serializedVersion: 2
   defaultReferences:
+  - token: {fileID: 1084576605746042, guid: 7773d3b21dbc9544cbf66a96d699edbc, type: 2}
   - walkingTex: {instanceID: 0}
   - fallingTex: {instanceID: 0}
   - retreatTex: {instanceID: 0}
@@ -15,17 +18,6 @@ MonoImporter:
   - houseScript: {instanceID: 0}
   - mainCamera: {instanceID: 0}
   - cameraScript: {instanceID: 0}
-  - audioStick: {fileID: 8300000, guid: 3eb307e1dac7e5941bcd6d964bb4af7f, type: 3}
-  - audioSlap: {fileID: 8300000, guid: 1ebac838878a3c1458cbb147a183b069, type: 3}
-  - audioLick: {fileID: 8300000, guid: 10f6d1f0a2d26684d87806290226d20f, type: 3}
-  - audioBerthaFighting: {fileID: 8300000, guid: 4fbbb9ff422ee0c498f63c3811fcb6cf,
-      type: 3}
-  - audioBerthaCrying: {fileID: 8300000, guid: 1506d6be00edba7499948ae2f69c371c, type: 3}
-  - audioWitchCackle: {fileID: 8300000, guid: ab0b7faa7a32c5a4bac0340e020e9756, type: 3}
-  - audioGirlFall: {fileID: 8300000, guid: a79656c123eb2334b840e8a6b602e29a, type: 3}
-  - audioBerthaFall: {fileID: 8300000, guid: d1e6fc31ca1eb1f42b4eeff60baee59f, type: 3}
-  - audioPaintball: {fileID: 8300000, guid: 36bcaff26165b2a44ba30654777a88b7, type: 3}
-  - audioEllieFall: {fileID: 8300000, guid: c02d14e7acfbd5b4eabe56ec09472b54, type: 3}
   - girl: {fileID: 100000, guid: bf28a6e2fd097404ca9dc62d557c222b, type: 2}
   - newGirl: {instanceID: 0}
   - girlScript: {instanceID: 0}
@@ -46,3 +38,5 @@ MonoImporter:
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 
+  assetBundleName: 
+  assetBundleVariant: 

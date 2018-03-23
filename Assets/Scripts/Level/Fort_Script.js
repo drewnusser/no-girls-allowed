@@ -1,6 +1,6 @@
 #pragma strict
-var startHealth : int;
-var health : int;
+var startHealth : int = 1000;
+var health : int = 1000;
 var level : int;
 var fortLevel : int;
 var xFrameOffset : float;
@@ -26,6 +26,8 @@ var deadSet : boolean = false;
 var waving : boolean = false;
 var punching : boolean = false;
 var fortDustCloud : GameObject;
+public var boysDefeated : GameObject;
+var newBoysDefeated : GameObject;
 var halving : boolean = false;
 var xFrameOffsetArray = [0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75];
 var yFrameOffsetArray = [0.75,0.75,0.75,0.75,0.5,0.5,0.5,0.5,0.25,0.25,0.25,0.25,0.0,0.0,0.0,0.0];
@@ -126,42 +128,12 @@ function Update () {
 			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 		}
 	}
-	
-	//Waving the flag
-	if(waving == true && Time.time > nextFrameTime){
-		if(i <= 15){
-			xFrameOffset = xFrameOffsetArray[i];
-			yFrameOffset = yFrameOffsetArray[i];
-			i++;
-			if(i == 15){
-				i = 0;
-				waving = false;
-				PunchGround();
-			}
-			nextFrameTime = Time.time + flagAnimationSpeed;
-			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
-			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
-		}
-	}
-	//Punching the ground
-	if(punching == true && Time.time > nextFrameTime){
-		if(i <= 15){
-			xFrameOffset = xFrameOffsetArray[i];
-			yFrameOffset = yFrameOffsetArray[i];
-			i++;
-			if(i == 15){
-				cameraScript.SlideLostIn();
-			}
-			nextFrameTime = Time.time + flagAnimationSpeed;
-			GetComponent.<Renderer>().material.mainTextureOffset.y = yFrameOffset;
-			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
-		}
-	}
 }
 
 function TakeDamage(damage : int){
 	if(health > 0){
-		health = health - damage;
+		health -= damage;
+		PlayerPrefs.SetInt("FortHealth", health);
 	}
 }
 
@@ -218,15 +190,20 @@ function WaveFlag(){
 	transform.position.z = 3.4;
 	transform.localScale.x -= .8;
 	transform.localScale.y -= .8;
-	GetComponent.<Renderer>().material.mainTexture=punchingTex;
-	GetComponent.<Renderer>().enabled = true;
-	waving = true;
-}
+	newBoysDefeated = Instantiate(boysDefeated, Vector3(-14, -3.5, 3.7), Quaternion.identity);
+	if(fortLevel == 1){
+		newBoysDefeated.transform.Find("Bags").GetComponent.<SpriteRenderer>().enabled = true;
+	}
+	if(fortLevel == 2){
+		newBoysDefeated.transform.Find("Bricks").GetComponent.<SpriteRenderer>().enabled = true;
+	}
 
-function PunchGround(){
 	GetComponent.<Renderer>().material.mainTexture=punchingTex;
-	GetComponent.<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
-	punching = true;
+	GetComponent.<Renderer>().enabled = false;
+	waving = true;
+		yield WaitForSeconds(3.5);
+		waving = false;
+		cameraScript.SlideLostIn();
 }
 
 function SetLevel(){
@@ -262,6 +239,8 @@ function SetLevel(){
 						}
 						if(reader.tagName == "maxHealth"){
 							startHealth = parseInt(reader.content);
+							PlayerPrefs.SetInt("MaxHealth", startHealth);
+							PlayerPrefs.SetInt("FortHealth", startHealth);
 						}
 					}						
 				}

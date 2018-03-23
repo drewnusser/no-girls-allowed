@@ -1,4 +1,5 @@
 ﻿#pragma strict
+import UnityEngine.SceneManagement;
 var insideFortScript : InsideFort_Script;
 var warPlanScript : WarPlan_Script;
 var selectedButton : GameObject;
@@ -31,7 +32,7 @@ function Update () {
             insideFortScript.facebookButton.GetComponent.<SelectableButton_Script>().Select();
         }
         else{
-            Application.LoadLevel("MainScreen");
+            SceneManager.LoadScene("MainScreen");
         }
     }
 

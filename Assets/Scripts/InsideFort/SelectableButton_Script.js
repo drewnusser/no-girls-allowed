@@ -14,7 +14,7 @@ function Start () {
     insideFortScript = Camera.main.GetComponent.<InsideFort_Script>();
     menuHandler = Camera.main.GetComponent.<InsideFortMenuHandler_Script>();
 	startSize = transform.localScale;
-	gamepadButton = transform.FindChild("Button").gameObject;
+	//gamepadButton = transform.Find("Button").gameObject;
 	if(!selected){
 	    SetGamepadButton(false);
 	}

@@ -1,7 +1,7 @@
 #pragma strict
 var firing : boolean = false;
 var hideAnimationSpeed : float = 0.07;
-var fireAnimationSpeed : float = 0.05;
+var fireAnimationSpeed : float = 0.03 ;
 var idleAnimationSpeed : float = 0.09;
 var moving : boolean;
 var pushingCouch : boolean;
@@ -66,8 +66,6 @@ var cameraScript : Camera_Script;
 function Start () {
 	mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
 	cameraScript = mainCamera.GetComponent("Camera_Script");
-
-	fort = GameObject.FindGameObjectWithTag("Fort");
 	fortScript = fort.GetComponent("Fort_Script");
 	
 	yield SetBoyTextures();
@@ -81,26 +79,26 @@ function SetBoyTextures(){
 		callerFireTex = Resources.Load("images/spritesheets/fort/FortBoy1Fire");
 		callerHideTex = Resources.Load("images/spritesheets/fort/fortboy1Hide");
 		callerPopTex = Resources.Load("images/spritesheets/fort/fortboy1PopUp");
-		callerCelebrateTex = Resources.Load("images/spritesheets/fort/Boy1Celebrate");
-		callerCouchTex = Resources.Load("images/spritesheets/fort/Boy1Couch");
+		callerCelebrateTex = Resources.Load("images/spritesheets/fort/FortBoy1Celebrate");
+		callerCouchTex = Resources.Load("images/spritesheets/fort/FortBoy1Couch");
 	}
 	if(gameObject.CompareTag("FortBoy1")){
 		boy1IdleTex = Resources.Load("images/spritesheets/fort/fortboy2idle");
-		boy1SpitWadTex = Resources.Load("images/spritesheets/fort/Boy2SpitWad");
-		boy1PaintballTex = Resources.Load("images/spritesheets/fort/Boy2Paintball");
+		boy1SpitWadTex = Resources.Load("images/spritesheets/fort/FortBoy2SpitWad");
+		boy1PaintballTex = Resources.Load("images/spritesheets/fort/FortBoy2Paintball");
 		boy1FireTex = Resources.Load("images/spritesheets/fort/FortBoy2Attack");
 		boy1HideTex = Resources.Load("images/spritesheets/fort/fortboy2Hide");
 		boy1PopTex = Resources.Load("images/spritesheets/fort/fortboy2PopUp");
-		boy1CelebrateTex = Resources.Load("images/spritesheets/fort/Boy2Celebrate");
-		boy1CouchTex = Resources.Load("images/spritesheets/fort/Boy2Couch");
+		boy1CelebrateTex = Resources.Load("images/spritesheets/fort/FortBoy2Celebrate");
+		boy1CouchTex = Resources.Load("images/spritesheets/fort/FortBoy2Couch");
 	}
 	if(gameObject.CompareTag("FortBoy2")){
 		boy2IdleTex = Resources.Load("images/spritesheets/fort/fortboy3idle");
 		boy2FireTex = Resources.Load("images/spritesheets/fort/FortBoy3Attack");
 		boy2HideTex = Resources.Load("images/spritesheets/fort/fortboy3Hide");
 		boy2PopTex = Resources.Load("images/spritesheets/fort/fortboy3PopUp");
-		boy2CelebrateTex = Resources.Load("images/spritesheets/fort/Boy3Celebrate");
-		boy2CouchTex = Resources.Load("images/spritesheets/fort/Boy3Couch");
+		boy2CelebrateTex = Resources.Load("images/spritesheets/fort/FortBoy3Celebrate");
+		boy2CouchTex = Resources.Load("images/spritesheets/fort/FortBoy3Couch");
 	}
 	yield;
 }
@@ -109,10 +107,6 @@ function Update () {
 
 	yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
 	xFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.x;
-	
-	if(fortScript.halved == true && fortScript.halving == false && fortScript.health > 0 && GetComponent.<Renderer>().enabled == false){
-		PopUp();
-	}
 	
 	if(celebrating == false && fired == false && firing == true && hiding == false && popping == false && Time.time > nextFrameTime){
 		if(i <= 15){
@@ -176,6 +170,10 @@ function Update () {
 			GetComponent.<Renderer>().material.mainTextureOffset.x = xFrameOffset;
 			nextFrameTime = Time.time + fireAnimationSpeed;
 		}
+	}
+	
+	if(fortScript.halved == true && fortScript.halving == false && fortScript.health > 0 && GetComponent.<Renderer>().enabled == false){
+		PopUp();
 	}
 	
 	if(calling == false && firing == false && hiding == false && popping == false && pushingCouch == false && celebrating == false && Time.time > nextAnimTime){

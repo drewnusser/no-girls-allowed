@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: 03b00f762de2a4049a7ea31cc09cc693
+timeCreated: 1503528478
+licenseType: Free
 MonoImporter:
   serializedVersion: 2
   defaultReferences:
@@ -10,6 +12,11 @@ MonoImporter:
   - closeBtnTex: {fileID: 2800000, guid: 93b430c447583ef4887b702f5f5f0400, type: 3}
   - overlayTex: {fileID: 2800000, guid: a12a1b629a7997a4ab113c6abdc259b7, type: 3}
   - reader: {instanceID: 0}
+  - fbLogin: {fileID: 21300000, guid: 594a853f3d0ef724483394b152b689a0, type: 3}
+  - fbPostBlue: {fileID: 21300000, guid: eaa3f03b42aad3b46b9dfc43762855b5, type: 3}
+  - fbPostGrey: {fileID: 21300000, guid: 841da9b79fd36184f8cb99ac6c1f31f9, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 
+  assetBundleName: 
+  assetBundleVariant: 

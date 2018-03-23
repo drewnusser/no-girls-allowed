@@ -1,6 +1,8 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 
 public class GoogleAnalytics : MonoBehaviour {
 	
@@ -26,11 +28,19 @@ public class GoogleAnalytics : MonoBehaviour {
 		}
 	}
 
-	void OnLevelWasLoaded(int level){		
-		if(level == 2){
-			LogScreen(Application.loadedLevelName + ": Level " + PlayerPrefs.GetInt ("currentlevel").ToString());
+	void OnEnable(){
+		SceneManager.sceneLoaded += OnSceneLoaded;
+	}
+
+	void OnDisable(){
+		SceneManager.sceneLoaded -= OnSceneLoaded;
+	}
+	// Use this for initialization
+	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {	
+		if(scene.name == "Main"){
+			LogScreen(SceneManager.GetActiveScene().name + ": Level " + PlayerPrefs.GetInt ("currentlevel").ToString());
 		}else{
-			LogScreen(Application.loadedLevelName);
+			LogScreen(SceneManager.GetActiveScene().name);
 		}
 	}
 

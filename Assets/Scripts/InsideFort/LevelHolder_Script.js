@@ -36,6 +36,7 @@ function Update () {
 
 public function OnMouseUp(){
     if(insideFortScript.pinching == false && insideFortScript.panning == false){
+    	Camera.main.GetComponent.<InsideFort_Script>().loadingLevel = true;
 		PlayerPrefs.SetInt("currentlevel",parseInt(myLevelNumber));
 		insideFortScript.SlideLoadScreenIn();
 	}
@@ -45,7 +46,6 @@ public function Select(){
     Camera.main.GetComponent.<InsideFort_Script>().selectedLevel = parseInt(GetComponentInChildren.<TextMesh>().text);
     growing = true;
     selected = true;
-    //Debug.Log("Selected: " + myLevelNumber);
 }
 
 public function DeSelect(){

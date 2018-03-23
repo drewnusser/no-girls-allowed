@@ -1,5 +1,6 @@
 #pragma strict
 import System.Text.RegularExpressions;
+import UnityEngine.SceneManagement;
 
 var native_width : float = 1280;
 var native_height : float = 720;
@@ -17,19 +18,15 @@ var nameToEdit : String;
 var pauseOverlayTexture : Texture;
 var chooseNameTexture : Texture;
 var doneTexture : Texture;
-var donePressedTexture : Texture;
 var backTexture : Texture;
-var backPressedTexture : Texture;
 var yesTexture : Texture;
-var yesPressedTexture : Texture;
 var noTexture : Texture;
-var noPressedTexture : Texture;
 var badUsername : boolean;
 var overlayActive : boolean;
 var offerTutorial : boolean;
 var slidingLoadScreen : boolean;
 var loadY : float = -1280.0;
-var loadScreenTexture : Texture;
+var loadScreenTexture : Sprite;
 var bigTextStyle : GUIStyle;
 var warPlanScript : WarPlan_Script;
 var buttonScript : SelectableButton_Script;
@@ -61,9 +58,6 @@ var rgx : Regex;
 var usernameGUIStyle : GUIStyle;
 var nicknameGUIStyle : GUIStyle;
 
-var muted : int;
-var soundTex : Texture;
-var muteTex : Texture;
 var myGUIStyle : GUIStyle;
 
 var loadScreenString : String;
@@ -96,14 +90,9 @@ var deltaPosition : Vector2;
 var lastPosition : Vector2;
 
 public var selectedLevel : int = 0;
+public var loadingLevel : boolean;
 
 function Start () {
-	muted = PlayerPrefs.GetInt("muted");
-	if(muted == 1){
-		AudioListener.volume = 0.0f;
-		Mute();
-	}
-	
 	username = PlayerPrefs.GetString("username");
 	maxLevel = PlayerPrefs.GetInt("level");
 	money = PlayerPrefs.GetInt("money");
@@ -124,8 +113,7 @@ function Start () {
 	nicknameGUIStyle.alignment = TextAnchor.UpperCenter;
 	
 	usernameGUIStyle.fontSize = 34;
-	
-	SetLoadingScreen();
+
 	//Set up stuff for controller
 	/*buttonArray = [warPlanButton, facebookButton, leaderboardButton, tutorialButton, shopButton, rateButton, quitButton];
 	
@@ -170,16 +158,10 @@ function HandleFirstLogin(){
 
 function SetupTextures(){
 	doneTexture = Resources.Load("images/InsideFort/Done");
-	donePressedTexture = Resources.Load("images/InsideFort/DonePressed");
 	backTexture = Resources.Load("images/InsideFort/Back");
-	backPressedTexture = Resources.Load("images/InsideFort/BackPressed");
 	yesTexture = Resources.Load("images/InsideFort/Yes");
-	yesPressedTexture = Resources.Load("images/InsideFort/YesPressed");
 	noTexture = Resources.Load("images/InsideFort/No");
-	noPressedTexture = Resources.Load("images/InsideFort/NoPressed");
 	chooseNameTexture = Resources.Load("images/buttons/BottomBoard");
-	soundTex = Resources.Load("images/buttons/SoundIcon");
-	muteTex = Resources.Load("images/buttons/MuteIcon");
 	yield;
 }
 
@@ -348,42 +330,6 @@ function OnGUI(){
 	}
 	GUI.matrix = Matrix4x4.TRS(Vector3(0,0,0), Quaternion.identity, Vector3(rx,ry,1));
 	
-	/*
-	if(GUIStuff == true){
-		GUI.Label(Rect(20, 300, 200, 45), "DOING IT!");
-	}
-	
-	if(GUIZoomin == true){
-		GUI.Label(Rect(20, 350, 200, 45), "Zooming In!");
-	}
-	if(GUIZoomout == true){
-		GUI.Label(Rect(20, 400, 200, 45), "Zooming Out!");
-	}
-	//testing touches/pinching
-	
-	GUI.Box(Rect(20, 80, 200, 200),"Touches: " + Input.touchCount +"\n"
-													+"Zoomed In: " + warPlanScript.zoomedIn + "\n"
-													+"Panning: " + panning + "\n"
-													+"Camera Size: " + GetComponent.<Camera>().orthographicSize + "\n"
-													+"Current Distance: " + curDist + "\n"
-													+"Start Distance: " + prevDist + "\n"
-													+"Delta & Variance: " + (touchDelta + varianceInDistances) + "%");	
-	*/
-	DrawOutline(Rect (20, 6, 50, 25), username, usernameGUIStyle, Color.black, Color.white);
-	DrawOutline(Rect (20, 35, 50, 25), "$" + money.ToString(), usernameGUIStyle, Color.black, Color.white);
-		
-	//mute button	
-	if(muted == 0){
-		if(GUI.Button(Rect(1190, 43, 65, 65), soundTex, myGUIStyle)){
-			Mute();
-		}
-	}
-	if(muted == 1){
-		if(GUI.Button(Rect(1190, 43, 65, 65), muteTex, myGUIStyle)){
-			UnMute();
-		}
-	}
-	
 	if(hasUsername == false && maxLevel == 0){
 		rgx = new Regex("[^a-zA-Z0-9 ]");
 		overlayActive = true;
@@ -443,7 +389,7 @@ function OnGUI(){
 			if(PlayerPrefs.GetInt("level") == 0){
 				PlayerPrefs.SetInt("level", 1);
 			}
-			SlideLoadScreenIn();
+			GameObject.Find("LoadingImage").GetComponent.<Animator>().SetTrigger("SlideIn");
 		}
 		if(GUI.Button(Rect(750, 380, 300, 100), noTexture)){
 			overlayActive = false;
@@ -453,61 +399,7 @@ function OnGUI(){
 			GUI.DrawTexture(Rect(375, 385, 20, 20), aButtonTex, ScaleMode.ScaleToFit, true, 1.0f);
 			GUI.DrawTexture(Rect(775, 385, 20, 20), bButtonTex, ScaleMode.ScaleToFit, true, 1.0f);
 		}*/
-	}
-	
-	if(slidingLoadScreen){
-		if(loadY <= 0.0){
-			GUI.DrawTexture(Rect(0,loadY,1280,720), loadScreenTexture, ScaleMode.ScaleToFit, true, 1.78f);
-			loadY += 10;
-		}else{
-			GUI.DrawTexture(Rect(0,0,1280,720), loadScreenTexture, ScaleMode.ScaleToFit, true, 1.78f);
-			Application.LoadLevel("Main");
-		}
-	}
-	
-}
-
-function SetLoadingScreen(){
-	var randomLoad : float;
-	randomLoad = Random.Range(0.0, 8.0);
-	if(randomLoad <= 1.0){
-		loadScreenString = "images/LoadingImages/LoadingBiggerView";
-	}
-	else if(randomLoad <= 2.0){
-		loadScreenString = "images/LoadingImages/LoadingBinoculars";
-	}
-	else if(randomLoad <= 3.0){
-		loadScreenString = "images/LoadingImages/LoadingCards";
-	}
-	else if(randomLoad <= 4.0){
-		loadScreenString = "images/LoadingImages/LoadingCouch";
-	}
-	else if(randomLoad <= 5.0){
-		loadScreenString = "images/LoadingImages/LoadingLemonadeStand";
-	}
-	else if(randomLoad <= 6.0){
-		loadScreenString = "images/LoadingImages/LoadingMoney";
-	}
-	else if(randomLoad <= 7.0){
-		loadScreenString = "images/LoadingImages/LoadingPremium";
-	}
-	else{
-		loadScreenString = "images/LoadingImages/LoadingRosebush";
-	}
-	loadScreenTexture = Resources.Load(loadScreenString);
-	PlayerPrefs.SetString("LoadingImage", loadScreenString);
-}
-
-function Mute(){
-	AudioListener.volume = 0.0;
-	muted = 1;
-	PlayerPrefs.SetInt("muted", 1);
-}
-
-function UnMute(){
-	AudioListener.volume = 10.0;
-	muted = 0;
-	PlayerPrefs.SetInt("muted", 0);
+	}	
 }
 
 function OnDoubleClick(){
@@ -526,8 +418,8 @@ function OfferTutorial(){
 
 function RunTutorial(){
 	PlayerPrefs.SetInt("currentlevel",0);
-	SlideLoadScreenIn();
-	Application.LoadLevel("Main");
+	GameObject.Find("LoadingImage").GetComponent.<Animator>().SetTrigger("SlideIn");
+	SceneManager.LoadScene("Main");
 }
 
 function SubmitUsername(newUsername : String){
@@ -536,9 +428,9 @@ function SubmitUsername(newUsername : String){
 	}else{
 		overlayActive = false;
 		hasUsername = true;
+		GameObject.Find("Username").GetComponent.<Text>().text = newUsername;
 		PlayerPrefs.SetString("username", newUsername);
-		username = newUsername;	
-		
+		username = newUsername;		
 	}	
 }
 
@@ -551,6 +443,7 @@ function DismissTutorial(){
 
 function SlideLoadScreenIn(){
 	slidingLoadScreen = true;
+	GameObject.Find("LoadingImage").GetComponent.<Animator>().SetTrigger("SlideIn");
 }
 
 
@@ -563,24 +456,4 @@ function PressEnter(){
 			buttonScript.Clickeroo();
 		}
 	}*/
-}
-
-var backupStyle : GUIStyle;
-//draw text of a specified color, with a specified outline color
-public function DrawOutline(position : Rect, text : String, style : GUIStyle, outColor : Color, inColor : Color){
-    backupStyle = style;
-    style.normal.textColor = outColor;
-    position.x--;
-    GUI.Label(position, text, style);
-    position.x +=2;
-    GUI.Label(position, text, style);
-    position.x--;
-    position.y--;
-    GUI.Label(position, text, style);
-    position.y +=2;
-    GUI.Label(position, text, style);
-    position.y--;
-    style.normal.textColor = inColor;
-    GUI.Label(position, text, style);
-    style = backupStyle;
 }

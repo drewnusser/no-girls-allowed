@@ -19,6 +19,9 @@ var flying : boolean;
 var rising : boolean = true;
 var lowering : boolean;
 var xmlText : String;
+var tokenRandomizer : int;
+public var token : GameObject;
+var generatedToken : boolean = false;
 
 var walkingTex : Texture;
 var fallingTex : Texture;
@@ -136,7 +139,7 @@ function Update () {
 			SpeedBackUp();
 		}
 	
-		if(transform.position.x >= 23){
+		if(transform.position.x >= 27){
 			Destroy(gameObject);
 		}
 		yFrameOffset = GetComponent.<Renderer>().material.mainTextureOffset.y;
@@ -170,7 +173,7 @@ function Update () {
 		
 		//Falling
 		if(state == "Falling" && Time.time > nextFrameTime){
-			if(fell == false){
+			if(fell == false ){
 				Fall();
 			}
 			if(i <= 15){
@@ -419,6 +422,12 @@ function OnCollisionEnter(col : Collision){
 	}
 }
 
+function OnTriggerEnter(col: Collider){
+	if(col.gameObject.CompareTag("Explosion")){
+		TakeDamage(100);
+	}
+}
+
 function OnCollisionExit(col : Collision){
 	if(col.gameObject.CompareTag("Boy") || col.gameObject.CompareTag("Fort")){
 		for(var i = 0; i < currentCollisions.length; i++){
@@ -501,8 +510,20 @@ function Fall(){
 			GetComponent.<AudioSource>().PlayOneShot(cameraScript.audioGirlFall);
 		}
 		i = 0;
+
+		if(!generatedToken){
+			tokenRandomizer = Random.Range(0, 30);
+			if(tokenRandomizer == 1){
+				GenerateToken();
+				generatedToken = true;
+			}
+		}
 	}
 	falling = true;
+}
+
+function GenerateToken(){
+	Instantiate(token, Vector3(transform.position.x, transform.position.y + 1, 3.5f), Quaternion.identity);
 }
 
 function ResumeWalking(){

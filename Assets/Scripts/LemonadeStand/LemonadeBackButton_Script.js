@@ -1,4 +1,5 @@
 ﻿#pragma strict
+import UnityEngine.SceneManagement;
 var lemonadeCameraScript : LemonadeCamera_Script;
 
 function Start () {
@@ -24,7 +25,7 @@ function OnMouseDown(){
 			lemonadeCameraScript.SlideFortOut();
 		}
 		else{
-			Application.LoadLevel("InsideFort");
+			SceneManager.LoadScene("InsideFort");
 		}
 	}
 }

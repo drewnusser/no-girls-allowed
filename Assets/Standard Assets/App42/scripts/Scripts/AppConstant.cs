@@ -20,7 +20,7 @@ public class AppConstant : MonoBehaviour {
 		isSaved = saved;
 	}
 	
-	public static ServiceAPI GetServce(){
+	public static ServiceAPI GetService(){
 		return new ServiceAPI(API_KEY, SECRET_KEY);
 	}
 	

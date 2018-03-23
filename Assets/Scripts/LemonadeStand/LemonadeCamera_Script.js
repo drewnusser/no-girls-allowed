@@ -1,4 +1,6 @@
 ﻿#pragma strict
+import UnityEngine.SceneManagement;
+
 var native_width : float = 1280;
 var native_height : float = 720;
 var rx : float;
@@ -68,10 +70,6 @@ var itemString : String;
 var bonusMoney : int;
 var usernameGUIStyle : GUIStyle;
 
-var muted : int;
-var soundTex : Texture;
-var muteTex : Texture;
-
 var weaponXmlText : String;
 var weaponXmlFile : TextAsset;
 var recruitXmlText : String;
@@ -86,11 +84,6 @@ var oldHighestThrower : int;
 var audioChaChing : AudioClip;
 
 function Start () {
-	muted = PlayerPrefs.GetInt("muted");
-	if(muted == 1){
-		AudioListener.volume = 0.0f;
-		Mute();
-	}
 	usernameGUIStyle.fontSize = 34;
 	myGUIStyle.alignment = TextAnchor.UpperCenter;
 	myGUIStyle.fontSize = 30;
@@ -195,7 +188,7 @@ function Update () {
 	
 	if(!overlayActive){
 		if(Input.GetKeyDown(KeyCode.Escape)) {
-			Debug.Log("Zoomed: " + zoomedIn + "Active: " + weaponsActive);
+			//Debug.Log("Zoomed: " + zoomedIn + "Active: " + weaponsActive);
 			if(zoomedIn == false){
 				if(weaponsActive == true){
 					SlideWeaponsOut();
@@ -206,7 +199,7 @@ function Update () {
 				}else if(fortActive == true){
 					SlideFortOut();
 				}else{
-					Application.LoadLevel("InsideFort");
+					SceneManager.LoadScene("InsideFort");
 				}
 			}else{
 				if(sharingActive == true){
@@ -253,27 +246,12 @@ function OnGUI(){
 	}
 	GUI.matrix = Matrix4x4.TRS(Vector3(0,0,0), Quaternion.identity, Vector3(rx,ry,1));	
 	
-	DrawOutline(Rect (20, 6, 50, 25), username, usernameGUIStyle, Color.black, Color.white);
-	DrawOutline(Rect (20, 35, 50, 25), "$" + PlayerPrefs.GetInt("money").ToString(), usernameGUIStyle, Color.black, Color.white);
-
 	if(zoomedIn && zoomingOut == false){
 		if(GUI.Button(Rect(20, 100, 80, 80), backButtonTexture, myGUIStyle)){
 			if(!overlayActive){	
 					ZoomOut();
 			}
 		};
-	}
-	
-	//mute button	
-	if(muted == 0){
-		if(GUI.Button(Rect(1190, 43, 65, 65), soundTex, myGUIStyle)){
-			Mute();
-		}
-	}
-	if(muted == 1){
-		if(GUI.Button(Rect(1190, 43, 65, 65), muteTex, myGUIStyle)){
-			UnMute();
-		}
 	}
 	
 	if(sharingActive){
@@ -322,18 +300,6 @@ function LoadXmlFiles(){
 	recruitXmlText = recruitXmlFile.text;
 	upgradeXmlFile = Resources.Load("Data/Upgrades");
 	upgradeXmlText = upgradeXmlFile.text;
-}
-
-function Mute(){
-	AudioListener.volume = 0.0;
-	muted = 1;
-	PlayerPrefs.SetInt("muted", 1);
-}
-
-function UnMute(){
-	AudioListener.volume = 10.0;
-	muted = 0;
-	PlayerPrefs.SetInt("muted", 0);
 }
 
 function SlideWeaponsIn(){
@@ -420,24 +386,4 @@ function ShowSharingScreen(itemName : String, cost : int){
 	itemString = itemName;
 	bonusMoney = (cost/10);
 	GetComponent.<AudioSource>().PlayOneShot(audioChaChing);
-}
-
-var backupStyle : GUIStyle;
-//draw text of a specified color, with a specified outline color
-public function DrawOutline(position : Rect, text : String, style : GUIStyle, outColor : Color, inColor : Color){
-    backupStyle = style;
-    style.normal.textColor = outColor;
-    position.x--;
-    GUI.Label(position, text, style);
-    position.x +=2;
-    GUI.Label(position, text, style);
-    position.x--;
-    position.y--;
-    GUI.Label(position, text, style);
-    position.y +=2;
-    GUI.Label(position, text, style);
-    position.y--;
-    style.normal.textColor = inColor;
-    GUI.Label(position, text, style);
-    style = backupStyle;
 }

@@ -130,6 +130,7 @@
     <Compile Include="Assets\FacebookSDK\Examples\Scripts\SubMenus\Pay.cs" />
     <Compile Include="Assets\Scripts\IAP\InAppPurchasesScene_Script.cs" />
     <Compile Include="Assets\Scripts\IAP\PurchasableItem.cs" />
+    <Compile Include="Assets\Scripts\Level\Light_Script.cs" />
     <Compile Include="Assets\Scripts\MainMenu\AboutSocialButtonCS_Script.cs" />
     <Compile Include="Assets\Scripts\Misc\Button_Script.cs" />
     <Compile Include="Assets\Scripts\Misc\FacebookAd_Script.cs" />

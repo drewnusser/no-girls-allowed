@@ -29,14 +29,18 @@ public class GlobalLeaderBoard : App42CallBack
 				IList<string> slist = new List<string>();
 				slist.Add(rank);
 				slist.Add(score);
-				if(!playerDetails1.ContainsKey(name))
-				{
-					playerDetails1.Add (name, slist);
+                if (!playerDetails1.ContainsKey(name))
+                {
+                    playerDetails1.Add(name, slist);
+                }
+                else {
+                    Debug.Log("No name");
 				}
+
 				ids.Add (name.ToString());
 			}
-
-			App42API = AppConstant.GetServce();
+			//Debug.Log("Here 1: " + ids.Count);
+			App42API = AppConstant.GetService();
 			App42socialService = App42API.BuildSocialService (); // Initializing Social Service.
 			App42socialService.GetFacebookProfilesFromIds (ids, this);
 		}
@@ -63,7 +67,7 @@ public class GlobalLeaderBoard : App42CallBack
 			}
 			GetFinalInfo();
 		}
-		
+		//Debug.Log("Response: " + response);
 		
 	}
 	
@@ -96,6 +100,7 @@ public class GlobalLeaderBoard : App42CallBack
 			}
 
 		}
+		//Debug.Log("Here 3: " + FinalInfo.Count);
 		LeaderBoardCallBack.SetFList (FinalInfo);
 	}
 

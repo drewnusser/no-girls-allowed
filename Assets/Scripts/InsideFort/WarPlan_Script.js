@@ -16,7 +16,6 @@ var animating : boolean;
 var zoomingIn : boolean;
 var zoomingOut : boolean;
 var zoomedIn : boolean;
-var mainCamera : GameObject;
 var xFrameOffsetArray = [0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75,0.0,0.25,0.5,0.75];
 var yFrameOffsetArray = [0.75,0.75,0.75,0.75,0.5,0.5,0.5,0.5,0.25,0.25,0.25,0.25,0.0,0.0,0.0,0.0];
 var insideFortScript : InsideFort_Script;
@@ -34,10 +33,11 @@ public var lowerLevelButton : GameObject;
 public var selectedLevelButton : GameObject;
 
 function Start () {
-	FBScript = GameObject.FindGameObjectWithTag("FacebookConsole").GetComponent("InteractiveConsole");
+	if(GameObject.FindGameObjectWithTag("FacebookConsole") != null){
+		FBScript = GameObject.FindGameObjectWithTag("FacebookConsole").GetComponent("InteractiveConsole");
+	}
 	Time.timeScale = 1.0;
-	mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
-	insideFortScript = mainCamera.GetComponent("InsideFort_Script");
+	insideFortScript = Camera.main.GetComponent("InsideFort_Script");
 	levelNumberArray = GameObject.FindGameObjectsWithTag("LevelNumber");
 	for(index = 0; index < levelNumberArray.length; index++){
 		levelNumberArray[index].GetComponent(TextMesh).GetComponent.<Renderer>().material.color = textColor;
@@ -89,28 +89,28 @@ function Update () {
 	}
 	
 	if(zoomedIn == false){
-	    if(mainCamera.GetComponent.<Camera>().orthographicSize <= zoomSize){
-	        mainCamera.GetComponent.<Camera>().orthographicSize = zoomSize;
+	    if(Camera.main.GetComponent.<Camera>().orthographicSize <= zoomSize){
+	        Camera.main.GetComponent.<Camera>().orthographicSize = zoomSize;
 			zoomingIn = false;
 			zoomedIn = true;
 		}
 	}
 	
 	if(zoomingIn == true && zoomedIn == false){	
-		mainCamera.GetComponent.<Camera>().transform.position = Vector3.Lerp(mainCamera.transform.position, Vector3(2.6, -2, 4), Time.deltaTime * 10.0);
-		if(mainCamera.GetComponent.<Camera>().orthographicSize > zoomSize){
-    		mainCamera.GetComponent.<Camera>().orthographicSize -= .1;
+		Camera.main.GetComponent.<Camera>().transform.position = Vector3.Lerp(Camera.main.transform.position, Vector3(2.6, -2, 4), Time.deltaTime * 10.0);
+		if(Camera.main.GetComponent.<Camera>().orthographicSize > zoomSize){
+    		Camera.main.GetComponent.<Camera>().orthographicSize -= .1;
 		}
 	}	
-	if(mainCamera.GetComponent.<Camera>().orthographicSize >= 4.2){
-		mainCamera.GetComponent.<Camera>().orthographicSize = 4.2;
+	if(Camera.main.GetComponent.<Camera>().orthographicSize >= 4.2){
+		Camera.main.GetComponent.<Camera>().orthographicSize = 4.2;
 		zoomingOut = false;
 		zoomedIn = false;
 	}
 	if(zoomingOut == true && zoomedIn == true){	
-		mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, Vector3(0, 0, 4), Time.deltaTime * 10.0);
-		if(mainCamera.GetComponent.<Camera>().orthographicSize < 4.2){
-    		mainCamera.GetComponent.<Camera>().orthographicSize += .1;
+		Camera.main.transform.position = Vector3.Lerp(Camera.main.transform.position, Vector3(0, 0, 4), Time.deltaTime * 10.0);
+		if(Camera.main.GetComponent.<Camera>().orthographicSize < 4.2){
+    		Camera.main.GetComponent.<Camera>().orthographicSize += .1;
 		}
 	}
 	
@@ -164,8 +164,8 @@ function OnGUI(){
 	}
 	GUI.matrix = Matrix4x4.TRS(Vector3(0,0,0), Quaternion.identity, Vector3(rx,ry,1));
 	
-	if(zoomedIn == true){
-	    if(mainCamera.GetComponent.<Camera>().orthographicSize <= zoomSize){
+	if(zoomedIn == true && !Camera.main.GetComponent.<InsideFort_Script>().loadingLevel){
+	    if(Camera.main.GetComponent.<Camera>().orthographicSize <= zoomSize){
 			GUI.DrawTexture(Rect(0, 60, 100, 100), backButtonBGTex, ScaleMode.ScaleToFit, true, 1.0f);
 		}		
 		if(GUI.Button(Rect(20, 80, 80, 80), backButtonTex, myGUIStyle)){
@@ -180,10 +180,12 @@ function OnMouseDown(){
     }else{
         zoomSize = 0.4f;
     }*/
-	if(FBScript.fbActive == false /* && gpgScript.gpgActive == false*/){
-		if(insideFortScript.overlayActive == false){
-			if(zoomedIn == false){
-				ZoomIn();
+    if(FBScript != null){
+		if(FBScript.fbActive == false /* && gpgScript.gpgActive == false*/){
+			if(insideFortScript.overlayActive == false){
+				if(zoomedIn == false){
+					ZoomIn();
+				}
 			}
 		}
 	}

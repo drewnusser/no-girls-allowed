@@ -9,6 +9,7 @@ using com.shephertz.app42.paas.sdk.csharp.game;
 using com.shephertz.app42.paas.sdk.csharp.social;
 using System.Collections.Generic;
 using Facebook.Unity;
+using UnityEngine.SceneManagement;
 
 public class FBLeaderBoard : MonoBehaviour {
 
@@ -36,7 +37,6 @@ public class FBLeaderBoard : MonoBehaviour {
 	float native_height = 720.0f;
 	public Texture lbGlobalTex;
 	public Texture lbFriendsTex;
-	public Texture bgTex;
 	public GUISkin mySkin;
 	GUIStyle smallHeadGUIStyle = new GUIStyle();
 	GUIStyle headerGUIStyle = new GUIStyle();
@@ -48,11 +48,8 @@ public class FBLeaderBoard : MonoBehaviour {
 	Rect moneyRect = new Rect(20, 35, 200, 45);
 	string username;
 	int money;
-	int muted;
 	public Texture soundTex;
 	public Texture muteTex;
-	public Texture whiteBGTex;
-	public Texture backButtonTex;
 	public Texture fbBorderTex;
 	public Texture upArrowTex;
 	public Texture downArrowTex;
@@ -74,11 +71,6 @@ public class FBLeaderBoard : MonoBehaviour {
 		FBConsole = GameObject.FindGameObjectWithTag("FacebookConsole");
 		FBScript = FBConsole.GetComponent<InteractiveConsole>();
 		currentLeaderBoard = "Friends";
-		muted = PlayerPrefs.GetInt("muted");
-		if(muted == 1){
-			AudioListener.volume = 0.0f;
-			Mute ();
-		}
 		username = PlayerPrefs.GetString ("username");
 		money = PlayerPrefs.GetInt ("money");
 		App42socialService = App42API.BuildSocialService (); // Initializing Social Service.
@@ -123,7 +115,7 @@ public class FBLeaderBoard : MonoBehaviour {
 		}*/
 
 		if(Input.GetKeyDown(KeyCode.Escape) || Input.GetButtonDown("Cancel")) {
-			Application.LoadLevel("InsideFort");
+			SceneManager.LoadScene("InsideFort");
 		}
 		
 		if(Input.touchCount == 1){
@@ -157,19 +149,9 @@ public class FBLeaderBoard : MonoBehaviour {
 		float ry = Screen.height / native_height;
 		GUI.matrix = Matrix4x4.TRS(new Vector3(0,0,0), Quaternion.identity, new Vector3(rx,ry,1));
 		
-		GUI.DrawTexture(new Rect(255, 0, 800, 750), bgTex, ScaleMode.ScaleToFit, true, 1.1f);
-		GUI.DrawTexture(new Rect(295, 70, 700, 660), whiteBGTex, ScaleMode.ScaleToFit, true, 1.2f);
-		
 		GUI.skin = mySkin;
 
 		GUI.Label (new Rect(560, 30, 150, 50), currentLeaderBoard, headerGUIStyle);
-
-		DrawOutline(unRect, username, Color.black, Color.white);
-		DrawOutline(moneyRect, "$" + PlayerPrefs.GetInt("money").ToString(), Color.black, Color.white);
-
-		if(GUI.Button(new Rect(300, 50, 80, 80), backButtonTex, myGUIStyle)){
-			Application.LoadLevel ("InsideFort");
-		};
 
 		GUI.DrawTexture(new Rect(565, 180, 150, 15), upArrowTex, ScaleMode.ScaleToFit, true, 10.0f);
 		GUI.DrawTexture(new Rect(565, 590, 150, 15), downArrowTex, ScaleMode.ScaleToFit, true, 10.0f);
@@ -233,14 +215,14 @@ public class FBLeaderBoard : MonoBehaviour {
 			ShowApp42GlobalLeaderBoard();
 		}
 		*/
-		if(GUI.Button (new Rect(405, 600, 200, 65), lbFriendsTex, myGUIStyle)){
+		if(GUI.Button (new Rect(405, 620, 200, 65), lbFriendsTex, myGUIStyle)){
 			defaultLoadingMessage = "Please Wait...";
 			currentLeaderBoard = "Friends";
 			listCountSet = false;
-			Application.LoadLevel(Application.loadedLevel);
+			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 			//ShowApp42LeaderBoard(AccessToken.CurrentAccessToken.TokenString);
 		}
-		if(GUI.Button (new Rect(685, 600, 200, 65), lbGlobalTex, myGUIStyle)){
+		if(GUI.Button (new Rect(685, 620, 200, 65), lbGlobalTex, myGUIStyle)){
 			defaultLoadingMessage = "Please Wait...";
 			currentLeaderBoard = "Global";
 			listCountSet = false;
@@ -249,42 +231,18 @@ public class FBLeaderBoard : MonoBehaviour {
 		//GUILayout.EndVertical();
 		//GUILayout.EndArea();
 
-		//mute button	
-		if(muted == 0){
-			if(GUI.Button(new Rect(1190, 43, 65, 65), soundTex, myGUIStyle)){
-				Mute();
-			}
-		}
-		if(muted == 1){
-			if(GUI.Button(new Rect(1190, 43, 65, 65), muteTex, myGUIStyle)){
-				UnMute();
-			}
-		}
-
 	}//OnGUI End.
-	
-	void Mute(){
-		AudioListener.volume = 0.0f;
-		muted = 1;
-		PlayerPrefs.SetInt("muted", 1);
-	}
-	
-	void UnMute(){
-		AudioListener.volume = 10.0f;
-		muted = 0;
-		PlayerPrefs.SetInt("muted", 0);
-	}
 
 	public void ShowApp42LeaderBoard(string fbAccessToken)
 	{
-		sp = AppConstant.GetServce();
+		sp = AppConstant.GetService();
 		scoreBoardService = AppConstant.GetScoreService(sp);
 		scoreBoardService.GetTopNRankersFromFacebook(constants.GameName, fbAccessToken, 20, callback);
 	}
 
 	public void ShowApp42GlobalLeaderBoard()
 	{
-		sp = AppConstant.GetServce();
+		sp = AppConstant.GetService();
 		scoreBoardService = AppConstant.GetScoreService(sp); // Initializing scoreBoardService.
 		scoreBoardService.GetTopNRankers(constants.GameName, 20, globalLBCallBack);
 	}
@@ -299,7 +257,7 @@ public class FBLeaderBoard : MonoBehaviour {
 			defaultLoadingMessage = "Please Enter Score \nValue...";
 		}
 
-		sp = AppConstant.GetServce();
+		sp = AppConstant.GetService();
 		scoreBoardService = AppConstant.GetScoreService(sp);
 		scoreBoardService.SaveUserScore(constants.GameName, userId, Convert.ToDouble(PlayerPrefs.GetInt ("level")), saveCallback);
 	}
@@ -379,15 +337,7 @@ public class FBLeaderBoard : MonoBehaviour {
 
 		//DontDestroyOnLoad (gameObject);
 
-	}
-	/*
-	void OnLevelWasLoaded(int newLevel){
-		if(newLevel != 7){
-			Destroy (gameObject);
-		}
-	}*/
-
-	
+	}	
 
 	IEnumerator executeShowAll (string url, string userName)
 	{
@@ -405,24 +355,6 @@ public class FBLeaderBoard : MonoBehaviour {
 			defaultLoadingMessage = "";
 		}
 		
-	}
-	//draw text of a specified color, with a specified outline color
-	void DrawOutline(Rect position, string text, Color outColor, Color inColor){
-		backupStyle = usernameGUIStyle;
-		usernameGUIStyle.normal.textColor = outColor;
-		position.x--;
-		GUI.Label(position, text, usernameGUIStyle);
-		position.x +=2;
-		GUI.Label(position, text, usernameGUIStyle);
-		position.x--;
-		position.y--;
-		GUI.Label(position, text, usernameGUIStyle);
-		position.y +=2;
-		GUI.Label(position, text, usernameGUIStyle);
-		position.y--;
-		usernameGUIStyle.normal.textColor = inColor;
-		GUI.Label(position, text, usernameGUIStyle);
-		usernameGUIStyle = backupStyle;
 	}
 
 	public class UnityCallBack : App42CallBack

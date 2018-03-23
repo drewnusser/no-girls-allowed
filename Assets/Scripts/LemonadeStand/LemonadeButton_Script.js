@@ -1,4 +1,5 @@
 ﻿#pragma strict
+import UnityEngine.SceneManagement;
 var lemonadeCameraScript : LemonadeCamera_Script;
 var somethingActive : boolean;
 var growing : boolean = true;
@@ -55,7 +56,7 @@ function OnMouseDown(){
 		}
 		if(gameObject.CompareTag("MoneyButton")){
 			GetComponent.<AudioSource>().PlayOneShot(audioClick);
-			Application.LoadLevel("IAP");
+			SceneManager.LoadScene("IAP");
 		}
 	}
 }

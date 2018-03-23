@@ -1,0 +1,8 @@
+-dontwarn com.google.vr.ndk.base.DaydreamApi
+-keepattributes Signature
+-keep class com.facebook.** {
+   *;
+}
+-keep public class com.unity.purchasing.**{ 
+	public *; 
+}
