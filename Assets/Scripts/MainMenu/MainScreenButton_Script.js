@@ -23,7 +23,7 @@ var gamepadButton : GameObject;
 var audioClick : AudioClip;
 
 function Start () {
-    gamepadButton = transform.FindChild("Button").gameObject;
+    gamepadButton = transform.Find("Button").gameObject;
 	mainScreen = GameObject.FindGameObjectWithTag("MainCamera");
 	mainScreenScript = mainScreen.GetComponent("MainScreen_Script");
 	playScript = GameObject.FindGameObjectWithTag("PlayButton").GetComponent("MainScreenButton_Script");
@@ -111,7 +111,7 @@ function Update () {
 
 public function SetGamepadButton(buttonActive : boolean){
     if(gamepadButton == null){
-        gamepadButton = transform.FindChild("Button").gameObject;
+        gamepadButton = transform.Find("Button").gameObject;
     }
     gamepadButton.GetComponent.<Renderer>().enabled = buttonActive;
 }

@@ -33,13 +33,13 @@ namespace AudienceNetwork.Editor
 
         public static T Pop<T> (this IList<T> list)
         {
-            if (!list.Any ()) {
-                throw new InvalidOperationException ("Attempting to pop item on empty list.");
+            if (!list.Any()) {
+                throw new InvalidOperationException("Attempting to pop item on empty list.");
             }
 
             int index = list.Count - 1;
             T value = list [index];
-            list.RemoveAt (index);
+            list.RemoveAt(index);
             return value;
         }
 
@@ -49,7 +49,7 @@ namespace AudienceNetwork.Editor
             out T value)
         {
             object resultObj;
-            if (dictionary.TryGetValue (key, out resultObj) && resultObj is T) {
+            if (dictionary.TryGetValue(key, out resultObj) && resultObj is T) {
                 value = (T)resultObj;
                 return true;
             }

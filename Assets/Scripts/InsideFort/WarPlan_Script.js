@@ -154,26 +154,6 @@ function ZoomOut(){
 		levelNumberArray[index].transform.parent.gameObject.SetActive(false);
 	}
 }
-
-function OnGUI(){
-	//scale to fit all screens
-	if(dimSet == false){
-		rx = Screen.width / native_width;
-		ry = Screen.height / native_height;
-		dimSet = true;
-	}
-	GUI.matrix = Matrix4x4.TRS(Vector3(0,0,0), Quaternion.identity, Vector3(rx,ry,1));
-	
-	if(zoomedIn == true && !Camera.main.GetComponent.<InsideFort_Script>().loadingLevel){
-	    if(Camera.main.GetComponent.<Camera>().orthographicSize <= zoomSize){
-			GUI.DrawTexture(Rect(0, 60, 100, 100), backButtonBGTex, ScaleMode.ScaleToFit, true, 1.0f);
-		}		
-		if(GUI.Button(Rect(20, 80, 80, 80), backButtonTex, myGUIStyle)){
-			ZoomOut();
-		};
-	}
-}
-
 function OnMouseDown(){
     /*if(Input.GetJoystickNames().Length > 0){
         zoomSize = 1.6f;

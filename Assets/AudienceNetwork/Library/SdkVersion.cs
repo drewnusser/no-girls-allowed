@@ -20,16 +20,13 @@
 
 namespace AudienceNetwork
 {
-    using System;
-
-    /// <summary>
-    /// Audience Network sdk version.
-    /// </summary>
-    public class SdkVersion
+    public static class SdkVersion
     {
-        public static string Build {
-            get {
-                return "4.22.0";
+        public static string Build
+        {
+            get
+            {
+                return "5.6.0-beta";
             }
         }
     }

@@ -1,221 +1,211 @@
-﻿//#define UNITY_ANDROID
-//#define UNITY_IOS
-using UnityEngine;
-using System;
-using System.Text;
-using System.Collections;
-using System.Collections.Generic;
+﻿using UnityEngine;
 using System.Runtime.InteropServices;
-using AOT;
+using System;
 
 namespace AudienceNetwork.Utility
 {
-    public class AdUtility
+    public static class AdUtility
     {
-
-        internal static double width ()
+        internal static double Width()
         {
-            return AdUtilityBridge.Instance.width ();
+            return AdUtilityBridge.Instance.Width();
         }
 
-        internal static double height ()
+        internal static double Height()
         {
-            return AdUtilityBridge.Instance.height ();
+            return AdUtilityBridge.Instance.Height();
         }
 
-        internal static double convert (double deviceSize)
+        internal static double Convert(double deviceSize)
         {
-            return AdUtilityBridge.Instance.convert (deviceSize);
+            return AdUtilityBridge.Instance.Convert(deviceSize);
         }
 
-        internal static void prepare ()
+        internal static void Prepare()
         {
-            AdUtilityBridge.Instance.prepare ();
+            AdUtilityBridge.Instance.Prepare();
         }
 
+        internal static bool IsLandscape()
+        {
+            return Screen.orientation == ScreenOrientation.Landscape || Screen.orientation == ScreenOrientation.LandscapeLeft || Screen.orientation == ScreenOrientation.LandscapeRight;
+        }
     }
 
     internal interface IAdUtilityBridge
     {
-        double deviceWidth ();
-
-        double deviceHeight ();
-
-        double width ();
-
-        double height ();
-
-        double convert (double deviceSize);
-
-        void prepare ();
+        double DeviceWidth();
+        double DeviceHeight();
+        double Width();
+        double Height();
+        double Convert(double deviceSize);
+        void Prepare();
     }
 
     internal class AdUtilityBridge : IAdUtilityBridge
     {
-
         public static readonly IAdUtilityBridge Instance;
 
-        internal AdUtilityBridge ()
+        internal AdUtilityBridge()
         {
         }
 
-        static AdUtilityBridge ()
+        static AdUtilityBridge()
         {
-            Instance = AdUtilityBridge.createInstance ();
+            Instance = CreateInstance();
         }
 
-        private static IAdUtilityBridge createInstance ()
+        private static IAdUtilityBridge CreateInstance()
         {
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                #if UNITY_IOS
-                return new AdUtilityBridgeIOS ();
-                #elif UNITY_ANDROID
-                return new AdUtilityBridgeAndroid ();
-                #else
-                return new AdUtilityBridge ();
-                #endif
-            } else {
-                return new AdUtilityBridge ();
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+#if UNITY_IOS
+                return new AdUtilityBridgeIOS();
+#elif UNITY_ANDROID
+                return new AdUtilityBridgeAndroid();
+#endif
             }
+            return new AdUtilityBridge();
         }
 
-        public virtual double deviceWidth ()
+        public virtual double DeviceWidth()
         {
             return 2208;
         }
 
-        public virtual double deviceHeight ()
+        public virtual double DeviceHeight()
         {
             return 1242;
         }
 
-        public virtual double width ()
+        public virtual double Width()
         {
             return 1104;
         }
 
-        public virtual double height ()
+        public virtual double Height()
         {
             return 621;
         }
 
-        public virtual double convert (double deviceSize)
+        public virtual double Convert(double deviceSize)
         {
             return 2;
         }
 
-        public virtual void prepare ()
+        public virtual void Prepare()
         {
         }
     }
 
-    #if UNITY_ANDROID
-    internal class AdUtilityBridgeAndroid : AdUtilityBridge {
+#if UNITY_ANDROID
+    internal class AdUtilityBridgeAndroid : AdUtilityBridge
+    {
 
-        private T getPropertyOfDisplayMetrics<T> (string property)
+        private T GetPropertyOfDisplayMetrics<T>(string property)
         {
-            AndroidJavaClass unityPlayer = new AndroidJavaClass ("com.unity3d.player.UnityPlayer");
-            AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject> ("currentActivity");
-            AndroidJavaObject context = activity.Call<AndroidJavaObject> ("getApplicationContext");
-            AndroidJavaObject resources = context.Call<AndroidJavaObject> ("getResources");
-            AndroidJavaObject displayMetrics = resources.Call<AndroidJavaObject> ("getDisplayMetrics");
-            return displayMetrics.Get<T> (property);
+            AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+            AndroidJavaObject context = activity.Call<AndroidJavaObject>("getApplicationContext");
+            AndroidJavaObject resources = context.Call<AndroidJavaObject>("getResources");
+            AndroidJavaObject displayMetrics = resources.Call<AndroidJavaObject>("getDisplayMetrics");
+            return displayMetrics.Get<T>(property);
         }
 
-        private double density ()
+        private double Density()
         {
-            return this.getPropertyOfDisplayMetrics<float> ("density");
+            return GetPropertyOfDisplayMetrics<float>("density");
         }
 
-        public override double deviceWidth ()
+        public override double DeviceWidth()
         {
-            return this.getPropertyOfDisplayMetrics<int> ("widthPixels");
+            return GetPropertyOfDisplayMetrics<int>("widthPixels");
         }
 
-        public override double deviceHeight ()
+        public override double DeviceHeight()
         {
-            return this.getPropertyOfDisplayMetrics<int> ("heightPixels");
+            return GetPropertyOfDisplayMetrics<int>("heightPixels");
         }
 
-        public override double width ()
+        public override double Width()
         {
-            return this.convert (this.deviceWidth ());
+            // Leaving the original code commented out for now - for reference. Will remove it eventually.
+            // return this.convert(this.deviceWidth());
+            return Convert(Screen.width);
         }
 
-        public override double height ()
+        public override double Height()
         {
-            return this.convert (this.deviceHeight ());
+            // Leaving the original code commented out for now - for reference. Will remove it eventually.
+            //return this.convert(this.deviceHeight());
+            return Convert(Screen.height);
         }
 
-        public override double convert (double deviceSize)
+        public override double Convert(double deviceSize)
         {
-            return (deviceSize / this.density ());
+            return deviceSize / Density();
         }
 
-        public override void prepare ()
+        public override void Prepare()
         {
-            #if UNITY_ANDROID
-            try {
-                AndroidJavaClass displayAdControllerClass = new AndroidJavaClass("com.facebook.ads.internal.DisplayAdController");
-                displayAdControllerClass.CallStatic("setMainThreadForced", true);
-            } catch (Exception) {
+#if UNITY_ANDROID
 
-            }
-
-            try {
+            try
+            {
                 AndroidJavaClass looperClass = new AndroidJavaClass("android.os.Looper");
-                looperClass.CallStatic ("prepare");
-            } catch (Exception) {
+                looperClass.CallStatic("prepare");
+            }
+            catch (Exception)
+            {
 
             }
-            #endif
+#endif
         }
     }
-    #endif
+#endif
 
-    #if UNITY_IOS
-    internal class AdUtilityBridgeIOS : AdUtilityBridge {
+#if UNITY_IOS
+    internal class AdUtilityBridgeIOS : AdUtilityBridge
+    {
+        [DllImport("__Internal")]
+        private static extern double FBAdUtilityBridgeGetDeviceWidth();
 
-        [DllImport ("__Internal")]
-        private static extern double FBAdUtilityBridgeGetDeviceWidth ();
+        [DllImport("__Internal")]
+        private static extern double FBAdUtilityBridgeGetDeviceHeight();
 
-        [DllImport ("__Internal")]
-        private static extern double FBAdUtilityBridgeGetDeviceHeight ();
+        [DllImport("__Internal")]
+        private static extern double FBAdUtilityBridgeGetWidth();
 
-        [DllImport ("__Internal")]
-        private static extern double FBAdUtilityBridgeGetWidth ();
+        [DllImport("__Internal")]
+        private static extern double FBAdUtilityBridgeGetHeight();
 
-        [DllImport ("__Internal")]
-        private static extern double FBAdUtilityBridgeGetHeight ();
+        [DllImport("__Internal")]
+        private static extern double FBAdUtilityBridgeConvertFromDeviceSize(double deviceSize);
 
-        [DllImport ("__Internal")]
-        private static extern double FBAdUtilityBridgeConvertFromDeviceSize (double deviceSize);
-
-        public override double deviceWidth ()
+        public override double DeviceWidth()
         {
-            return FBAdUtilityBridgeGetDeviceWidth ();
+            return FBAdUtilityBridgeGetDeviceWidth();
         }
 
-        public override double deviceHeight ()
+        public override double DeviceHeight()
         {
-            return FBAdUtilityBridgeGetDeviceHeight ();
+            return FBAdUtilityBridgeGetDeviceHeight();
         }
 
-        public override double width ()
+        public override double Width()
         {
-            return FBAdUtilityBridgeGetWidth ();
+            return FBAdUtilityBridgeGetWidth();
         }
 
-        public override double height ()
+        public override double Height()
         {
-            return FBAdUtilityBridgeGetHeight ();
+            return FBAdUtilityBridgeGetHeight();
         }
 
-        public override double convert (double deviceSize)
+        public override double Convert(double deviceSize)
         {
-            return FBAdUtilityBridgeConvertFromDeviceSize (deviceSize);
+            return FBAdUtilityBridgeConvertFromDeviceSize(deviceSize);
         }
-
     }
-    #endif
+#endif
 }

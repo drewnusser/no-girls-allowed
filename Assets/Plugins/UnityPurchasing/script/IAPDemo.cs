@@ -8,6 +8,8 @@
 
 //#define DELAY_CONFIRMATION // Returns PurchaseProcessingResult.Pending from ProcessPurchase, then calls ConfirmPendingPurchase after a delay
 //#define USE_PAYOUTS // Enables use of PayoutDefinitions to specify what the player should receive when a product is purchased
+//#define INTERCEPT_PROMOTIONAL_PURCHASES // Enables intercepting promotional purchases that come directly from the Apple App Store
+//#define SUBSCRIPTION_MANAGER //Enables subscription product manager for AppleStore and GooglePlay store
 
 using System;
 using System.Collections;
@@ -15,7 +17,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Purchasing;
-using UnityEngine.Store; // UnityChannel
 
 #if RECEIPT_VALIDATION
 using UnityEngine.Purchasing.Security;
@@ -35,19 +36,14 @@ public class IAPDemo : MonoBehaviour, IStoreListener
     private IMoolahExtension m_MoolahExtensions;
     private ISamsungAppsExtensions m_SamsungExtensions;
     private IMicrosoftExtensions m_MicrosoftExtensions;
-    private IUnityChannelExtensions m_UnityChannelExtensions;
+    private ITransactionHistoryExtensions m_TransactionHistoryExtensions;
+    private IGooglePlayStoreExtensions m_GooglePlayStoreExtensions;
 
 #pragma warning disable 0414
     private bool m_IsGooglePlayStoreSelected;
 #pragma warning restore 0414
     private bool m_IsSamsungAppsStoreSelected;
     private bool m_IsCloudMoolahStoreSelected;
-    private bool m_IsUnityChannelSelected;
-
-    private string m_LastTransactionID;
-    private bool m_IsLoggedIn;
-    private UnityChannelLoginHandler unityChannelLoginHandler; // Helper for interfacing with UnityChannel API
-    private bool m_FetchReceiptPayloadOnPurchase = false;
 
     private bool m_PurchaseInProgress;
 
@@ -57,14 +53,12 @@ public class IAPDemo : MonoBehaviour, IStoreListener
     public RectTransform contentRect;
 
     public Button restoreButton;
-    public Button loginButton;
-    public Button validateButton;
 
     public Text versionText;
 
 #if RECEIPT_VALIDATION
     private CrossPlatformValidator validator;
-    #endif
+#endif
 
     /// <summary>
     /// This will be called when Unity IAP has finished initialising.
@@ -76,13 +70,26 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         m_SamsungExtensions = extensions.GetExtension<ISamsungAppsExtensions>();
         m_MoolahExtensions = extensions.GetExtension<IMoolahExtension>();
         m_MicrosoftExtensions = extensions.GetExtension<IMicrosoftExtensions>();
-        m_UnityChannelExtensions = extensions.GetExtension<IUnityChannelExtensions>();
+        m_TransactionHistoryExtensions = extensions.GetExtension<ITransactionHistoryExtensions>();
+        m_GooglePlayStoreExtensions = extensions.GetExtension<IGooglePlayStoreExtensions>();
+        // Sample code for expose product sku details for google play store
+        // Key is product Id (Sku), value is the skuDetails json string
+        //Dictionary<string, string> google_play_store_product_SKUDetails_json = m_GooglePlayStoreExtensions.GetProductJSONDictionary();
+        // Sample code for manually finish a transaction (consume a product on GooglePlay store)
+        //m_GooglePlayStoreExtensions.FinishAdditionalTransaction(productId, transactionId);
 
         InitUI(controller.products.all);
 
         // On Apple platforms we need to handle deferred purchases caused by Apple's Ask to Buy feature.
         // On non-Apple platforms this will have no effect; OnDeferred will never be called.
         m_AppleExtensions.RegisterPurchaseDeferredListener(OnDeferred);
+
+#if SUBSCRIPTION_MANAGER
+        Dictionary<string, string> introductory_info_dict = m_AppleExtensions.GetIntroductoryPriceDictionary();
+#endif
+        // Sample code for expose product sku details for apple store
+        //Dictionary<string, string> product_details = m_AppleExtensions.GetProductDetails();
+
 
         Debug.Log("Available items:");
         foreach (var item in controller.products.all)
@@ -100,6 +107,43 @@ public class IAPDemo : MonoBehaviour, IStoreListener
                         item.transactionID,
                         item.receipt
                     }));
+#if INTERCEPT_PROMOTIONAL_PURCHASES
+                // Set all these products to be visible in the user's App Store according to Apple's Promotional IAP feature
+                // https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/StoreKitGuide/PromotingIn-AppPurchases/PromotingIn-AppPurchases.html
+                m_AppleExtensions.SetStorePromotionVisibility(item, AppleStorePromotionVisibility.Show);
+#endif
+
+#if SUBSCRIPTION_MANAGER
+                // this is the usage of SubscriptionManager class
+                if (item.receipt != null) {
+                    if (item.definition.type == ProductType.Subscription) {
+                        if (checkIfProductIsAvailableForSubscriptionManager(item.receipt)) {
+                            string intro_json = (introductory_info_dict == null || !introductory_info_dict.ContainsKey(item.definition.storeSpecificId)) ? null : introductory_info_dict[item.definition.storeSpecificId];
+                            SubscriptionManager p = new SubscriptionManager(item, intro_json);
+                            SubscriptionInfo info = p.getSubscriptionInfo();
+                            Debug.Log("product id is: " + info.getProductId());
+                            Debug.Log("purchase date is: " + info.getPurchaseDate());
+                            Debug.Log("subscription next billing date is: " + info.getExpireDate());
+                            Debug.Log("is subscribed? " + info.isSubscribed().ToString());
+                            Debug.Log("is expired? " + info.isExpired().ToString());
+                            Debug.Log("is cancelled? " + info.isCancelled());
+                            Debug.Log("product is in free trial peroid? " + info.isFreeTrial());
+                            Debug.Log("product is auto renewing? " + info.isAutoRenewing());
+                            Debug.Log("subscription remaining valid time until next billing date is: " + info.getRemainingTime());
+                            Debug.Log("is this product in introductory price period? " + info.isIntroductoryPricePeriod());
+                            Debug.Log("the product introductory localized price is: " + info.getIntroductoryPrice());
+                            Debug.Log("the product introductory price period is: " + info.getIntroductoryPricePeriod());
+                            Debug.Log("the number of product introductory price period cycles is: " + info.getIntroductoryPricePeriodCycles());
+                        } else {
+                            Debug.Log("This product is not available for SubscriptionManager class, only products that are purchase by 1.19+ SDK can use this class.");
+                        }
+                    } else {
+                        Debug.Log("the product is not a subscription product");
+                    }
+                } else {
+                    Debug.Log("the product should have a valid receipt");
+                }
+#endif
             }
         }
 
@@ -109,6 +153,54 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         LogProductDefinitions();
     }
 
+#if SUBSCRIPTION_MANAGER
+    private bool checkIfProductIsAvailableForSubscriptionManager(string receipt) {
+        var receipt_wrapper = (Dictionary<string, object>)MiniJson.JsonDecode(receipt);
+        if (!receipt_wrapper.ContainsKey("Store") || !receipt_wrapper.ContainsKey("Payload")) {
+            Debug.Log("The product receipt does not contain enough information");
+            return false;
+        }
+        var store = (string)receipt_wrapper ["Store"];
+        var payload = (string)receipt_wrapper ["Payload"];
+
+        if (payload != null ) {
+            switch (store) {
+            case GooglePlay.Name:
+                {
+                    var payload_wrapper = (Dictionary<string, object>)MiniJson.JsonDecode(payload);
+                    if (!payload_wrapper.ContainsKey("json")) {
+                        Debug.Log("The product receipt does not contain enough information, the 'json' field is missing");
+                        return false;
+                    }
+                    var original_json_payload_wrapper = (Dictionary<string, object>)MiniJson.JsonDecode((string)payload_wrapper["json"]);
+                    if (original_json_payload_wrapper == null || !original_json_payload_wrapper.ContainsKey("developerPayload")) {
+                        Debug.Log("The product receipt does not contain enough information, the 'developerPayload' field is missing");
+                        return false;
+                    }
+                    var developerPayloadJSON = (string)original_json_payload_wrapper["developerPayload"];
+                    var developerPayload_wrapper = (Dictionary<string, object>)MiniJson.JsonDecode(developerPayloadJSON);
+                    if (developerPayload_wrapper == null || !developerPayload_wrapper.ContainsKey("is_free_trial") || !developerPayload_wrapper.ContainsKey("has_introductory_price_trial")) {
+                        Debug.Log("The product receipt does not contain enough information, the product is not purchased using 1.19 or later");
+                        return false;
+                    }
+                    return true;
+                }
+            case AppleAppStore.Name:
+            case AmazonApps.Name:
+            case MacAppStore.Name:
+                {
+                    return true;
+                }
+            default:
+                {
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
+#endif
+
     /// <summary>
     /// This will be called when a purchase completes.
     /// </summary>
@@ -117,25 +209,10 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         Debug.Log("Purchase OK: " + e.purchasedProduct.definition.id);
         Debug.Log("Receipt: " + e.purchasedProduct.receipt);
 
-        m_LastTransactionID = e.purchasedProduct.transactionID;
         m_PurchaseInProgress = false;
 
-        // Decode the UnityChannelPurchaseReceipt, extracting the gameOrderId
-        if (m_IsUnityChannelSelected)
-        {
-            var unifiedReceipt = JsonUtility.FromJson<UnifiedReceipt>(e.purchasedProduct.receipt);
-            if (unifiedReceipt != null && !string.IsNullOrEmpty(unifiedReceipt.Payload))
-            {
-                var purchaseReceipt = JsonUtility.FromJson<UnityChannelPurchaseReceipt>(unifiedReceipt.Payload);
-                Debug.LogFormat(
-                    "UnityChannel receipt: storeSpecificId = {0}, transactionId = {1}, orderQueryToken = {2}",
-                    purchaseReceipt.storeSpecificId, purchaseReceipt.transactionId, purchaseReceipt.orderQueryToken);
-            }
-        }
-
-#if RECEIPT_VALIDATION // Local validation is available for GooglePlay, Apple, and UnityChannel stores
+#if RECEIPT_VALIDATION // Local validation is available for GooglePlay, and Apple stores
         if (m_IsGooglePlayStoreSelected ||
-            (m_IsUnityChannelSelected && m_FetchReceiptPayloadOnPurchase) ||
             Application.platform == RuntimePlatform.IPhonePlayer ||
             Application.platform == RuntimePlatform.OSXPlayer ||
             Application.platform == RuntimePlatform.tvOS) {
@@ -151,13 +228,6 @@ public class IAPDemo : MonoBehaviour, IStoreListener
                     if (null != google) {
                         Debug.Log(google.purchaseState);
                         Debug.Log(google.purchaseToken);
-                    }
-
-                    UnityChannelReceipt unityChannel = productReceipt as UnityChannelReceipt;
-                    if (null != unityChannel) {
-                        Debug.Log(unityChannel.productID);
-                        Debug.Log(unityChannel.purchaseDate);
-                        Debug.Log(unityChannel.transactionID);
                     }
 
                     AppleInAppPurchaseReceipt apple = productReceipt as AppleInAppPurchaseReceipt;
@@ -237,42 +307,12 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         Debug.Log("Purchase failed: " + item.definition.id);
         Debug.Log(r);
 
-        if (m_IsUnityChannelSelected)
+        // Detailed debugging information
+        Debug.Log("Store specific error code: " + m_TransactionHistoryExtensions.GetLastStoreSpecificPurchaseErrorCode());
+        if (m_TransactionHistoryExtensions.GetLastPurchaseFailureDescription() != null)
         {
-            var extra = m_UnityChannelExtensions.GetLastPurchaseError();
-            var purchaseError = JsonUtility.FromJson<UnityChannelPurchaseError>(extra);
-
-            if (purchaseError != null && purchaseError.purchaseInfo != null)
-            {
-                // Additional information about purchase failure.
-                var purchaseInfo = purchaseError.purchaseInfo;
-                Debug.LogFormat(
-                    "UnityChannel purchaseInfo: productCode = {0}, gameOrderId = {1}, orderQueryToken = {2}",
-                    purchaseInfo.productCode, purchaseInfo.gameOrderId, purchaseInfo.orderQueryToken);
-            }
-
-            // Determine if the user already owns this item and that it can be added to
-            // their inventory, if not already present.
-#if UNITY_5_6_OR_NEWER
-            if (r == PurchaseFailureReason.DuplicateTransaction)
-            {
-                // Unlock `item` in inventory if not already present.
-                Debug.Log("Duplicate transaction detected, unlock this item");
-            }
-#else // Building using Unity strictly less than 5.6; e.g 5.3-5.5.
-            // In Unity 5.3 the enum PurchaseFailureReason.DuplicateTransaction
-            // may not be available (is available in 5.6 ... specifically
-            // 5.5.1p1+, 5.4.4p2+) and can be substituted with this call.
-            if (r == PurchaseFailureReason.Unknown)
-            {
-                if (purchaseError != null && purchaseError.error != null &&
-                    purchaseError.error.Equals("DuplicateTransaction"))
-                {
-                    // Unlock `item` in inventory if not already present.
-                    Debug.Log("Duplicate transaction detected, unlock this item");
-                }
-            }
-#endif
+            Debug.Log("Purchase failure description message: " +
+                      m_TransactionHistoryExtensions.GetLastPurchaseFailureDescription().message);
         }
 
         m_PurchaseInProgress = false;
@@ -297,21 +337,6 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         }
     }
 
-    [Serializable]
-    public class UnityChannelPurchaseError
-    {
-        public string error;
-        public UnityChannelPurchaseInfo purchaseInfo;
-    }
-
-    [Serializable]
-    public class UnityChannelPurchaseInfo
-    {
-        public string productCode; // Corresponds to storeSpecificId
-        public string gameOrderId; // Corresponds to transactionId
-        public string orderQueryToken;
-    }
-
     public void Awake()
     {
         var module = StandardPurchasingModule.Instance();
@@ -323,9 +348,9 @@ public class IAPDemo : MonoBehaviour, IStoreListener
 
         var builder = ConfigurationBuilder.Instance(module);
 
-        // This enables the Microsoft IAP simulator for local testing.
-        // You would remove this before building your release package.
-        builder.Configure<IMicrosoftConfiguration>().useMockBillingSystem = true;
+        // Set this to true to enable the Microsoft IAP simulator for local testing.
+        builder.Configure<IMicrosoftConfiguration>().useMockBillingSystem = false;
+
         m_IsGooglePlayStoreSelected =
             Application.platform == RuntimePlatform.Android && module.appStore == AppStore.GooglePlay;
 
@@ -344,16 +369,6 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         m_IsCloudMoolahStoreSelected =
             Application.platform == RuntimePlatform.Android && module.appStore == AppStore.CloudMoolah;
 
-        // UnityChannel, provides access to Xiaomi MiPay.
-        // Products are required to be set in the IAP Catalog window.  The file "MiProductCatalog.prop"
-        // is required to be generated into the project's
-        // Assets/Plugins/Android/assets folder, based off the contents of the
-        // IAP Catalog window, for MiPay.
-        m_IsUnityChannelSelected =
-            Application.platform == RuntimePlatform.Android && module.appStore == AppStore.XiaomiMiPay;
-        // UnityChannel supports receipt validation through a backend fetch.
-        builder.Configure<IUnityChannelConfiguration>().fetchReceiptPayloadOnPurchase = m_FetchReceiptPayloadOnPurchase;
-
         // Define our products.
         // Either use the Unity IAP Catalog, or manually use the ConfigurationBuilder.AddProduct API.
         // Use IDs from both the Unity IAP Catalog and hardcoded IDs via the ConfigurationBuilder.AddProduct API.
@@ -362,7 +377,7 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         // E.g. Menu: "Window" > "Unity IAP" > "IAP Catalog", then add products, then click "App Store Export".
         var catalog = ProductCatalog.LoadDefaultCatalog();
 
-        foreach (var product in catalog.allProducts)
+        foreach (var product in catalog.allValidProducts)
         {
             if (product.allStoreIDs.Count > 0)
             {
@@ -384,32 +399,37 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         // iOS stores.
         // So on the Mac App store our products have different identifiers,
         // and we tell Unity IAP this by using the IDs class.
+
         builder.AddProduct("100.gold.coins", ProductType.Consumable, new IDs
             {
-                {"100.gold.coins.mac", MacAppStore.Name},
+                {"com.unity3d.unityiap.unityiapdemo.100goldcoins.7", MacAppStore.Name},
                 {"000000596586", TizenStore.Name},
                 {"com.ff", MoolahAppStore.Name},
+                {"100.gold.coins", AmazonApps.Name},
+                {"100.gold.coins", AppleAppStore.Name}
             }
 #if USE_PAYOUTS
-        , new PayoutDefinition(PayoutType.Currency, "gold", 100)
+                , new List<PayoutDefinition> {
+                new PayoutDefinition(PayoutType.Item, "", 1, "item_id:76543"),
+                new PayoutDefinition(PayoutType.Currency, "gold", 50)
+                }
 #endif //USE_PAYOUTS
-        );
+                );
 
         builder.AddProduct("500.gold.coins", ProductType.Consumable, new IDs
             {
-                {"500.gold.coins.mac", MacAppStore.Name},
+                {"com.unity3d.unityiap.unityiapdemo.500goldcoins.7", MacAppStore.Name},
                 {"000000596581", TizenStore.Name},
                 {"com.ee", MoolahAppStore.Name},
+                {"500.gold.coins", AmazonApps.Name},
             }
 #if USE_PAYOUTS
         , new PayoutDefinition(PayoutType.Currency, "gold", 500)
 #endif //USE_PAYOUTS
         );
 
-        builder.AddProduct("sword", ProductType.NonConsumable, new IDs
+        builder.AddProduct("300.gold.coins", ProductType.Consumable, new IDs
             {
-                {"sword.mac", MacAppStore.Name},
-                {"000000596583", TizenStore.Name},
             }
 #if USE_PAYOUTS
         , new List<PayoutDefinition> {
@@ -419,14 +439,18 @@ public class IAPDemo : MonoBehaviour, IStoreListener
 #endif //USE_PAYOUTS
         );
 
-        builder.AddProduct("subscription", ProductType.Subscription, new IDs
+        builder.AddProduct("sub1", ProductType.Subscription, new IDs
         {
-            {"subscription.mac", MacAppStore.Name}
         });
+
+        builder.AddProduct("sub2", ProductType.Subscription, new IDs
+        {
+        });
+
 
         // Write Amazon's JSON description of our products to storage when using Amazon's local sandbox.
         // This should be removed from a production build.
-        builder.Configure<IAmazonConfiguration>().WriteSandboxJSON(builder.products);
+        //builder.Configure<IAmazonConfiguration>().WriteSandboxJSON(builder.products);
 
         // This enables simulated purchase success for Samsung IAP.
         // You would remove this, or set to SamsungAppsMode.Production, before building your release package.
@@ -438,11 +462,16 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         m_IsSamsungAppsStoreSelected =
             Application.platform == RuntimePlatform.Android && module.appStore == AppStore.SamsungApps;
 
-
         // This selects the GroupId that was created in the Tizen Store for this set of products
         // An empty or non-matching GroupId here will result in no products available for purchase
         builder.Configure<ITizenStoreConfiguration>().SetGroupId("100000085616");
 
+#if INTERCEPT_PROMOTIONAL_PURCHASES
+        // On iOS and tvOS we can intercept promotional purchases that come directly from the App Store.
+        // On other platforms this will have no effect; OnPromotionalPurchase will never be called.
+        builder.Configure<IAppleConfiguration>().SetApplePromotionalPurchaseInterceptorCallback(OnPromotionalPurchase);
+        Debug.Log("Setting Apple promotional purchase interceptor callback");
+#endif
 
 #if RECEIPT_VALIDATION
         string appIdentifier;
@@ -451,82 +480,11 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         #else
         appIdentifier = Application.bundleIdentifier;
         #endif
-        validator = new CrossPlatformValidator(GooglePlayTangle.Data(), AppleTangle.Data(),
-            UnityChannelTangle.Data(), appIdentifier);
-        #endif
+        validator = new CrossPlatformValidator(GooglePlayTangle.Data(), AppleTangle.Data(), appIdentifier);
+#endif
 
-        Action initializeUnityIap = () =>
-        {
-            // Now we're ready to initialize Unity IAP.
-            UnityPurchasing.Initialize(this, builder);
-        };
-
-        bool needExternalLogin = m_IsUnityChannelSelected;
-
-        if (!needExternalLogin)
-        {
-            initializeUnityIap();
-        }
-        else
-        {
-            // Call UnityChannel initialize and (later) login asynchronously
-
-            // UnityChannel configuration settings. Required for Xiaomi MiPay.
-            // Collect this app configuration from the Unity Developer website at
-            // [2017-04-17 PENDING - Contact support representative]
-            // https://developer.cloud.unity3d.com/ providing your Xiaomi MiPay App
-            // ID, App Key, and App Secret. This permits Unity to proxy from the
-            // user's device into the MiPay system.
-            // IMPORTANT PRE-BUILD STEP: For mandatory Chinese Government app auditing
-            // and for MiPay testing, enable debug mode (test mode)
-            // using the `AppInfo.debug = true;` when initializing Unity Channel.
-
-            AppInfo unityChannelAppInfo = new AppInfo();
-            unityChannelAppInfo.appId = "abc123appId";
-            unityChannelAppInfo.appKey = "efg456appKey";
-            unityChannelAppInfo.clientId = "hij789clientId";
-            unityChannelAppInfo.clientKey = "klm012clientKey";
-            unityChannelAppInfo.debug = false;
-
-            // Shared handler for Unity Channel initialization, here, and login, later
-            unityChannelLoginHandler = new UnityChannelLoginHandler();
-            unityChannelLoginHandler.initializeFailedAction = (string message) =>
-            {
-                Debug.LogError("Failed to initialize and login to UnityChannel: " + message);
-            };
-            unityChannelLoginHandler.initializeSucceededAction = () => { initializeUnityIap(); };
-
-            StoreService.Initialize(unityChannelAppInfo, unityChannelLoginHandler);
-        }
-    }
-
-    // For handling initialization and login of UnityChannel, returning control to our store after.
-    class UnityChannelLoginHandler : ILoginListener
-    {
-        internal Action initializeSucceededAction;
-        internal Action<string> initializeFailedAction;
-        internal Action<UserInfo> loginSucceededAction;
-        internal Action<string> loginFailedAction;
-
-        public void OnInitialized()
-        {
-            initializeSucceededAction();
-        }
-
-        public void OnInitializeFailed(string message)
-        {
-            initializeFailedAction(message);
-        }
-
-        public void OnLogin(UserInfo userInfo)
-        {
-            loginSucceededAction(userInfo);
-        }
-
-        public void OnLoginFailed(string message)
-        {
-            loginFailedAction(message);
-        }
+        // Now we're ready to initialize Unity IAP.
+        UnityPurchasing.Initialize(this, builder);
     }
 
     /// <summary>
@@ -534,7 +492,7 @@ public class IAPDemo : MonoBehaviour, IStoreListener
     /// </summary>
     private void OnTransactionsRestored(bool success)
     {
-        Debug.Log("Transactions restored.");
+        Debug.Log("Transactions restored." + success);
     }
 
     /// <summary>
@@ -552,22 +510,37 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         Debug.Log("Purchase deferred: " + item.definition.id);
     }
 
+#if INTERCEPT_PROMOTIONAL_PURCHASES
+    private void OnPromotionalPurchase(Product item) {
+        Debug.Log("Attempted promotional purchase: " + item.definition.id);
+
+        // Promotional purchase has been detected. Handle this event by, e.g. presenting a parental gate.
+        // Here, for demonstration purposes only, we will wait five seconds before continuing the purchase.
+        StartCoroutine(ContinuePromotionalPurchases());
+    }
+
+    private IEnumerator ContinuePromotionalPurchases()
+    {
+        Debug.Log("Continuing promotional purchases in 5 seconds");
+        yield return new WaitForSeconds(5);
+        Debug.Log("Continuing promotional purchases now");
+        m_AppleExtensions.ContinuePromotionalPurchases (); // iOS and tvOS only; does nothing on Mac
+    }
+#endif
+
     private void InitUI(IEnumerable<Product> items)
     {
-        // Show Restore, Register, Login, and Validate buttons on supported platforms
-        restoreButton.gameObject.SetActive(NeedRestoreButton());
-        loginButton.gameObject.SetActive(NeedLoginButton());
-        validateButton.gameObject.SetActive(NeedValidateButton());
+        // Show Restore, Register, and Validate buttons on supported platforms
+        restoreButton.gameObject.SetActive(true);
 
         ClearProductUIs();
 
         restoreButton.onClick.AddListener(RestoreButtonClick);
-        loginButton.onClick.AddListener(LoginButtonClick);
-        validateButton.onClick.AddListener(ValidateButtonClick);
 
-        versionText.text = "Unity version: " + Application.unityVersion + "\n" + 
+        versionText.text = "Unity version: " + Application.unityVersion + "\n" +
                            "IAP version: " + StandardPurchasingModule.k_PackageVersion;
     }
+
 
     public void PurchaseButtonClick(string productID)
     {
@@ -589,41 +562,33 @@ public class IAPDemo : MonoBehaviour, IStoreListener
             return;
         }
 
-        // For platforms needing Login, games utilizing a connected backend
-        // game server may wish to login.
-        // Standalone games may not need to login.
-        if (NeedLoginButton() && m_IsLoggedIn == false)
-        {
-            Debug.LogWarning("Purchase notifications will not be forwarded server-to-server. Login incomplete.");
-        }
-
         // Don't need to draw our UI whilst a purchase is in progress.
         // This is not a requirement for IAP Applications but makes the demo
         // scene tidier whilst the fake purchase dialog is showing.
         m_PurchaseInProgress = true;
-        m_Controller.InitiatePurchase(m_Controller.products.WithID(productID), "aDemoDeveloperPayload");
+
+        //Sample code how to add accountId in developerPayload to pass it to getBuyIntentExtraParams
+        //Dictionary<string, string> payload_dictionary = new Dictionary<string, string>();
+        //payload_dictionary["accountId"] = "Faked account id";
+        //payload_dictionary["developerPayload"] = "Faked developer payload";
+        //m_Controller.InitiatePurchase(m_Controller.products.WithID(productID), MiniJson.JsonEncode(payload_dictionary));
+        m_Controller.InitiatePurchase(m_Controller.products.WithID(productID), "developerPayload");
+
     }
 
     public void RestoreButtonClick()
     {
         if (m_IsCloudMoolahStoreSelected)
         {
-            if (m_IsLoggedIn == false)
+            // Restore abnornal transaction identifer, if Client don't receive transaction identifer.
+            m_MoolahExtensions.RestoreTransactionID((RestoreTransactionIDState restoreTransactionIDState) =>
             {
-                Debug.LogError("CloudMoolah purchase restoration aborted. Login incomplete.");
-            }
-            else
-            {
-                // Restore abnornal transaction identifer, if Client don't receive transaction identifer.
-                m_MoolahExtensions.RestoreTransactionID((RestoreTransactionIDState restoreTransactionIDState) =>
-                {
-                    Debug.Log("restoreTransactionIDState = " + restoreTransactionIDState.ToString());
-                    bool success =
-                        restoreTransactionIDState != RestoreTransactionIDState.RestoreFailed &&
-                        restoreTransactionIDState != RestoreTransactionIDState.NotKnown;
-                    OnTransactionsRestored(success);
-                });
-            }
+                Debug.Log("restoreTransactionIDState = " + restoreTransactionIDState.ToString());
+                bool success =
+                    restoreTransactionIDState != RestoreTransactionIDState.RestoreFailed &&
+                    restoreTransactionIDState != RestoreTransactionIDState.NotKnown;
+                OnTransactionsRestored(success);
+            });
         }
         else if (m_IsSamsungAppsStoreSelected)
         {
@@ -635,54 +600,14 @@ public class IAPDemo : MonoBehaviour, IStoreListener
         {
             m_MicrosoftExtensions.RestoreTransactions();
         }
+        else if (m_IsGooglePlayStoreSelected)
+        {
+            m_GooglePlayStoreExtensions.RestoreTransactions(OnTransactionsRestored);
+        }
         else
         {
             m_AppleExtensions.RestoreTransactions(OnTransactionsRestored);
         }
-    }
-
-    public void LoginButtonClick()
-    {
-        if (!m_IsUnityChannelSelected)
-        {
-            Debug.Log("Login is only required for the Xiaomi store");
-            return;
-        }
-
-        unityChannelLoginHandler.loginSucceededAction = (UserInfo userInfo) =>
-        {
-            m_IsLoggedIn = true;
-            Debug.LogFormat("Succeeded logging into UnityChannel. channel {0}, userId {1}, userLoginToken {2} ",
-                userInfo.channel, userInfo.userId, userInfo.userLoginToken);
-        };
-
-        unityChannelLoginHandler.loginFailedAction = (string message) =>
-        {
-            m_IsLoggedIn = false;
-            Debug.LogError("Failed logging into UnityChannel. " + message);
-        };
-
-        StoreService.Login(unityChannelLoginHandler);
-    }
-
-    public void ValidateButtonClick()
-    {
-        // For local validation, see ProcessPurchase.
-
-        if (!m_IsUnityChannelSelected)
-        {
-            Debug.Log("Remote purchase validation is only supported for the Xiaomi store");
-            return;
-        }
-
-        string txId = m_LastTransactionID;
-        m_UnityChannelExtensions.ValidateReceipt(txId, (bool success, string signData, string signature) =>
-        {
-            Debug.LogFormat("ValidateReceipt transactionId {0}, success {1}, signData {2}, signature {3}",
-                txId, success, signData, signature);
-
-            // May use signData and signature results to validate server-to-server
-        });
     }
 
     private void ClearProductUIs()
@@ -745,16 +670,6 @@ public class IAPDemo : MonoBehaviour, IStoreListener
                Application.platform == RuntimePlatform.WSAPlayerARM ||
                m_IsSamsungAppsStoreSelected ||
                m_IsCloudMoolahStoreSelected;
-    }
-
-    private bool NeedLoginButton()
-    {
-        return m_IsUnityChannelSelected;
-    }
-
-    private bool NeedValidateButton()
-    {
-        return m_IsUnityChannelSelected;
     }
 
     private void LogProductDefinitions()

@@ -1,30 +1,37 @@
-﻿//#define UNITY_ANDROID
-//#define UNITY_IOS
-using UnityEngine;
-using System;
-using System.Text;
-using System.Collections;
-using System.Collections.Generic;
+﻿using UnityEngine;
 using System.Runtime.InteropServices;
-using AOT;
 
 namespace AudienceNetwork
 {
-    public class AdSettings
+    public static class AdSettings
     {
-
-        public static void AddTestDevice (string deviceID)
+        public static void AddTestDevice(string deviceID)
         {
-            AdSettingsBridge.Instance.addTestDevice (deviceID);
+            AdSettingsBridge.Instance.AddTestDevice(deviceID);
         }
 
-        public static void SetUrlPrefix (string urlPrefix)
+        public static void SetUrlPrefix(string urlPrefix)
         {
-            AdSettingsBridge.Instance.setUrlPrefix (urlPrefix);
+            AdSettingsBridge.Instance.SetUrlPrefix(urlPrefix);
+        }
+
+        public static void SetIsChildDirected(bool isChildDirected)
+        {
+            AdSettingsBridge.Instance.SetIsChildDirected(isChildDirected);
+        }
+
+        public static void SetMixedAudience(bool mixedAudience)
+        {
+            AdSettingsBridge.Instance.SetMixedAudience(mixedAudience);
+        }
+
+        public static string GetBidderToken()
+        {
+            return AdSettingsBridge.Instance.GetBidderToken();
         }
     }
 
-    internal class AdLogger
+    internal static class AdLogger
     {
 
         private enum AdLogLevel
@@ -37,75 +44,76 @@ namespace AudienceNetwork
             Debug,
             Verbose
         }
-        ;
 
         private static AdLogLevel logLevel = AdLogLevel.Log;
         private static readonly string logPrefix = "Audience Network Unity ";
 
-        internal static void Log (string message)
+        internal static void Log(string message)
         {
             AdLogLevel level = AdLogLevel.Log;
-            if (AdLogger.logLevel >= level) {
-                Debug.Log (AdLogger.logPrefix + AdLogger.levelAsString (level) + message);
+            if (logLevel >= level)
+            {
+                Debug.Log(logPrefix + LevelAsString(level) + message);
             }
         }
 
-        internal static void LogWarning (string message)
+        internal static void LogWarning(string message)
         {
             AdLogLevel level = AdLogLevel.Warning;
-            if (AdLogger.logLevel >= level) {
-                Debug.LogWarning (AdLogger.logPrefix + AdLogger.levelAsString (level) + message);
+            if (logLevel >= level)
+            {
+                Debug.LogWarning(logPrefix + LevelAsString(level) + message);
             }
         }
 
-        internal static void LogError (string message)
+        internal static void LogError(string message)
         {
             AdLogLevel level = AdLogLevel.Error;
-            if (AdLogger.logLevel >= level) {
-                Debug.LogError (AdLogger.logPrefix + AdLogger.levelAsString (level) + message);
+            if (logLevel >= level)
+            {
+                Debug.LogError(logPrefix + LevelAsString(level) + message);
             }
         }
 
-        // NSLog(@"[FBAudienceNetworkLog/%@:%d%@] %@", fileName, lineNumber, [FBAdLogger levelAsString:level], body);
-
-        private static string levelAsString (AdLogLevel logLevel)
+        private static string LevelAsString(AdLogLevel logLevel)
         {
-            switch (logLevel) {
-            case AdLogLevel.Notification:
-                {
-                    return "";
-                }
-            case AdLogLevel.Error:
-                {
-                    return "<error>: ";
-                }
-            case AdLogLevel.Warning:
-                {
-                    return "<warn>: ";
-                }
-            case AdLogLevel.Log:
-                {
-                    return "<log>: ";
-                }
-            case AdLogLevel.Debug:
-                {
-                    return "<debug>: ";
-                }
-            case AdLogLevel.Verbose:
-                {
-                    return "<verbose>: ";
-                }
+            switch (logLevel)
+            {
+                case AdLogLevel.Error:
+                    {
+                        return "<error>: ";
+                    }
+                case AdLogLevel.Warning:
+                    {
+                        return "<warn>: ";
+                    }
+                case AdLogLevel.Log:
+                    {
+                        return "<log>: ";
+                    }
+                case AdLogLevel.Debug:
+                    {
+                        return "<debug>: ";
+                    }
+                case AdLogLevel.Verbose:
+                    {
+                        return "<verbose>: ";
+                    }
+                default:
+                    {
+                        return "";
+                    }
             }
-            return "";
-
         }
     }
 
     internal interface IAdSettingsBridge
     {
-        void addTestDevice (string deviceID);
-
-        void setUrlPrefix (string urlPrefix);
+        void AddTestDevice(string deviceID);
+        void SetUrlPrefix(string urlPrefix);
+        void SetIsChildDirected(bool childDirected);
+        void SetMixedAudience(bool mixedAudience);
+        string GetBidderToken();
     }
 
     internal class AdSettingsBridge : IAdSettingsBridge
@@ -113,81 +121,137 @@ namespace AudienceNetwork
 
         public static readonly IAdSettingsBridge Instance;
 
-        internal AdSettingsBridge ()
+        internal AdSettingsBridge()
         {
         }
 
-        static AdSettingsBridge ()
+        static AdSettingsBridge()
         {
-            Instance = AdSettingsBridge.createInstance ();
+            Instance = CreateInstance();
         }
 
-        private static IAdSettingsBridge createInstance ()
+        private static IAdSettingsBridge CreateInstance()
         {
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                #if UNITY_IOS
-                return new AdSettingsBridgeIOS ();
-                #elif UNITY_ANDROID
-                return new AdSettingsBridgeAndroid ();
-                #else
-                return new AdSettingsBridge ();
-                #endif
-            } else {
-                return new AdSettingsBridge ();
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+#if UNITY_IOS
+                return new AdSettingsBridgeIOS();
+#elif UNITY_ANDROID
+                return new AdSettingsBridgeAndroid();
+#endif
             }
+            return new AdSettingsBridge();
         }
 
-        public virtual void addTestDevice (string deviceID)
+        public virtual void AddTestDevice(string deviceID)
         {
         }
 
-        public virtual void setUrlPrefix (string urlPrefix)
+        public virtual void SetUrlPrefix(string urlPrefix)
         {
+        }
+
+        public virtual void SetIsChildDirected(bool childDirected)
+        {
+        }
+
+        public virtual void SetMixedAudience(bool mixedAudience)
+        {
+        }
+
+        public virtual string GetBidderToken()
+        {
+            return string.Empty;
         }
     }
 
-    #if UNITY_ANDROID
-    internal class AdSettingsBridgeAndroid : AdSettingsBridge {
+#if UNITY_ANDROID
+    internal class AdSettingsBridgeAndroid : AdSettingsBridge
+    {
 
-        public override void addTestDevice (string deviceID)
+        public override void AddTestDevice(string deviceID)
         {
-            AndroidJavaClass adSettings = this.getAdSettingsObject ();
-            adSettings.CallStatic ("addTestDevice", deviceID);
+            AndroidJavaClass adSettings = GetAdSettingsObject();
+            adSettings.CallStatic("addTestDevice", deviceID);
         }
 
-        public override void setUrlPrefix (string urlPrefix)
+        public override void SetUrlPrefix(string urlPrefix)
         {
-            AndroidJavaClass adSettings = this.getAdSettingsObject ();
-            adSettings.CallStatic ("setUrlPrefix", urlPrefix);
+            AndroidJavaClass adSettings = GetAdSettingsObject();
+            adSettings.CallStatic("setUrlPrefix", urlPrefix);
         }
 
-        private AndroidJavaClass getAdSettingsObject ()
+        public override void SetIsChildDirected(bool childDirected)
+        {
+            AndroidJavaClass adSettings = GetAdSettingsObject();
+            adSettings.CallStatic("setIsChildDirected", childDirected);
+        }
+
+        public override void SetMixedAudience(bool mixedAudience)
+        {
+            AndroidJavaClass adSettings = GetAdSettingsObject();
+            adSettings.CallStatic("setMixedAudience", mixedAudience);
+        }
+
+        public override string GetBidderToken()
+        {
+            AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+            AndroidJavaObject context = activity.Call<AndroidJavaObject>("getApplicationContext");
+            AndroidJavaClass bidderTokenProvider = new AndroidJavaClass("com.facebook.ads.BidderTokenProvider");
+            return bidderTokenProvider.CallStatic<string>("getBidderToken", context);
+        }
+
+        private AndroidJavaClass GetAdSettingsObject()
         {
             return new AndroidJavaClass("com.facebook.ads.AdSettings");
         }
 
     }
-    #endif
+#endif
 
-    #if UNITY_IOS
-    internal class AdSettingsBridgeIOS : AdSettingsBridge {
+#if UNITY_IOS
+    internal class AdSettingsBridgeIOS : AdSettingsBridge
+    {
+        [DllImport("__Internal")]
+        private static extern void FBAdSettingsBridgeAddTestDevice(string deviceID);
 
-        [DllImport ("__Internal")]
-        private static extern void FBAdSettingsBridgeAddTestDevice (string deviceID);
+        [DllImport("__Internal")]
+        private static extern void FBAdSettingsBridgeSetURLPrefix(string urlPrefix);
 
-        [DllImport ("__Internal")]
-        private static extern void FBAdSettingsBridgeSetURLPrefix (string urlPrefix);
+        [DllImport("__Internal")]
+        private static extern void FBAdSettingsBridgeSetIsChildDirected(bool childDirected);
 
-        public override void addTestDevice (string deviceID)
+        [DllImport("__Internal")]
+        private static extern void FBAdSettingsBridgeSetMixedAudience(bool mixedAudience);
+
+        [DllImport("__Internal")]
+        private static extern string FBAdSettingsBridgeGetBidderToken();
+
+        public override void AddTestDevice(string deviceID)
         {
-            FBAdSettingsBridgeAddTestDevice (deviceID);
+            FBAdSettingsBridgeAddTestDevice(deviceID);
         }
 
-        public override void setUrlPrefix (string urlPrefix)
+        public override void SetUrlPrefix(string urlPrefix)
         {
-            FBAdSettingsBridgeSetURLPrefix (urlPrefix);
+            FBAdSettingsBridgeSetURLPrefix(urlPrefix);
         }
 
+        public override void SetIsChildDirected(bool childDirected)
+        {
+            FBAdSettingsBridgeSetIsChildDirected(childDirected);
+        }
+
+        public override void SetMixedAudience(bool mixedAudience)
+        {
+            FBAdSettingsBridgeSetMixedAudience(mixedAudience);
+        }
+
+        public override string GetBidderToken()
+        {
+            return FBAdSettingsBridgeGetBidderToken();
+        }
     }
-    #endif
+#endif
 }

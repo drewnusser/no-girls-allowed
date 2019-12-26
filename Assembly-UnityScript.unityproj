@@ -84,7 +84,12 @@
      <Compile Include="Assets\Scripts\Level\ThrownObject_Script.js" />
      <Compile Include="Assets\Scripts\Level\TickTock_Script.js" />
      <Compile Include="Assets\Scripts\Level\TutorialAnim_Script.js" />
+     <Compile Include="Assets\Scripts\MainMenu\BackButton_Script.js" />
+     <Compile Include="Assets\Scripts\MainMenu\BlueLink_Script.js" />
+     <Compile Include="Assets\Scripts\MainMenu\MainScreen_Script.js" />
+     <Compile Include="Assets\Scripts\MainMenu\MainScreenButton_Script.js" />
      <Compile Include="Assets\Scripts\Misc\MusicSingleton.js" />
+     <Compile Include="Assets\Scripts\Misc\SplashScreen_Script.js" />
      <Compile Include="Assets\Scripts\Misc\TinyXmlReader.js" />
  <Reference Include="UnityEngine.UI">
  <HintPath>C:/Program Files/Unity/Editor/Data/UnityExtensions/Unity/GUISystem/UnityEngine.UI.dll</HintPath>
@@ -179,17 +184,17 @@
  <Reference Include="Facebook.Unity.Settings">
  <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/FacebookSDK/Plugins/Settings/Facebook.Unity.Settings.dll</HintPath>
  </Reference>
- <Reference Include="Google.IOSResolver">
- <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.IOSResolver.dll</HintPath>
+ <Reference Include="Google.IOSResolver_v1.2.62.0">
+ <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.IOSResolver_v1.2.62.0.dll</HintPath>
  </Reference>
- <Reference Include="Google.JarResolver">
- <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.JarResolver.dll</HintPath>
- </Reference>
- <Reference Include="Google.PackageManager">
- <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.PackageManager.dll</HintPath>
+ <Reference Include="Google.JarResolver_v1.2.62.0">
+ <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.JarResolver_v1.2.62.0.dll</HintPath>
  </Reference>
  <Reference Include="Google.VersionHandler">
  <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.VersionHandler.dll</HintPath>
+ </Reference>
+ <Reference Include="Google.VersionHandlerImpl_v1.2.62.0">
+ <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/PlayServicesResolver/Editor/Google.VersionHandlerImpl_v1.2.62.0.dll</HintPath>
  </Reference>
  <Reference Include="ChannelPurchase">
  <HintPath>C:/Trick-Bow/UnityProjects/NoGirlsAllowedAndroid/Assets/Plugins/UnityChannel/ChannelPurchase.dll</HintPath>

@@ -1,32 +1,27 @@
-﻿//#define UNITY_ANDROID
-//#define UNITY_IOS
-using UnityEngine;
+﻿using UnityEngine;
 using System;
-using System.Text;
-using System.Collections;
 using System.Collections.Generic;
+using AudienceNetwork.Utility;
 using System.Runtime.InteropServices;
 using AOT;
-using AudienceNetwork.Utility;
 
 namespace AudienceNetwork
 {
-    public delegate void FBRewardedVideoAdBridgeCallback ();
-
-    public delegate void FBRewardedVideoAdBridgeErrorCallback (string error);
-
-    internal delegate void FBRewardedVideoAdBridgeExternalCallback (int uniqueId);
-
-    internal delegate void FBRewardedVideoAdBridgeErrorExternalCallback (int uniqueId,string error);
+    public delegate void FBRewardedVideoAdBridgeCallback();
+    public delegate void FBRewardedVideoAdBridgeErrorCallback(string error);
+    internal delegate void FBRewardedVideoAdBridgeExternalCallback(int uniqueId);
+    internal delegate void FBRewardedVideoAdBridgeErrorExternalCallback(int uniqueId, string error);
 
     public sealed class RewardData
     {
-        public string UserId {
+        public string UserId
+        {
             internal get;
             set;
         }
 
-        public string Currency {
+        public string Currency
+        {
             internal get;
             set;
         }
@@ -34,100 +29,140 @@ namespace AudienceNetwork
 
     public sealed class RewardedVideoAd : IDisposable
     {
-        private int uniqueId;
+        private readonly int uniqueId;
         private bool isLoaded;
         private AdHandler handler;
 
         public string PlacementId { get; private set; }
         public RewardData RewardData { get; private set; }
 
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidLoad {
-            internal get {
-                return this.rewardedVideoAdDidLoad;
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidLoad
+        {
+            internal get
+            {
+                return rewardedVideoAdDidLoad;
             }
-            set {
-                this.rewardedVideoAdDidLoad = value;
-                RewardedVideoAdBridge.Instance.OnLoad (uniqueId, rewardedVideoAdDidLoad);
-            }
-        }
-
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdWillLogImpression {
-            internal get {
-                return this.rewardedVideoAdWillLogImpression;
-            }
-            set {
-                this.rewardedVideoAdWillLogImpression = value;
-                RewardedVideoAdBridge.Instance.OnImpression (uniqueId, rewardedVideoAdWillLogImpression);
+            set
+            {
+                rewardedVideoAdDidLoad = value;
+                RewardedVideoAdBridge.Instance.OnLoad(uniqueId, rewardedVideoAdDidLoad);
             }
         }
 
-        public FBRewardedVideoAdBridgeErrorCallback RewardedVideoAdDidFailWithError {
-            internal get {
-                return this.rewardedVideoAdDidFailWithError;
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdWillLogImpression
+        {
+            internal get
+            {
+                return rewardedVideoAdWillLogImpression;
             }
-            set {
-                this.rewardedVideoAdDidFailWithError = value;
-                RewardedVideoAdBridge.Instance.OnError (uniqueId, rewardedVideoAdDidFailWithError);
-            }
-        }
-
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClick {
-            internal get {
-                return this.rewardedVideoAdDidClick;
-            }
-            set {
-                this.rewardedVideoAdDidClick = value;
-                RewardedVideoAdBridge.Instance.OnClick (uniqueId, rewardedVideoAdDidClick);
+            set
+            {
+                rewardedVideoAdWillLogImpression = value;
+                RewardedVideoAdBridge.Instance.OnImpression(uniqueId, rewardedVideoAdWillLogImpression);
             }
         }
 
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdWillClose {
-            internal get {
-                return this.rewardedVideoAdWillClose;
+        public FBRewardedVideoAdBridgeErrorCallback RewardedVideoAdDidFailWithError
+        {
+            internal get
+            {
+                return rewardedVideoAdDidFailWithError;
             }
-            set {
-                this.rewardedVideoAdWillClose = value;
-                RewardedVideoAdBridge.Instance.OnWillClose (uniqueId, rewardedVideoAdWillClose);
-            }
-        }
-
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClose {
-            internal get {
-                return this.rewardedVideoAdDidClose;
-            }
-            set {
-                this.rewardedVideoAdDidClose = value;
-                RewardedVideoAdBridge.Instance.OnDidClose (uniqueId, rewardedVideoAdDidClose);
+            set
+            {
+                rewardedVideoAdDidFailWithError = value;
+                RewardedVideoAdBridge.Instance.OnError(uniqueId, rewardedVideoAdDidFailWithError);
             }
         }
 
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdComplete {
-            internal get {
-                return this.rewardedVideoAdComplete;
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClick
+        {
+            internal get
+            {
+                return rewardedVideoAdDidClick;
             }
-            set {
-                this.rewardedVideoAdComplete = value;
-                RewardedVideoAdBridge.Instance.OnComplete (uniqueId, rewardedVideoAdComplete);
-            }
-        }
-
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidSucceed {
-            internal get {
-                return this.rewardedVideoAdDidSucceed;
-            }
-            set {
-                this.rewardedVideoAdDidSucceed = value;
-                RewardedVideoAdBridge.Instance.OnDidSucceed (uniqueId, rewardedVideoAdDidSucceed);
+            set
+            {
+                rewardedVideoAdDidClick = value;
+                RewardedVideoAdBridge.Instance.OnClick(uniqueId, rewardedVideoAdDidClick);
             }
         }
 
-        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidFail {
-            internal get {
-                return this.rewardedVideoAdDidFail;
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdWillClose
+        {
+            internal get
+            {
+                return rewardedVideoAdWillClose;
             }
-            set {
-                this.rewardedVideoAdDidFail = value;
-                RewardedVideoAdBridge.Instance.OnDidFail (uniqueId, rewardedVideoAdDidFail);
+            set
+            {
+                rewardedVideoAdWillClose = value;
+                RewardedVideoAdBridge.Instance.OnWillClose(uniqueId, rewardedVideoAdWillClose);
+            }
+        }
+
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClose
+        {
+            internal get
+            {
+                return rewardedVideoAdDidClose;
+            }
+            set
+            {
+                rewardedVideoAdDidClose = value;
+                RewardedVideoAdBridge.Instance.OnDidClose(uniqueId, rewardedVideoAdDidClose);
+            }
+        }
+
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdComplete
+        {
+            internal get
+            {
+                return rewardedVideoAdComplete;
+            }
+            set
+            {
+                rewardedVideoAdComplete = value;
+                RewardedVideoAdBridge.Instance.OnComplete(uniqueId, rewardedVideoAdComplete);
+            }
+        }
+
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidSucceed
+        {
+            internal get
+            {
+                return rewardedVideoAdDidSucceed;
+            }
+            set
+            {
+                rewardedVideoAdDidSucceed = value;
+                RewardedVideoAdBridge.Instance.OnDidSucceed(uniqueId, rewardedVideoAdDidSucceed);
+            }
+        }
+
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdDidFail
+        {
+            internal get
+            {
+                return rewardedVideoAdDidFail;
+            }
+            set
+            {
+                rewardedVideoAdDidFail = value;
+                RewardedVideoAdBridge.Instance.OnDidFail(uniqueId, rewardedVideoAdDidFail);
+            }
+        }
+
+        public FBRewardedVideoAdBridgeCallback RewardedVideoAdActivityDestroyed
+        {
+            internal get
+            {
+                return rewardedVideoAdActivityDestroyed;
+            }
+            set
+            {
+                rewardedVideoAdActivityDestroyed = value;
+                RewardedVideoAdBridge.Instance.OnActivityDestroyed(uniqueId, rewardedVideoAdActivityDestroyed);
             }
         }
 
@@ -140,164 +175,210 @@ namespace AudienceNetwork
         public FBRewardedVideoAdBridgeCallback rewardedVideoAdComplete;
         public FBRewardedVideoAdBridgeCallback rewardedVideoAdDidSucceed;
         public FBRewardedVideoAdBridgeCallback rewardedVideoAdDidFail;
+        public FBRewardedVideoAdBridgeCallback rewardedVideoAdActivityDestroyed;
 
-        public RewardedVideoAd (string placementId) : this(placementId, null)
+        public RewardedVideoAd(string placementId) : this(placementId, null)
         {
 
         }
 
-        public RewardedVideoAd (string placementId, RewardData rewardData)
+        public RewardedVideoAd(string placementId, RewardData rewardData)
         {
-            this.PlacementId = placementId;
-            this.RewardData = rewardData;
+            AudienceNetworkAds.Initialize();
 
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                uniqueId = RewardedVideoAdBridge.Instance.Create (placementId, this.RewardData, this);
+            PlacementId = placementId;
+            RewardData = rewardData;
 
-                RewardedVideoAdBridge.Instance.OnLoad (uniqueId, RewardedVideoAdDidLoad);
-                RewardedVideoAdBridge.Instance.OnImpression (uniqueId, RewardedVideoAdWillLogImpression);
-                RewardedVideoAdBridge.Instance.OnClick (uniqueId, RewardedVideoAdDidClick);
-                RewardedVideoAdBridge.Instance.OnError (uniqueId, RewardedVideoAdDidFailWithError);
-                RewardedVideoAdBridge.Instance.OnWillClose (uniqueId, RewardedVideoAdWillClose);
-                RewardedVideoAdBridge.Instance.OnDidClose (uniqueId, RewardedVideoAdDidClose);
-                RewardedVideoAdBridge.Instance.OnComplete (uniqueId, RewardedVideoAdComplete);
-                RewardedVideoAdBridge.Instance.OnDidSucceed (uniqueId, RewardedVideoAdDidSucceed);
-                RewardedVideoAdBridge.Instance.OnDidFail (uniqueId, RewardedVideoAdDidFail);
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+                uniqueId = RewardedVideoAdBridge.Instance.Create(placementId, RewardData, this);
+
+                RewardedVideoAdBridge.Instance.OnLoad(uniqueId, RewardedVideoAdDidLoad);
+                RewardedVideoAdBridge.Instance.OnImpression(uniqueId, RewardedVideoAdWillLogImpression);
+                RewardedVideoAdBridge.Instance.OnClick(uniqueId, RewardedVideoAdDidClick);
+                RewardedVideoAdBridge.Instance.OnError(uniqueId, RewardedVideoAdDidFailWithError);
+                RewardedVideoAdBridge.Instance.OnWillClose(uniqueId, RewardedVideoAdWillClose);
+                RewardedVideoAdBridge.Instance.OnDidClose(uniqueId, RewardedVideoAdDidClose);
+                RewardedVideoAdBridge.Instance.OnComplete(uniqueId, RewardedVideoAdComplete);
+                RewardedVideoAdBridge.Instance.OnDidSucceed(uniqueId, RewardedVideoAdDidSucceed);
+                RewardedVideoAdBridge.Instance.OnDidFail(uniqueId, RewardedVideoAdDidFail);
+                RewardedVideoAdBridge.Instance.OnActivityDestroyed(uniqueId, RewardedVideoAdActivityDestroyed);
             }
         }
 
-        ~RewardedVideoAd ()
+        ~RewardedVideoAd()
         {
-            Dispose (false);
+            Dispose(false);
         }
 
-        public void Dispose ()
+        public void Dispose()
         {
-            Dispose (true);
-            GC.SuppressFinalize (this);
+            Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
-        private void Dispose (Boolean iAmBeingCalledFromDisposeAndNotFinalize)
+        private void Dispose(Boolean iAmBeingCalledFromDisposeAndNotFinalize)
         {
-            if (this.handler) {
-                this.handler.removeFromParent ();
+            if (handler)
+            {
+                handler.RemoveFromParent();
             }
-            Debug.Log ("RewardedVideo Ad Disposed.");
-            RewardedVideoAdBridge.Instance.Release (uniqueId);
+            Debug.Log("RewardedVideo Ad Disposed.");
+            RewardedVideoAdBridge.Instance.Release(uniqueId);
         }
 
-        public override string ToString ()
+        public override string ToString()
         {
-            return string.Format (
-                "[RewardedVideoAd: " +
-                "PlacementId={0}, " +
-                "RewardedVideoAdDidLoad={1}, " +
-                "RewardedVideoAdWillLogImpression={2}, " +
-                "RewardedVideoAdDidFailWithError={3}, " +
-                "RewardedVideoAdDidClick={4}, " +
-                "RewardedVideoAdWillClose={5}, " +
-                "RewardedVideoAdDidClose={6}, " +
-                "RewardedVideoAdComplete={7}, " +
-                "RewardedVideoAdDidSucceed={8}, " +
-                "RewardedVideoAdDidFail={9}]",
-                PlacementId,
-                RewardedVideoAdDidLoad,
-                RewardedVideoAdWillLogImpression,
-                RewardedVideoAdDidFailWithError,
-                RewardedVideoAdDidClick,
-                RewardedVideoAdWillClose,
-                RewardedVideoAdDidClose,
-                RewardedVideoAdComplete,
-                RewardedVideoAdDidSucceed,
-                RewardedVideoAdDidFail);
+            return string.Format(
+                       "[RewardedVideoAd: " +
+                       "PlacementId={0}, " +
+                       "RewardedVideoAdDidLoad={1}, " +
+                       "RewardedVideoAdWillLogImpression={2}, " +
+                       "RewardedVideoAdDidFailWithError={3}, " +
+                       "RewardedVideoAdDidClick={4}, " +
+                       "RewardedVideoAdWillClose={5}, " +
+                       "RewardedVideoAdDidClose={6}, " +
+                       "RewardedVideoAdComplete={7}, " +
+                       "RewardedVideoAdDidSucceed={8}, " +
+                       "RewardedVideoAdDidFail={9}," +
+                       "RewardedVideoAdActivityDestroyed={10}]",
+                       PlacementId,
+                       RewardedVideoAdDidLoad,
+                       RewardedVideoAdWillLogImpression,
+                       RewardedVideoAdDidFailWithError,
+                       RewardedVideoAdDidClick,
+                       RewardedVideoAdWillClose,
+                       RewardedVideoAdDidClose,
+                       RewardedVideoAdComplete,
+                       RewardedVideoAdDidSucceed,
+                       RewardedVideoAdDidFail,
+                       RewardedVideoAdActivityDestroyed);
         }
 
-        public void Register (GameObject gameObject)
+        public void Register(GameObject gameObject)
         {
-            this.handler = gameObject.AddComponent<AdHandler> ();
+            handler = gameObject.AddComponent<AdHandler>();
         }
 
-        public void LoadAd ()
+        public void LoadAd()
         {
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                RewardedVideoAdBridge.Instance.Load (this.uniqueId);
-            } else {
-                this.RewardedVideoAdDidLoad ();
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+                RewardedVideoAdBridge.Instance.Load(uniqueId);
+            }
+            else
+            {
+                RewardedVideoAdDidLoad();
             }
         }
 
-        public bool IsValid ()
+        public void LoadAd(String bidPayload)
         {
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                return (this.isLoaded && RewardedVideoAdBridge.Instance.IsValid (this.uniqueId));
-            } else {
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+                RewardedVideoAdBridge.Instance.Load(uniqueId, bidPayload);
+            }
+            else
+            {
+                RewardedVideoAdDidLoad();
+            }
+        }
+
+        public bool IsValid()
+        {
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+                return (isLoaded && RewardedVideoAdBridge.Instance.IsValid(uniqueId));
+            }
+            else
+            {
                 return true;
             }
         }
 
-        internal void loadAdFromData ()
+        internal void LoadAdFromData()
         {
-            this.isLoaded = true;
-        }
+            isLoaded = true;
 
-        public bool Show ()
-        {
-            return RewardedVideoAdBridge.Instance.Show (uniqueId);
-            ;
-        }
-
-        internal void executeOnMainThread (Action action)
-        {
-            if (this.handler) {
-                this.handler.executeOnMainThread (action);
+            if (RewardedVideoAdDidLoad != null)
+            {
+                handler.ExecuteOnMainThread(() =>
+                {
+                    RewardedVideoAdDidLoad();
+                });
             }
         }
 
-        public static implicit operator bool (RewardedVideoAd obj)
+        public bool Show()
         {
-            return !(object.ReferenceEquals (obj, null));
+            return RewardedVideoAdBridge.Instance.Show(uniqueId);
+        }
+
+        public void SetExtraHints(ExtraHints extraHints)
+        {
+            RewardedVideoAdBridge.Instance.SetExtraHints(uniqueId, extraHints);
+        }
+
+        internal void ExecuteOnMainThread(Action action)
+        {
+            if (handler)
+            {
+                handler.ExecuteOnMainThread(action);
+            }
+        }
+
+        public static implicit operator bool(RewardedVideoAd obj)
+        {
+            return !(object.ReferenceEquals(obj, null));
         }
     }
 
     internal interface IRewardedVideoAdBridge
     {
-        int Create (string placementId, RewardData rewardData,
-            RewardedVideoAd rewardedVideoAd);
+        int Create(string placementId, RewardData rewardData,
+                   RewardedVideoAd rewardedVideoAd);
 
-        int Load (int uniqueId);
+        int Load(int uniqueId);
 
-        bool IsValid (int uniqueId);
+        int Load(int uniqueId, String bidPayload);
 
-        bool Show (int uniqueId);
+        bool IsValid(int uniqueId);
 
-        void Release (int uniqueId);
+        bool Show(int uniqueId);
 
-        void OnLoad (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void SetExtraHints(int uniqueId, ExtraHints extraHints);
 
-        void OnImpression (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void Release(int uniqueId);
 
-        void OnClick (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnLoad(int uniqueId,
+                    FBRewardedVideoAdBridgeCallback callback);
 
-        void OnError (int uniqueId,
-            FBRewardedVideoAdBridgeErrorCallback callback);
+        void OnImpression(int uniqueId,
+                          FBRewardedVideoAdBridgeCallback callback);
 
-        void OnWillClose (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnClick(int uniqueId,
+                     FBRewardedVideoAdBridgeCallback callback);
 
-        void OnDidClose (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnError(int uniqueId,
+                     FBRewardedVideoAdBridgeErrorCallback callback);
 
-        void OnComplete (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnWillClose(int uniqueId,
+                         FBRewardedVideoAdBridgeCallback callback);
 
-        void OnDidSucceed (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnDidClose(int uniqueId,
+                        FBRewardedVideoAdBridgeCallback callback);
 
-        void OnDidFail (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback);
+        void OnComplete(int uniqueId,
+                        FBRewardedVideoAdBridgeCallback callback);
+
+        void OnDidSucceed(int uniqueId,
+                          FBRewardedVideoAdBridgeCallback callback);
+
+        void OnDidFail(int uniqueId,
+                       FBRewardedVideoAdBridgeCallback callback);
+
+        void OnActivityDestroyed(int uniqueId,
+                                 FBRewardedVideoAdBridgeCallback callback);
     }
 
     internal class RewardedVideoAdBridge : IRewardedVideoAdBridge
@@ -307,121 +388,126 @@ namespace AudienceNetwork
 
         public static readonly IRewardedVideoAdBridge Instance;
 
-        internal RewardedVideoAdBridge ()
+        internal RewardedVideoAdBridge()
         {
         }
 
-        static RewardedVideoAdBridge ()
+        static RewardedVideoAdBridge()
         {
-            Instance = RewardedVideoAdBridge.createInstance ();
+            Instance = RewardedVideoAdBridge.CreateInstance();
         }
 
-        private static IRewardedVideoAdBridge createInstance ()
+        private static IRewardedVideoAdBridge CreateInstance()
         {
-            if (Application.platform != RuntimePlatform.OSXEditor) {
-                #if UNITY_IOS
-                return new RewardedVideoAdBridgeIOS ();
-                #elif UNITY_ANDROID
-                return new RewardedVideoAdBridgeAndroid ();
-                #else
-                return new RewardedVideoAdBridge ();
-                #endif
-            } else {
-                return new RewardedVideoAdBridge ();
+            if (Application.platform != RuntimePlatform.OSXEditor)
+            {
+#if UNITY_IOS
+                return new RewardedVideoAdBridgeIOS();
+#elif UNITY_ANDROID
+                return new RewardedVideoAdBridgeAndroid();
+#endif
             }
+            return new RewardedVideoAdBridge();
 
         }
 
-        public virtual int Create (string placementId, RewardData rewardData,
-            RewardedVideoAd RewardedVideoAd)
+        public virtual int Create(string placementId, RewardData rewardData,
+                                  RewardedVideoAd RewardedVideoAd)
         {
             return 123;
         }
 
-        public virtual int Load (int uniqueId)
+        public virtual int Load(int uniqueId)
         {
             return 123;
         }
 
-        public virtual bool IsValid (int uniqueId)
+        public virtual int Load(int uniqueId, String bidPayload)
+        {
+            return 123;
+        }
+
+        public virtual bool IsValid(int uniqueId)
         {
             return true;
         }
 
-        public virtual bool Show (int uniqueId)
+        public virtual bool Show(int uniqueId)
         {
             return true;
         }
 
-        public virtual void ManualLogImpression (int uniqueId)
+        public virtual void SetExtraHints(int uniqueId, ExtraHints extraHints)
         {
         }
 
-        public virtual void ManualLogClick (int uniqueId)
+        public virtual void Release(int uniqueId)
         {
         }
 
-        public virtual void Release (int uniqueId)
+        public virtual void OnLoad(int uniqueId,
+                                   FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnLoad (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnImpression(int uniqueId,
+                                         FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnImpression (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnClick(int uniqueId,
+                                    FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnClick (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnError(int uniqueId,
+                                    FBRewardedVideoAdBridgeErrorCallback callback)
         {
         }
 
-        public virtual void OnError (int uniqueId,
-            FBRewardedVideoAdBridgeErrorCallback callback)
+        public virtual void OnWillClose(int uniqueId,
+                                        FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnWillClose (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnDidClose(int uniqueId,
+                                       FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnDidClose (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnComplete(int uniqueId,
+                                       FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnComplete (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnDidSucceed(int uniqueId,
+                                         FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnDidSucceed (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnDidFail(int uniqueId,
+                                      FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
-        public virtual void OnDidFail (int uniqueId,
-            FBRewardedVideoAdBridgeCallback callback)
+        public virtual void OnActivityDestroyed(int uniqueId,
+                                                FBRewardedVideoAdBridgeCallback callback)
         {
         }
 
     }
 
-    #if UNITY_ANDROID
-    internal class RewardedVideoAdBridgeAndroid : RewardedVideoAdBridge {
+#if UNITY_ANDROID
+    internal class RewardedVideoAdBridgeAndroid : RewardedVideoAdBridge
+    {
 
         private static Dictionary<int, RewardedVideoAdContainer> rewardedVideoAds = new Dictionary<int, RewardedVideoAdContainer>();
-        private static int lastKey = 0;
+        private static int lastKey;
 
-        private AndroidJavaObject rewardedVideoAdForUniqueId (int uniqueId)
+        private AndroidJavaObject RewardedVideoAdForUniqueId(int uniqueId)
         {
             RewardedVideoAdContainer rewardedVideoAdContainer = null;
-            bool success = RewardedVideoAdBridgeAndroid.rewardedVideoAds.TryGetValue (uniqueId, out rewardedVideoAdContainer);
+            bool success = RewardedVideoAdBridgeAndroid.rewardedVideoAds.TryGetValue(uniqueId, out rewardedVideoAdContainer);
             if (success) {
                 return rewardedVideoAdContainer.bridgedRewardedVideoAd;
             } else {
@@ -429,10 +515,10 @@ namespace AudienceNetwork
             }
         }
 
-        private RewardedVideoAdContainer rewardedVideoAdContainerForUniqueId (int uniqueId)
+        private RewardedVideoAdContainer RewardedVideoAdContainerForUniqueId(int uniqueId)
         {
             RewardedVideoAdContainer rewardedVideoAdContainer = null;
-            bool success = RewardedVideoAdBridgeAndroid.rewardedVideoAds.TryGetValue (uniqueId, out rewardedVideoAdContainer);
+            bool success = RewardedVideoAdBridgeAndroid.rewardedVideoAds.TryGetValue(uniqueId, out rewardedVideoAdContainer);
             if (success) {
                 return rewardedVideoAdContainer;
             } else {
@@ -440,10 +526,10 @@ namespace AudienceNetwork
             }
         }
 
-        private string getStringForuniqueId (int uniqueId,
-            string method)
+        private string GetStringForuniqueId(int uniqueId,
+                                            string method)
         {
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
             if (rewardedVideoAd != null) {
                 return rewardedVideoAd.Call<string> (method);
             } else {
@@ -451,10 +537,10 @@ namespace AudienceNetwork
             }
         }
 
-        private string getImageURLForuniqueId (int uniqueId,
-            string method)
+        private string GetImageURLForuniqueId(int uniqueId,
+                                              string method)
         {
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
             if (rewardedVideoAd != null) {
                 AndroidJavaObject image = rewardedVideoAd.Call<AndroidJavaObject> (method);
                 if (image != null) {
@@ -464,28 +550,30 @@ namespace AudienceNetwork
             return null;
         }
 
-        public override int Create (string placementId, RewardData rewardData,
-            RewardedVideoAd rewardedVideoAd)
+        public override int Create(string placementId, RewardData rewardData,
+                                   RewardedVideoAd rewardedVideoAd)
         {
 
-            AdUtility.prepare ();
+            AdUtility.Prepare();
             AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
             AndroidJavaObject currentActivity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
             AndroidJavaObject context = currentActivity.Call<AndroidJavaObject>("getApplicationContext");
 
             AndroidJavaObject bridgedRewardedVideoAd = new AndroidJavaObject("com.facebook.ads.RewardedVideoAd", context, placementId);
 
-            RewardedVideoAdBridgeListenerProxy proxy = new RewardedVideoAdBridgeListenerProxy (rewardedVideoAd, bridgedRewardedVideoAd);
-            bridgedRewardedVideoAd.Call ("setAdListener", proxy);
+            RewardedVideoAdBridgeListenerProxy proxy = new RewardedVideoAdBridgeListenerProxy(rewardedVideoAd, bridgedRewardedVideoAd);
+            bridgedRewardedVideoAd.Call("setAdListener", proxy);
 
             if (rewardData != null) {
                 AndroidJavaObject rewardDataObj = new AndroidJavaObject("com.facebook.ads.RewardData", rewardData.UserId, rewardData.Currency);
-                bridgedRewardedVideoAd.Call ("setRewardData", rewardDataObj);
+                bridgedRewardedVideoAd.Call("setRewardData", rewardDataObj);
             }
 
-            RewardedVideoAdContainer rewardedVideoAdContainer = new RewardedVideoAdContainer (rewardedVideoAd);
-            rewardedVideoAdContainer.bridgedRewardedVideoAd = bridgedRewardedVideoAd;
-            rewardedVideoAdContainer.listenerProxy = proxy;
+            RewardedVideoAdContainer rewardedVideoAdContainer = new RewardedVideoAdContainer(rewardedVideoAd)
+            {
+                bridgedRewardedVideoAd = bridgedRewardedVideoAd,
+                listenerProxy = proxy
+            };
 
             int key = RewardedVideoAdBridgeAndroid.lastKey;
             RewardedVideoAdBridgeAndroid.rewardedVideoAds.Add(key, rewardedVideoAdContainer);
@@ -493,31 +581,42 @@ namespace AudienceNetwork
             return key;
         }
 
-        public override int Load (int uniqueId)
+        public override int Load(int uniqueId)
         {
-            AdUtility.prepare ();
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
+            AdUtility.Prepare();
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
             if (rewardedVideoAd != null) {
                 rewardedVideoAd.Call("loadAd");
             }
             return uniqueId;
         }
 
-        public override bool IsValid (int uniqueId)
+        public override int Load(int uniqueId, String bidPayload)
         {
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
+            AdUtility.Prepare();
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
+            if (rewardedVideoAd != null)
+            {
+                rewardedVideoAd.Call("loadAdFromBid", bidPayload);
+            }
+            return uniqueId;
+        }
+
+        public override bool IsValid(int uniqueId)
+        {
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
             if (rewardedVideoAd != null) {
-                return rewardedVideoAd.Call<bool> ("isAdLoaded");
+                return !rewardedVideoAd.Call<bool> ("isAdInvalidated");
             } else {
                 return false;
             }
         }
 
-        public override bool Show (int uniqueId)
+        public override bool Show(int uniqueId)
         {
-            RewardedVideoAdContainer container = this.rewardedVideoAdContainerForUniqueId(uniqueId);
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
-            container.rewardedVideoAd.executeOnMainThread(() => {
+            RewardedVideoAdContainer container = RewardedVideoAdContainerForUniqueId(uniqueId);
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
+            container.rewardedVideoAd.ExecuteOnMainThread(() => {
                 if (rewardedVideoAd != null) {
                     rewardedVideoAd.Call<bool> ("show");
                 }
@@ -525,314 +624,362 @@ namespace AudienceNetwork
             return true;
         }
 
-        public override void Release (int uniqueId)
+        public override void SetExtraHints(int uniqueId, ExtraHints extraHints)
         {
-            AndroidJavaObject rewardedVideoAd = this.rewardedVideoAdForUniqueId (uniqueId);
-            if (rewardedVideoAd != null) {
-                rewardedVideoAd.Call ("destroy");
+            AdUtility.Prepare();
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
+
+            if (rewardedVideoAd != null)
+            {
+                rewardedVideoAd.Call("setExtraHints", extraHints.GetAndroidObject());
             }
-            RewardedVideoAdBridgeAndroid.rewardedVideoAds.Remove (uniqueId);
         }
 
-        public override void OnLoad (int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
-        public override void OnImpression (int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
-        public override void OnClick (int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
-        public override void OnError (int uniqueId, FBRewardedVideoAdBridgeErrorCallback callback) {}
-        public override void OnWillClose (int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
-        public override void OnDidClose (int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void Release(int uniqueId)
+        {
+            AndroidJavaObject rewardedVideoAd = RewardedVideoAdForUniqueId(uniqueId);
+            if (rewardedVideoAd != null) {
+                rewardedVideoAd.Call("destroy");
+            }
+            RewardedVideoAdBridgeAndroid.rewardedVideoAds.Remove(uniqueId);
+        }
+
+        public override void OnLoad(int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void OnImpression(int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void OnClick(int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void OnError(int uniqueId, FBRewardedVideoAdBridgeErrorCallback callback) {}
+        public override void OnWillClose(int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void OnDidClose(int uniqueId, FBRewardedVideoAdBridgeCallback callback) {}
+        public override void OnActivityDestroyed(int uniqueId, FBRewardedVideoAdBridgeCallback callback) { }
 
     }
 
-    #endif
+#endif
 
-    #if UNITY_IOS
-    internal class RewardedVideoAdBridgeIOS : RewardedVideoAdBridge {
+#if UNITY_IOS
+    internal class RewardedVideoAdBridgeIOS : RewardedVideoAdBridge
+    {
 
         private static Dictionary<int, RewardedVideoAdContainer> rewardedVideoAds = new Dictionary<int, RewardedVideoAdContainer>();
 
-        private static RewardedVideoAdContainer rewardedVideoAdContainerForuniqueId (int uniqueId)
+        private static RewardedVideoAdContainer rewardedVideoAdContainerForuniqueId(int uniqueId)
         {
             RewardedVideoAdContainer rewardedVideoAd = null;
-            bool success = RewardedVideoAdBridgeIOS.rewardedVideoAds.TryGetValue (uniqueId, out rewardedVideoAd);
-            if (success) {
+            bool success = RewardedVideoAdBridgeIOS.rewardedVideoAds.TryGetValue(uniqueId, out rewardedVideoAd);
+            if (success)
+            {
                 return rewardedVideoAd;
-            } else {
+            }
+            else
+            {
                 return null;
             }
         }
 
-        [DllImport ("__Internal")]
-        private static extern int FBRewardedVideoAdBridgeCreate (string placementId);
+        [DllImport("__Internal")]
+        private static extern int FBRewardedVideoAdBridgeCreate(string placementId);
 
-        [DllImport ("__Internal")]
-        private static extern int FBRewardedVideoAdBridgeCreateWithReward (string placementId, string userID, string currency);
+        [DllImport("__Internal")]
+        private static extern int FBRewardedVideoAdBridgeCreateWithReward(string placementId, string userID, string currency);
 
-        [DllImport ("__Internal")]
-        private static extern int FBRewardedVideoAdBridgeLoad (int uniqueId);
+        [DllImport("__Internal")]
+        private static extern int FBRewardedVideoAdBridgeLoad(int uniqueId);
 
-        [DllImport ("__Internal")]
-        private static extern bool FBRewardedVideoAdBridgeIsValid (int uniqueId);
+        [DllImport("__Internal")]
+        private static extern int FBRewardedVideoAdBridgeLoadWithBidPayload(int uniqueId, string bidPayload);
 
-        [DllImport ("__Internal")]
-        private static extern bool FBRewardedVideoAdBridgeShow (int uniqueId);
+        [DllImport("__Internal")]
+        private static extern bool FBRewardedVideoAdBridgeIsValid(int uniqueId);
 
-        [DllImport ("__Internal")]
-        private static extern void FBRewardedVideoAdBridgeRelease (int uniqueId);
+        [DllImport("__Internal")]
+        private static extern void FBRewardedVideoAdBridgeSetExtraHints(int uniqueId, string extraHints);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
+        private static extern bool FBRewardedVideoAdBridgeShow(int uniqueId);
+
+        [DllImport("__Internal")]
+        private static extern void FBRewardedVideoAdBridgeRelease(int uniqueId);
+
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnLoad(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnImpression(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnClick(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnError(int uniqueId,
-        FBRewardedVideoAdBridgeErrorExternalCallback callback);
+                FBRewardedVideoAdBridgeErrorExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnDidClose(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnWillClose(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
-        private static extern void FBRewardedVideoAdBridgeOnComplete(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+        [DllImport("__Internal")]
+        private static extern void FBRewardedVideoAdBridgeOnVideoComplete(int uniqueId,
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnServerRewardSuccess(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        [DllImport ("__Internal")]
+        [DllImport("__Internal")]
         private static extern void FBRewardedVideoAdBridgeOnServerRewardFailure(int uniqueId,
-        FBRewardedVideoAdBridgeExternalCallback callback);
+                FBRewardedVideoAdBridgeExternalCallback callback);
 
-        public override int Create (string placementId, RewardData rewardData,
-        RewardedVideoAd rewardedVideoAd)
+        public override int Create(string placementId, RewardData rewardData,
+                                   RewardedVideoAd rewardedVideoAd)
         {
             int uniqueId = 0;
-            if (rewardData != null) {
-                uniqueId = RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeCreateWithReward (placementId, rewardData.UserId, rewardData.Currency);
-            } else {
-                uniqueId = RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeCreate (placementId);
+            if (rewardData != null)
+            {
+                uniqueId = RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeCreateWithReward(placementId, rewardData.UserId, rewardData.Currency);
+            }
+            else
+            {
+                uniqueId = RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeCreate(placementId);
             }
 
-            RewardedVideoAdBridgeIOS.rewardedVideoAds.Add (uniqueId, new RewardedVideoAdContainer(rewardedVideoAd));
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnLoad (uniqueId, rewardedVideoAdDidLoadBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnImpression (uniqueId, rewardedVideoAdWillLogImpressionBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnClick (uniqueId, rewardedVideoAdDidClickBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnError (uniqueId, rewardedVideoAdDidFailWithErrorBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnDidClose (uniqueId, rewardedVideoAdDidCloseBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnWillClose (uniqueId, rewardedVideoAdWillCloseBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnComplete (uniqueId, rewardedVideoAdCompleteBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnServerRewardSuccess (uniqueId, rewardedVideoAdDidSucceedBridgeCallback);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnServerRewardFailure (uniqueId, rewardedVideoAdDidFailBridgeCallback);
+            RewardedVideoAdBridgeIOS.rewardedVideoAds.Add(uniqueId, new RewardedVideoAdContainer(rewardedVideoAd));
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnLoad(uniqueId, rewardedVideoAdDidLoadBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnImpression(uniqueId, rewardedVideoAdWillLogImpressionBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnClick(uniqueId, rewardedVideoAdDidClickBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnError(uniqueId, rewardedVideoAdDidFailWithErrorBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnDidClose(uniqueId, rewardedVideoAdDidCloseBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnWillClose(uniqueId, rewardedVideoAdWillCloseBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnVideoComplete(uniqueId, rewardedVideoAdCompleteBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnServerRewardSuccess(uniqueId, rewardedVideoAdDidSucceedBridgeCallback);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeOnServerRewardFailure(uniqueId, rewardedVideoAdDidFailBridgeCallback);
 
             return uniqueId;
         }
 
-        public override int Load (int uniqueId)
+        public override int Load(int uniqueId)
         {
-            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeLoad (uniqueId);
+            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeLoad(uniqueId);
         }
 
-        public override bool IsValid (int uniqueId)
+        public override int Load(int uniqueId, string bidPayload)
         {
-            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeIsValid (uniqueId);
+            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeLoadWithBidPayload(uniqueId, bidPayload);
         }
 
-        public override bool Show (int uniqueId)
+        public override bool IsValid(int uniqueId)
         {
-            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeShow (uniqueId);
+            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeIsValid(uniqueId);
         }
 
-        public override void Release (int uniqueId)
+        public override void SetExtraHints(int uniqueId, ExtraHints extraHints)
         {
-            RewardedVideoAdBridgeIOS.rewardedVideoAds.Remove (uniqueId);
-            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeRelease (uniqueId);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeSetExtraHints(uniqueId, JsonUtility.ToJson(extraHints));
+        }
+
+        public override bool Show(int uniqueId)
+        {
+            return RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeShow(uniqueId);
+        }
+
+        public override void Release(int uniqueId)
+        {
+            RewardedVideoAdBridgeIOS.rewardedVideoAds.Remove(uniqueId);
+            RewardedVideoAdBridgeIOS.FBRewardedVideoAdBridgeRelease(uniqueId);
         }
 
         // Sets up internal managed callbacks
 
-        public override void OnLoad (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnLoad(int uniqueId,
+                                    FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
-                container.onLoad = (delegate() {
-                    container.rewardedVideoAd.loadAdFromData ();
-                    if (callback != null) {
-                        callback ();
-                    }
-                });
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
+                container.onLoad = (container.rewardedVideoAd.LoadAdFromData);
             }
         }
 
-        public override void OnImpression (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnImpression(int uniqueId,
+                                          FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onImpression = callback;
             }
         }
 
-        public override void OnClick (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnClick(int uniqueId,
+                                     FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onClick = callback;
             }
         }
 
-        public override void OnError (int uniqueId,
-        FBRewardedVideoAdBridgeErrorCallback callback)
+        public override void OnError(int uniqueId,
+                                     FBRewardedVideoAdBridgeErrorCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onError = callback;
             }
         }
 
-        public override void OnDidClose (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnDidClose(int uniqueId,
+                                        FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onDidClose = callback;
             }
         }
 
-        public override void OnWillClose (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnWillClose(int uniqueId,
+                                         FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onWillClose = callback;
             }
         }
 
-        public override void OnComplete (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnComplete(int uniqueId,
+                                        FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onComplete = callback;
             }
         }
 
-        public override void OnDidSucceed (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnDidSucceed(int uniqueId,
+                                          FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onDidSucceed = callback;
             }
         }
 
-        public override void OnDidFail (int uniqueId,
-        FBRewardedVideoAdBridgeCallback callback)
+        public override void OnDidFail(int uniqueId,
+                                       FBRewardedVideoAdBridgeCallback callback)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container) {
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container)
+            {
                 container.onDidFail = callback;
             }
         }
 
         // External unmanaged callbacks (must be static)
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdDidLoadBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onLoad != null) {
-                container.onLoad ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onLoad != null)
+            {
+                container.onLoad();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdWillLogImpressionBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onImpression != null) {
-                container.onImpression ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onImpression != null)
+            {
+                container.onImpression();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeErrorExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeErrorExternalCallback))]
         private static void rewardedVideoAdDidFailWithErrorBridgeCallback(int uniqueId, string error)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onError != null) {
-                container.onError (error);
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onError != null)
+            {
+                container.onError(error);
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdDidClickBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onClick != null) {
-                container.onClick ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onClick != null)
+            {
+                container.onClick();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdDidCloseBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onDidClose != null) {
-                container.onDidClose ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onDidClose != null)
+            {
+                container.onDidClose();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdWillCloseBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onWillClose != null) {
-                container.onWillClose ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onWillClose != null)
+            {
+                container.onWillClose();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdCompleteBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onComplete != null) {
-                container.onComplete ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onComplete != null)
+            {
+                container.onComplete();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdDidSucceedBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onDidSucceed != null) {
-                container.onDidSucceed ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onDidSucceed != null)
+            {
+                container.onDidSucceed();
             }
         }
 
-        [MonoPInvokeCallback (typeof (FBRewardedVideoAdBridgeExternalCallback))]
+        [MonoPInvokeCallback(typeof(FBRewardedVideoAdBridgeExternalCallback))]
         private static void rewardedVideoAdDidFailBridgeCallback(int uniqueId)
         {
-            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId (uniqueId);
-            if (container && container.onDidFail != null) {
-                container.onDidFail ();
+            RewardedVideoAdContainer container = RewardedVideoAdBridgeIOS.rewardedVideoAdContainerForuniqueId(uniqueId);
+            if (container && container.onDidFail != null)
+            {
+                container.onDidFail();
             }
         }
 
     }
-    #endif
+#endif
 
     internal class RewardedVideoAdContainer
     {
@@ -858,126 +1005,149 @@ namespace AudienceNetwork
         internal FBRewardedVideoAdBridgeCallback onDidFail { get; set; }
 
         // Android
-        #if UNITY_ANDROID
+#if UNITY_ANDROID
         internal AndroidJavaProxy listenerProxy;
         internal AndroidJavaObject bridgedRewardedVideoAd;
-        #endif
+#endif
 
-        internal RewardedVideoAdContainer (RewardedVideoAd rewardedVideoAd)
+        internal RewardedVideoAdContainer(RewardedVideoAd rewardedVideoAd)
         {
             this.rewardedVideoAd = rewardedVideoAd;
         }
 
-        public override string ToString ()
+        public override string ToString()
         {
-            return string.Format ("[RewardedVideoAdContainer: rewardedVideoAd={0}, onLoad={1}]", rewardedVideoAd, onLoad);
+            return string.Format("[RewardedVideoAdContainer: rewardedVideoAd={0}, onLoad={1}]", rewardedVideoAd, onLoad);
         }
 
-        public static implicit operator bool (RewardedVideoAdContainer obj)
+        public static implicit operator bool(RewardedVideoAdContainer obj)
         {
-            return !(object.ReferenceEquals (obj, null));
+            return !(object.ReferenceEquals(obj, null));
         }
     }
 
-    #if UNITY_ANDROID
+#if UNITY_ANDROID
     internal class RewardedVideoAdBridgeListenerProxy : AndroidJavaProxy
     {
         private RewardedVideoAd rewardedVideoAd;
-    #pragma warning disable 0414
-        private AndroidJavaObject bridgedRewardedVideoAd;
-    #pragma warning restore 0414
+#pragma warning disable 0414
+        private readonly AndroidJavaObject bridgedRewardedVideoAd;
+#pragma warning restore 0414
 
         public RewardedVideoAdBridgeListenerProxy(RewardedVideoAd rewardedVideoAd,
-            AndroidJavaObject bridgedRewardedVideoAd)
-            : base("com.facebook.ads.S2SRewardedVideoAdListener")
+                AndroidJavaObject bridgedRewardedVideoAd)
+            : base("com.facebook.ads.S2SRewardedVideoAdExtendedListener")
         {
             this.rewardedVideoAd = rewardedVideoAd;
             this.bridgedRewardedVideoAd = bridgedRewardedVideoAd;
         }
 
-        void onError (AndroidJavaObject ad,
-            AndroidJavaObject error)
+        void onError(AndroidJavaObject ad,
+                     AndroidJavaObject error)
         {
             string errorMessage = error.Call<string> ("getErrorMessage");
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidFailWithError != null) {
-                    rewardedVideoAd.RewardedVideoAdDidFailWithError (errorMessage);
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdDidFailWithError != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdDidFailWithError(errorMessage);
+                });
+            }
         }
 
-        void onAdLoaded (AndroidJavaObject ad)
+        void onAdLoaded(AndroidJavaObject ad)
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidLoad != null) {
-                    rewardedVideoAd.RewardedVideoAdDidLoad ();
-                }
-            });
+            rewardedVideoAd.LoadAdFromData();
         }
 
-        void onAdClicked (AndroidJavaObject ad)
+        void onAdClicked(AndroidJavaObject ad)
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidClick != null) {
-                    rewardedVideoAd.RewardedVideoAdDidClick ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdDidClick != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdDidClick();
+                });
+            }
         }
 
-        void onRewardedVideoDisplayed (AndroidJavaObject ad)
+        void onRewardedVideoDisplayed(AndroidJavaObject ad)
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdWillLogImpression != null) {
-                    rewardedVideoAd.RewardedVideoAdWillLogImpression ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdWillLogImpression != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdWillLogImpression();
+                });
+            }
         }
 
-        void onRewardedVideoClosed ()
+        void onRewardedVideoClosed()
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidClose != null) {
-                    rewardedVideoAd.RewardedVideoAdDidClose ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdDidClose != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdDidClose();
+                });
+            }
         }
 
-        void onRewardedVideoCompleted ()
+        void onRewardedVideoCompleted()
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdComplete != null) {
-                    rewardedVideoAd.RewardedVideoAdComplete ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdComplete != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdComplete();
+                });
+            }
         }
 
-        void onRewardServerSuccess ()
+        void onRewardServerSuccess()
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidSucceed != null) {
-                    rewardedVideoAd.RewardedVideoAdDidSucceed ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdDidSucceed != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdDidSucceed();
+                });
+            }
         }
 
-        void onRewardServerFailed ()
+        void onRewardServerFailed()
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdDidFail != null) {
-                    rewardedVideoAd.RewardedVideoAdDidFail ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdDidFail != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdDidFail();
+                });
+            }
         }
 
-        void onLoggingImpression (AndroidJavaObject ad)
+        void onLoggingImpression(AndroidJavaObject ad)
         {
-            this.rewardedVideoAd.executeOnMainThread(() => {
-                if (rewardedVideoAd.RewardedVideoAdWillLogImpression != null) {
-                    rewardedVideoAd.RewardedVideoAdWillLogImpression ();
-                }
-            });
+            if (rewardedVideoAd.RewardedVideoAdWillLogImpression != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdWillLogImpression();
+                });
+            }
+        }
+
+        void onRewardedVideoActivityDestroyed()
+        {
+            if (rewardedVideoAd.RewardedVideoAdActivityDestroyed != null)
+            {
+                rewardedVideoAd.ExecuteOnMainThread(() =>
+                {
+                    rewardedVideoAd.RewardedVideoAdActivityDestroyed();
+                });
+            }
         }
     }
-    #endif
+#endif
 
 }

@@ -24,7 +24,7 @@ public class FacebookAd_Script : MonoBehaviour {
 			// Set delegates to get notified on changes or when the user interacts with the ad.
 			this.adView.AdViewDidLoad = (delegate() {
 				Debug.Log("Ad view loaded.");
-				this.adView.Show ((AudienceNetwork.Utility.AdUtility.width() / 2) - 140, 0, 280, 50);
+				this.adView.Show ((AudienceNetwork.Utility.AdUtility.Width() / 2) - 140, 0, 280, 50);
 			});
 			adView.AdViewDidFailWithError = (delegate(string error) {
 				Debug.Log("Ad view failed to load with error: " + error);

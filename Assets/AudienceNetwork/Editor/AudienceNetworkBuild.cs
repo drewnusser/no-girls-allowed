@@ -38,14 +38,12 @@ namespace AudienceNetwork.Editor
         public const string AudienceNetworkPluginAndroidPath = AudienceNetworkPluginsPath + "Android/libs/ads-release.aar";
         public static string PluginsPath = "Assets/Plugins/";
 
-        public enum Target
-        {
+        public enum Target {
             DEBUG,
             RELEASE
         }
 
-        private static string PackageName
-        {
+        private static string PackageName {
             get
             {
                 return string.Format(
@@ -55,8 +53,7 @@ namespace AudienceNetwork.Editor
             }
         }
 
-        private static string OutputPath
-        {
+        private static string OutputPath {
             get
             {
                 DirectoryInfo projectRoot = Directory.GetParent(Directory.GetCurrentDirectory());
@@ -69,42 +66,43 @@ namespace AudienceNetwork.Editor
         }
 
         // Exporting the *.unityPackage for Asset store
-        public static string ExportPackage ()
+        public static string ExportPackage()
         {
-            Debug.Log ("Exporting Audience Network Unity Package...");
+            Debug.Log("Exporting Audience Network Unity Package...");
 
             // Check that SDKs are built
             bool iOSFound = File.Exists(AudienceNetworkPluginiOSPath);
             bool androidFound = File.Exists(AudienceNetworkPluginAndroidPath);
             if (!iOSFound || !androidFound) {
-                Debug.Log ("Exporting failed, no AN SDK build found. Found SDKS - iOS: " +  iOSFound + " Android: " + androidFound);
+                Debug.Log("Exporting failed, no AN SDK build found. Found SDKS - iOS: " +  iOSFound + " Android: " + androidFound);
                 throw new FileNotFoundException();
             }
 
             var path = AudienceNetworkBuild.OutputPath;
 
             try {
-                AssetDatabase.DeleteAsset (PluginsPath + "Android/AndroidManifest.xml");
-                AssetDatabase.DeleteAsset (PluginsPath + "Android/AndroidManifest.xml.meta");
-                AssetDatabase.DeleteAsset (AudienceNetworkPluginsPath + "Android/AndroidManifest.xml");
-                AssetDatabase.DeleteAsset (AudienceNetworkPluginsPath + "Android/AndroidManifest.xml.meta");
+                AssetDatabase.DeleteAsset(PluginsPath + "Android/AndroidManifest.xml");
+                AssetDatabase.DeleteAsset(PluginsPath + "Android/AndroidManifest.xml.meta");
+                AssetDatabase.DeleteAsset(AudienceNetworkPluginsPath + "Android/AndroidManifest.xml");
+                AssetDatabase.DeleteAsset(AudienceNetworkPluginsPath + "Android/AndroidManifest.xml.meta");
 
-                string[] facebookFiles = (string[])Directory.GetFiles (AudienceNetworkPath, "*.*", SearchOption.AllDirectories);
-                string[] pluginsFiles = (string[])Directory.GetFiles (AudienceNetworkPluginsPath, "*.*", SearchOption.AllDirectories);
+                string[] facebookFiles = (string[])Directory.GetFiles(AudienceNetworkPath, "*.*", SearchOption.AllDirectories);
+                string[] pluginsFiles = (string[])Directory.GetFiles(AudienceNetworkPluginsPath, "*.*", SearchOption.AllDirectories);
                 string[] files = new string[facebookFiles.Length + pluginsFiles.Length];
 
-                facebookFiles.CopyTo (files, 0);
-                pluginsFiles.CopyTo (files, facebookFiles.Length);
+                facebookFiles.CopyTo(files, 0);
+                pluginsFiles.CopyTo(files, facebookFiles.Length);
 
-                AssetDatabase.ExportPackage (
+                AssetDatabase.ExportPackage(
                     files,
                     path,
                     ExportPackageOptions.IncludeDependencies | ExportPackageOptions.Recurse);
-            } finally {
-                // regenerate the manifest
-                AudienceNetwork.Editor.ManifestMod.GenerateManifest ();
             }
-            Debug.Log ("Finished exporting!");
+            finally {
+                // regenerate the manifest
+                AudienceNetwork.Editor.ManifestMod.GenerateManifest();
+            }
+            Debug.Log("Finished exporting!");
             return path;
         }
 
@@ -137,9 +135,8 @@ namespace AudienceNetwork.Editor
             outputBuilder.Append("Build Starting...\n");
             yield return new SDKBuildStatus(true, outputList, process);
 
-            using (AutoResetEvent outputWaitHandle = new AutoResetEvent(false))
-            using (AutoResetEvent errorWaitHandle = new AutoResetEvent(false))
-            {
+            using(AutoResetEvent outputWaitHandle = new AutoResetEvent(false))
+            using(AutoResetEvent errorWaitHandle = new AutoResetEvent(false)) {
                 process.OutputDataReceived += (sender, e) => {
                     if (e.Data == null) {
                         outputWaitHandle.Set();

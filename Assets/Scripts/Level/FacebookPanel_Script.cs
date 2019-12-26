@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 
 public class FacebookPanel_Script : MonoBehaviour {
 	public Sprite fbLogin;
+	public Sprite fbLogout;
 	public Sprite fbPostBlue;
 	public Sprite fbPostGrey;
 	public bool checkingLogin;
@@ -31,11 +32,6 @@ public class FacebookPanel_Script : MonoBehaviour {
 		}
 		UpdatePanel();
 	}
-	
-	// Update is called once per frame
-	void Update () {
-		
-	}
 
 	void StartCheckingLogin(){
 		InvokeRepeating("UpdatePanel", 1.0f, 2.0f);
@@ -43,9 +39,12 @@ public class FacebookPanel_Script : MonoBehaviour {
 
 	public void HandleClick(){
 		if(FB.IsLoggedIn){
-			if(!fbScript.fbPosted){
-				fbScript.bonusMoney = (PlayerPrefs.GetInt("currentlevel") * 100);
-				fbScript.BragAboutLevel(PlayerPrefs.GetInt("currentlevel").ToString());
+			if(SceneManager.GetActiveScene().name == "Main"){
+				if(!fbScript.fbPosted){
+					fbScript.BragAboutLevel(PlayerPrefs.GetInt("currentlevel").ToString());
+				}
+			}else{
+				fbScript.CallFBLogout();
 			}
 		}else{
 			fbScript.CallFBLogin();
@@ -55,15 +54,20 @@ public class FacebookPanel_Script : MonoBehaviour {
 
 	public void UpdatePanel(){
 		if(FB.IsLoggedIn){
-			transform.Find("FacebookText").GetComponent<Text>().text = "Want an easy $" + (PlayerPrefs.GetInt("currentlevel") * 100).ToString() + "? Brag about it.";
-			if(!fbScript.fbPosted){
-				transform.Find("FacebookButton").GetComponent<Image>().sprite = fbPostBlue;
+			if(SceneManager.GetActiveScene().name == "Main"){
+				gameObject.transform.Find("FacebookText").GetComponent<Text>().text = "Let your friends know. Go ahead - brag about it.";
+				if(!fbScript.fbPosted){
+					gameObject.transform.Find("FacebookButton").GetComponent<Image>().sprite = fbPostBlue;
+				}else{
+					gameObject.transform.Find("FacebookButton").GetComponent<Image>().sprite = fbPostGrey;
+				}
 			}else{
-				transform.Find("FacebookButton").GetComponent<Image>().sprite = fbPostGrey;
+				gameObject.transform.Find("FacebookText").GetComponent<Text>().text = "Sign out of Facebook.";
+				gameObject.transform.Find("FacebookButton").GetComponent<Image>().sprite = fbLogout;
 			}
 		}else{
-			transform.Find("FacebookText").GetComponent<Text>().text = "Want some easy money? Sign in to Facebook.";
-			transform.Find("FacebookButton").GetComponent<Image>().sprite = fbLogin;
+			transform.Find("FacebookText").gameObject.GetComponent<Text>().text = "Sign in to Facebook.";
+			gameObject.transform.Find("FacebookButton").GetComponent<Image>().sprite = fbLogin;
 		}
 	}
 }

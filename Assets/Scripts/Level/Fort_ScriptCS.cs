@@ -15,7 +15,7 @@ public class Fort_Script : MonoBehaviour {
 	MainHandler_Script mainHandler;
 	bool dead;
 	bool halved;
-	Camera_Script cameraScript;
+	Camera_ScriptCS cameraScript;
 	bool playedSurrender;
 	GameObject boysDefeated;
 	GameObject newBoysDefeated;

@@ -40,56 +40,57 @@ namespace AudienceNetwork.Editor
         private static string title = "Audience Network SDK";
 
         [MenuItem("Tools/Audience Network/About")]
-        private static void AboutGUI ()
+        private static void AboutGUI()
         {
-            string aboutString = System.String.Format ("Facebook Audience Network Unity SDK Version {0}",
-                                               AudienceNetwork.SdkVersion.Build);
-            EditorUtility.DisplayDialog (title,
-                                         aboutString,
-                                         "Okay");
+            string aboutString = System.String.Format("Facebook Audience Network Unity SDK Version {0}",
+                                 AudienceNetwork.SdkVersion.Build);
+            EditorUtility.DisplayDialog(title,
+                                        aboutString,
+                                        "Okay");
         }
 
         [MenuItem("Tools/Audience Network/Regenerate Android Manifest")]
-        private static void RegenerateManifest ()
+        private static void RegenerateManifest()
         {
-            bool updateManifest = EditorUtility.DisplayDialog (title,
-                                                               "Are you sure you want to regenerate your Android Manifest.xml?",
-                                                               "Okay",
-                                                               "Cancel");
+            bool updateManifest = EditorUtility.DisplayDialog(title,
+                                  "Are you sure you want to regenerate your Android Manifest.xml?",
+                                  "Okay",
+                                  "Cancel");
 
             if (updateManifest) {
-                AudienceNetwork.Editor.ManifestMod.GenerateManifest ();
-                EditorUtility.DisplayDialog (title, "Android Manifest updated. \n \n If interstitial ads still throw ActivityNotFoundException, " +
-                    "you may need to copy the generated manifest at " + ManifestMod.AndroidManifestPath + " to /Assets/Plugins/Android.", "Okay");
+                AudienceNetwork.Editor.ManifestMod.GenerateManifest();
+                EditorUtility.DisplayDialog(title, "Android Manifest updated. \n \n If interstitial ads still throw ActivityNotFoundException, " +
+                                            "you may need to copy the generated manifest at " + ManifestMod.AndroidManifestPath + " to /Assets/Plugins/Android.", "Okay");
             }
         }
 
         [MenuItem("Tools/Audience Network/Internal/Build SDK Package")]
-        private static void BuildGUI ()
+        private static void BuildGUI()
         {
             try {
-                string exportedPath = AudienceNetworkBuild.ExportPackage ();
-                EditorUtility.DisplayDialog (title, "Exported to " + exportedPath, "Okay");
+                string exportedPath = AudienceNetworkBuild.ExportPackage();
+                EditorUtility.DisplayDialog(title, "Exported to " + exportedPath, "Okay");
 
             } catch (System.Exception e) {
-                EditorUtility.DisplayDialog (title, e.Message, "Okay");
+                EditorUtility.DisplayDialog(title, e.Message, "Okay");
             }
         }
 
         [MenuItem("Tools/Audience Network/Internal/Build SDKs from Source")]
-        private static void BuildSDKs ()
+        private static void BuildSDKs()
         {
             try {
                 SDKVersionWindow window = ScriptableObject.CreateInstance<SDKVersionWindow>();
                 window.minSize = new Vector2(400, 150);
                 window.ShowUtility();
             } catch (System.Exception e) {
-                EditorUtility.DisplayDialog (title, e.Message, "Okay");
+                EditorUtility.DisplayDialog(title, e.Message, "Okay");
             }
         }
     }
 
-    public class SDKVersionWindow : EditorWindow {
+    public class SDKVersionWindow : EditorWindow
+    {
 
         public string version = "";
         public bool skipBuild = false;
@@ -98,11 +99,13 @@ namespace AudienceNetwork.Editor
 
         private const float maxHeight = float.MaxValue;
 
-        void OnEnable() {
+        void OnEnable()
+        {
             this.titleContent.text = "Audience Network Unity SDK Build Generator";
         }
 
-        void OnGUI() {
+        void OnGUI()
+        {
             EditorGUILayout.LabelField("SDK Base Version: (4.19.0)", version, GUILayout.MinWidth(600));
             this.version = GUILayout.TextField(this.version);
 
@@ -121,7 +124,8 @@ namespace AudienceNetwork.Editor
             }
         }
 
-        void OnInspectorUpdate() {
+        void OnInspectorUpdate()
+        {
             Repaint();
         }
 
@@ -129,7 +133,8 @@ namespace AudienceNetwork.Editor
         {
             if (building) {
                 if (this.buildStatusEnumerator == null) {
-                    IEnumerable<SDKBuildStatus> buildStatusEnumerable = AudienceNetwork.Editor.AudienceNetworkBuild.RunSDKBuild(SdkVersion.Build, false, (delegate(bool success, string version, string message, string buildOutput, string buildError) {
+                    IEnumerable<SDKBuildStatus> buildStatusEnumerable = AudienceNetwork.Editor.AudienceNetworkBuild.RunSDKBuild(SdkVersion.Build, false,
+                    (delegate(bool success, string version, string message, string buildOutput, string buildError) {
                         UnityEngine.Debug.Log("Build Complete for " + version + ".\nSuccess? " + success.ToString());
                         this.building = false;
                     }));
@@ -151,11 +156,13 @@ namespace AudienceNetwork.Editor
             }
         }
 
-        void OnDisable() {
+        void OnDisable()
+        {
             this.EndBuild();
         }
 
-        void EndBuild() {
+        void EndBuild()
+        {
             this.building = false;
             if (this.buildStatusEnumerator != null && buildStatusEnumerator.MoveNext()) {
                 SDKBuildStatus buildStatus = buildStatusEnumerator.Current;
@@ -167,7 +174,8 @@ namespace AudienceNetwork.Editor
             }
         }
 
-        private static void KillProcess(Process processToBeKilled) {
+        private static void KillProcess(Process processToBeKilled)
+        {
             if (processToBeKilled != null) {
                 Process[] processes = Process.GetProcessesByName("xcodebuild");
                 foreach (Process process in processes) {

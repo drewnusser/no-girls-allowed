@@ -1,15 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{DCFF2B1E-F9A7-F931-628D-4F2A3BBB27E1}") = "NoGirlsAllowedAndroid", "Assembly-UnityScript.unityproj", "{F50B307B-3203-A1E7-C1B6-16BED0313CF9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp", "Assembly-CSharp.csproj", "{5305896C-4968-B728-ED55-4C47CE1B3A76}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NoGirlsAllowedAndroid", "Assembly-CSharp.csproj", "{5305896C-4968-B728-ED55-4C47CE1B3A76}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp-firstpass", "Assembly-CSharp-firstpass.csproj", "{25C1471D-112B-E04D-66BD-42FA746BD7D2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NoGirlsAllowedAndroid", "Assembly-CSharp-firstpass.csproj", "{25C1471D-112B-E04D-66BD-42FA746BD7D2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp-Editor", "Assembly-CSharp-Editor.csproj", "{BAF4F666-D1AC-7ED3-67E8-88DFF8608257}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NoGirlsAllowedAndroid", "Assembly-CSharp-Editor.csproj", "{BAF4F666-D1AC-7ED3-67E8-88DFF8608257}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NoGirlsAllowedAndroid", "Assembly-CSharp-Editor-firstpass.csproj", "{5252AA20-0530-9ABB-E060-DE83E4ABADC3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp-Editor-firstpass", "Assembly-CSharp-Editor-firstpass.csproj", "{5252AA20-0530-9ABB-E060-DE83E4ABADC3}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +15,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{F50B307B-3203-A1E7-C1B6-16BED0313CF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{F50B307B-3203-A1E7-C1B6-16BED0313CF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{F50B307B-3203-A1E7-C1B6-16BED0313CF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{F50B307B-3203-A1E7-C1B6-16BED0313CF9}.Release|Any CPU.Build.0 = Release|Any CPU
 		{5305896C-4968-B728-ED55-4C47CE1B3A76}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{5305896C-4968-B728-ED55-4C47CE1B3A76}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5305896C-4968-B728-ED55-4C47CE1B3A76}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -40,8 +34,5 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
-	EndGlobalSection
-	GlobalSection(MonoDevelopProperties) = preSolution
-		StartupItem = Assembly-CSharp.csproj
 	EndGlobalSection
 EndGlobal

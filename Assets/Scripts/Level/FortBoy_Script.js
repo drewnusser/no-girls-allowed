@@ -74,13 +74,13 @@ function Start () {
 
 function SetBoyTextures(){
 	if(gameObject.CompareTag("Caller")){
-		callerIdleTex = Resources.Load("images/spritesheets/fort/fortboy1idle");
-		callerGoGoGoTex = Resources.Load("images/spritesheets/fort/FortBoy1GoGoGo");
-		callerFireTex = Resources.Load("images/spritesheets/fort/FortBoy1Fire");
-		callerHideTex = Resources.Load("images/spritesheets/fort/fortboy1Hide");
-		callerPopTex = Resources.Load("images/spritesheets/fort/fortboy1PopUp");
-		callerCelebrateTex = Resources.Load("images/spritesheets/fort/FortBoy1Celebrate");
-		callerCouchTex = Resources.Load("images/spritesheets/fort/FortBoy1Couch");
+		callerIdleTex = Resources.Load("images/spritesheets/fort/christmasfortboy1idle");
+		callerGoGoGoTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1GoGoGo");
+		callerFireTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Fire");
+		callerHideTex = Resources.Load("images/spritesheets/fort/christmasfortboy1Hide");
+		callerPopTex = Resources.Load("images/spritesheets/fort/christmasfortboy1PopUp");
+		callerCelebrateTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Celebrate");
+		callerCouchTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Couch");
 	}
 	if(gameObject.CompareTag("FortBoy1")){
 		boy1IdleTex = Resources.Load("images/spritesheets/fort/fortboy2idle");

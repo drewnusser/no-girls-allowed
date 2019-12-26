@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Camera_Script : MonoBehaviour {
+public class Camera_ScriptCS : MonoBehaviour {
 
 	// Use this for initialization
 	void Start () {
