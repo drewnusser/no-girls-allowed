@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 85aa64bc402b46c4bb042d6bcac3dc4b
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - playScript: {instanceID: 0}
+  - aboutScript: {instanceID: 0}
+  - quitScript: {instanceID: 0}
+  - slotHolder: {instanceID: 0}
+  - newSlotHolder: {instanceID: 0}
+  - mainScreenScript: {instanceID: 0}
+  - mainScreen: {instanceID: 0}
+  - audioClick: {fileID: 8300000, guid: b942036d243763246a98e9f22c0e7baf, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 

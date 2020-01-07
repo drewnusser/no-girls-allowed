@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: ba2366eaceb0cdf4da2933455e11b488
+timeCreated: 1513206462
+licenseType: Free
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - buyButton: {instanceID: 0}
+  - buyButtonGreen: {fileID: 21300000, guid: 3acf896c7194fd64bb07105952d8706d, type: 3}
+  - buyButtonGray: {fileID: 21300000, guid: b3f3e196aa3aedc439c8b478069b9d71, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

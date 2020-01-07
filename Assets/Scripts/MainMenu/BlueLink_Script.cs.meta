@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: e40aeaecebfeaf040804372138c549ab
+timeCreated: 1501099421
+licenseType: Free
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - audioClick: {fileID: 8300000, guid: 6774a4dafeec4ee4b84e5b0888df6641, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

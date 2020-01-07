@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: 09f8ecbe3f0a74243997a198e9e6a15b
+timeCreated: 1513228362
+licenseType: Free
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - loadingBiggerView: {fileID: 21300000, guid: 8c35f0d7807382447a3f44edb06f9fd7,
+      type: 3}
+  - loadingBinoculars: {fileID: 21300000, guid: 90531d3f59a77c849bbe811ba065e1d0,
+      type: 3}
+  - loadingCards: {fileID: 21300000, guid: 3482bcd3198fd0d4aa542ce0583ab2ec, type: 3}
+  - loadingCouch: {fileID: 21300000, guid: 9237537f00b1f6b4fbcf3a389c7211e1, type: 3}
+  - loadingLemonadeStand: {fileID: 21300000, guid: b32ef402b1cb0714496c8b8e827081f3,
+      type: 3}
+  - loadingMoney: {fileID: 21300000, guid: 2652d5066a540104285d4f748c9f0d31, type: 3}
+  - loadingPremium: {fileID: 21300000, guid: 844cd94c8d7dd2e43b8d5dd8e3facbce, type: 3}
+  - loadingRosebush: {fileID: 21300000, guid: 470b26e4d0bfe5d468c600ea8ef08570, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

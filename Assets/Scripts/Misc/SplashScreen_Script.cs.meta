@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: ba6c5da31d3c2024ca883966f4c2ff30
+timeCreated: 1494449999
+licenseType: Free
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - introAudio: {fileID: 8300000, guid: ad4db56e46b211c42aeef54322edf20b, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

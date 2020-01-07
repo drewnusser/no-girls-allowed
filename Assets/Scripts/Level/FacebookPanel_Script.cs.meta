@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4191825d9b3084b4a8c79fe2a4d12590
+timeCreated: 1503527461
+licenseType: Free
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences:
+  - fbLogin: {fileID: 21300000, guid: 594a853f3d0ef724483394b152b689a0, type: 3}
+  - fbPostBlue: {fileID: 21300000, guid: eaa3f03b42aad3b46b9dfc43762855b5, type: 3}
+  - fbPostGrey: {fileID: 21300000, guid: 841da9b79fd36184f8cb99ac6c1f31f9, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
