@@ -19,8 +19,8 @@ public class BoyButton_Script : MonoBehaviour {
 	PopBar_Script popBarScript;
 	GameObject reqPopBar;
 	bool setGameObjects;
-
-
+	Camera_ScriptCS cameraScript;
+	bool sentTutorialBoy = false;
 
 	void OnEnable(){
 		SceneManager.sceneLoaded += OnSceneLoaded;
@@ -34,6 +34,7 @@ public class BoyButton_Script : MonoBehaviour {
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
 		if(scene.name == "Main"){
 			SetGameObjects();
+			cameraScript = Camera.main.GetComponent<Camera_ScriptCS>();
 		}
 	}
 	
@@ -41,11 +42,13 @@ public class BoyButton_Script : MonoBehaviour {
 	void Update () {
 		if(setGameObjects){
 			if(!mainHandler.isPaused){
-				currentRatio = popBarScript.popPoints/requiredPopPoints;
+				if(GameObject.Find("PopPoints")){
+					currentRatio = popBarScript.popPoints/requiredPopPoints;
+				}
 				if(currentRatio >= 1.0f){
 					currentRatio = 1.0f;
 				}
-				reqPopBar.GetComponent<RectTransform>().sizeDelta = new Vector2(currentRatio * 126, 6f);
+				reqPopBar.GetComponent<RectTransform>().sizeDelta = new Vector2(currentRatio * 126f, 6f);
 				SetButton();
 			}
 		}
@@ -54,7 +57,9 @@ public class BoyButton_Script : MonoBehaviour {
 	void SetGameObjects(){
 		if(!setGameObjects){
 			reqPopBar = transform.Find("TimerBG").Find("Image").gameObject;
-			popBarScript = GameObject.Find("PopPoints").GetComponent<PopBar_Script>();
+			if(GameObject.Find("PopPoints")){
+				popBarScript = GameObject.Find("PopPoints").GetComponent<PopBar_Script>();
+			}
 			GetComponent<Image>().sprite = waitImage;
 			mainHandler = Camera.main.GetComponent<MainHandler_Script>();
 			highestBoy = PlayerPrefs.GetInt("highestUnit");
@@ -84,9 +89,16 @@ public class BoyButton_Script : MonoBehaviour {
 		if(buttonReady){
 			PlayerPrefs.SetInt("CurrentRequiredPopPoints", requiredPopPoints);
 			PlayerPrefs.SetString("BoyString", gameObject.name.Replace("Button", ""));
-			if(!mainHandler.isPaused && !mainHandler.won && !mainHandler.lost && !mainHandler.sentTutorialBoy){
+			if(!cameraScript.isPaused && !cameraScript.won && !cameraScript.lost && !sentTutorialBoy){
+				newBoy = Instantiate(boy, new Vector3(-13f, -3f, 3.3f), Quaternion.identity);
+				newBoy.GetComponent<Boy_Script>().SetBoy(gameObject.name.Replace("Button", ""));
 				GetComponent<AudioSource>().PlayOneShot(audioClick);
 				popBarScript.popPoints -= requiredPopPoints;
+				if(cameraScript.currentLevel == 0){
+					sentTutorialBoy = true;
+					cameraScript.WaitForAction("afterboy");
+					Debug.Log("Tutorial boy");
+				}
 			}
 		}
 	}

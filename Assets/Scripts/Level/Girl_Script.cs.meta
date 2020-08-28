@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 631de33661c382a4e8490a2016b4816a
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - token: {fileID: 1084576605746042, guid: 7773d3b21dbc9544cbf66a96d699edbc, type: 3}
+  - girl: {fileID: 100000, guid: bf28a6e2fd097404ca9dc62d557c222b, type: 3}
+  - scanner: {fileID: 100000, guid: 10935b3793f8b674fb332eab3683fc00, type: 3}
+  - rangeObject: {fileID: 100000, guid: 351120ca43ebc3b4792277a36738f4c2, type: 3}
+  - scoreText: {fileID: 100000, guid: 6f6ca55cc37a226488ad94fef7240745, type: 3}
+  - lifeBar: {fileID: 100000, guid: b67d930d6eb1b694283ad62bc8b36793, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

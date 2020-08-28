@@ -38,7 +38,7 @@ public class StatsCanvas_Script : MonoBehaviour {
 	}
 	// Use this for initialization
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
-		if(SceneManager.GetActiveScene().name == "MainScreen" || SceneManager.GetActiveScene().name == "SplashScreen"){
+		if(scene.name == "MainScreen" || scene.name == "SplashScreen"){
 			GetComponent<Canvas>().enabled = false;
 		}else{
 			GetComponent<Canvas>().enabled = true;

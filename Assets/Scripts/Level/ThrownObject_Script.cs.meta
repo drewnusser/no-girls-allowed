@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: be4e5500ffd4b6f4a8cd5900673847d6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - diaperCloud: {fileID: 100000, guid: ca1b6a6c538a38243930afe01dcf63ea, type: 3}
+  - appleTex: {fileID: 2800000, guid: 5c2c0a23c89ace64a904ba2c070c4078, type: 3}
+  - balloonTex: {fileID: 2800000, guid: 6d89be49bdc68924ea7e87c3396edd5d, type: 3}
+  - diaperTex: {fileID: 2800000, guid: e058f75a4cdee024783560f1f25518f3, type: 3}
+  - acornTex: {fileID: 2800000, guid: 9d71583938962f54d89d3fa4e24f695e, type: 3}
+  - spitWadTex: {fileID: 2800000, guid: e8bd9e7fceb66c742924465d46150c6d, type: 3}
+  - paintballTex: {fileID: 2800000, guid: 5c10d45b0e1ad004ebc733329c51a259, type: 3}
+  - couchTex: {fileID: 2800000, guid: 80cb4828a3c9562409ec2159afc6bcc4, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

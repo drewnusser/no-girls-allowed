@@ -1,58 +1,77 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class WarPlan_Script : MonoBehaviour
+public class WarPlan_Script : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-float nextFrameTime;
-float nextLoopTime;
-float yFrameOffset;
-float xFrameOffset;
 int i;
 bool animating;
-public bool zoomingIn;
-public bool zoomingOut;
 public bool zoomedIn;
+float lastPos;
+float currentPos;
 InsideFort_Script insideFortScript;
 public GameObject[] levelNumberArray;
-int index;
-InteractiveConsole FBScript;
-int highLevel;
-float zoomSize = 0.4f;
-
+int maxLevel;
 Texture backButtonTex;
 public GameObject higherLevelButton;
 public GameObject lowerLevelButton;
 public GameObject selectedLevelButton;
+private bool dragging;
+bool touched = false;
+float pivotY = 0.5f;
+float lastPivotY = 0.5f;
     // Start is called before the first frame update
     void Start()
-    {        
-        if(GameObject.FindGameObjectWithTag("FacebookConsole") != null){
-            FBScript = GameObject.FindGameObjectWithTag("FacebookConsole").GetComponent<InteractiveConsole>();
-        }
+    {
+        maxLevel = PlayerPrefs.GetInt("level");
         insideFortScript = Camera.main.GetComponent<InsideFort_Script>();
-        levelNumberArray = GameObject.FindGameObjectsWithTag("LevelNumber");
-        for(index = 0; index < levelNumberArray.Length; index++){
-            levelNumberArray[index].GetComponent<TextMesh>().GetComponent<Renderer>().material.color = Color.black;
-            levelNumberArray[index].transform.parent.gameObject.SetActive(false);
-            /*if(parseInt(levelNumberArray[index].GetComponent(TextMesh).text) <= insideFortScript.maxLevel){
-                levelNumberArray[index].transform.parent.gameObject.SetActive(true);
-                if(parseInt(levelNumberArray[index].GetComponent(TextMesh).text) == insideFortScript.maxLevel){
-                    levelNumberArray[index].transform.parent.gameObject.GetComponent<LevelHolder_Script>().Select();
-                    selectedLevelButton = levelNumberArray[index].transform.parent.gameObject;
-                    higherLevelButton = levelNumberArray[index + 1].transform.parent.gameObject;
-                    lowerLevelButton = levelNumberArray[index - 1].transform.parent.gameObject;
-                }
-            }*/
+        levelNumberArray = GameObject.FindGameObjectsWithTag("LevelHolder");
+        foreach(GameObject obj in levelNumberArray){
+            int levelNumber = int.Parse(obj.GetComponentInChildren<TextMesh>().text);
+            if(levelNumber > PlayerPrefs.GetInt("level")){
+                obj.SetActive(false);
+            }
         }
+        HideLevels();
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
-	
+        if(zoomedIn){
+            if(dragging){
+                currentPos = Input.mousePosition.y;
+                float yMovement = (lastPos - currentPos)/1000;
+                if(Application.platform == RuntimePlatform.Android){
+                    yMovement = (lastPos - currentPos)/3000;
+                }
+                GetComponent<RectTransform>().pivot = new Vector2(0.5f, lastPivotY + yMovement);
+                //GetComponent<RectTransform>().position = new Vector3(-284f, -100f, 0.05f);
+            }else{
+                if(!touched){
+                    GetComponent<RectTransform>().pivot = Vector2.Lerp(GetComponent<RectTransform>().pivot, new Vector2(0.5f, pivotY), Time.deltaTime * 5f);
+                }
+            }
+        }
+    }
 
+    public void ShowLevels(){
+        foreach(GameObject obj in levelNumberArray){
+            int levelNumber = int.Parse(obj.GetComponentInChildren<TextMesh>().text);
+            if(levelNumber <= PlayerPrefs.GetInt("level")){
+                obj.GetComponent<Image>().enabled = true;
+                obj.GetComponent<Button>().enabled = true;
+            }
+        }
+    }
+    public void HideLevels(){
+        touched = false;
+        foreach(GameObject obj in levelNumberArray){
+            obj.GetComponent<Image>().enabled = false;
+            obj.GetComponent<Button>().enabled = false;
+        }
     }
 
     public void StopWaving(){
@@ -63,26 +82,40 @@ public GameObject selectedLevelButton;
         GetComponent<Animator>().SetBool("Waving", true);
     }
 
-    public void ShowLevels(){
-        for(index = 0; index < levelNumberArray.Length; index++){
-            if(int.Parse(levelNumberArray[index].GetComponent<TextMesh>().text) <= insideFortScript.maxLevel){
-                levelNumberArray[index].GetComponent<Text>().text = levelNumberArray[index].GetComponent<TextMesh>().text;
-                levelNumberArray[index].transform.parent.gameObject.SetActive(true);
-                Debug.Log(index + " " + insideFortScript.maxLevel);
+    public void HandleClick(){
+        if(!zoomedIn){
+            GetComponent<Animator>().SetTrigger("ZoomIn");
+            if(maxLevel < 30){
+                pivotY = 0.35f;
             }
+            else if(maxLevel < 70){
+                pivotY = 0.5f;
+            }
+            else{
+                pivotY = 0.65f;
+            }
+            zoomedIn = true;
         }
     }
 
-    public void HandleClick(){
-        GetComponent<Animator>().SetTrigger("ZoomIn");
-        if(FBScript != null){
-            if(FBScript.fbActive == false /* && gpgScript.gpgActive == false*/){
-                if(insideFortScript.overlayActive == false){
-                    if(zoomedIn == false){
-                        Camera.main.GetComponent<Animator>().SetTrigger("ZoomToWarplan");
-                    }
-                }
+    public void OnPointerDown(PointerEventData eventData) {
+        if(zoomedIn){
+            touched = true;
+            lastPos = Input.mousePosition.y;
+            dragging = true;
+        }
+    }
+
+    public void OnPointerUp(PointerEventData eventData) {
+        if(zoomedIn){
+            dragging = false;
+            if(GetComponent<RectTransform>().pivot.y > 0.65f){
+                GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.65f);
             }
+            if(GetComponent<RectTransform>().pivot.y < 0.35f){
+                GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.35f);
+            }
+            lastPivotY = GetComponent<RectTransform>().pivot.y;
         }
     }
 }

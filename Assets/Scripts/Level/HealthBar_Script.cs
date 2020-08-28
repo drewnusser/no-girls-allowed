@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class HealthBar_Script : MonoBehaviour {
-	float health;
-	float startHealth;
+	public float health;
+	public float startHealth;
 	bool inLevel;
 
 	void OnEnable(){

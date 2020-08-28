@@ -5,19 +5,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using Facebook.Unity;
 
 public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
-
-	float native_width = 1280.0f;
-	float native_height = 720.0f;
-    private GUIStyle listStyle;
     private int selectedItemIndex;
 	public Sprite moneyStackTex;
-	public GUIStyle headerGUIStyle;
-	public GUIStyle centerGUIStyle;
-	public GUIStyle myGUIStyle;
 	public Sprite buyButtonTex;
 	public Sprite buyButtonGrayTex;
 	public Sprite checkMarkTex;
@@ -51,12 +42,9 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 	public int numTimeCards;
 	string username;
 	string[] cardNameArray = new string[] {"PowerCard","HealthCard","TimeCard","SpreadCard","SlowCard","PopCard"};
-	GUIStyle alignLeftGUIStyle;
-	GUIStyle style;
 	Rect unRect = new Rect(20, 6, 50, 25);
 	Rect moneyRect = new Rect(20, 35, 200, 45);
-	GUIStyle usernameGUIStyle = new GUIStyle();
-	GUIStyle backupStyle = new GUIStyle();
+
 	int itemCounter;
 	bool xPosOK;
 	bool yPosOK;
@@ -65,18 +53,11 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 	Vector2 startPosition;
 	
 	Vector2 scrollPosition = Vector2.zero;
-	
-	GameObject FBConsole;
-	InteractiveConsole FBScript;
 	public bool sharingActive;
 	string itemString;
 	bool overlayActive;
 	public Texture bragBGTex;
 	public Texture closeBtnTex;
-	public Texture facebookLoginTex;
-	public Texture facebookShareTex;
-	public Texture facebookShareGrayTex;
-
 	private static IStoreController m_StoreController;                                                                  // Reference to the Purchasing system.
 	private static IExtensionProvider m_StoreExtensionProvider;                                                         // Reference to store-specific Purchasing subsystems.
 	GameObject newProduct;
@@ -128,18 +109,10 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 		if(scene.name == "IAP"){
 			SetupProductButtons();
 		}
-
-		headerGUIStyle.fontSize = 36;
-		headerGUIStyle.alignment = TextAnchor.UpperCenter;
-
-		FBConsole = GameObject.FindGameObjectWithTag("FacebookConsole");
-		if(FB.IsInitialized){
-			FBScript = FBConsole.GetComponent("InteractiveConsole") as InteractiveConsole;
-		}
 	}
 
 	void SetupProductButtons(){
-		float yPos = -0f;
+		float yPos = -60f;
 		Sprite productImage;
 		int buyButtonActive;
 		string productTitle;
@@ -155,6 +128,7 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 			newProduct.GetComponent<RectTransform>().localPosition += new Vector3(0f, yPos, 0f);
 			newProductScript = newProduct.GetComponent<IAPProduct_Script>();
 			productImage = premiumTex;
+			Debug.Log("here: " + productDescription);
 			switch(i){
 			case 0:
 				buyButtonActive -= unlockedPremium;
@@ -218,59 +192,30 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 		}
 	}
 
-    void OnGUI () {
-		float rx = Screen.width / native_width;
-		float ry = Screen.height / native_height;
-		GUI.matrix = Matrix4x4.TRS(new Vector3(0,0,0), Quaternion.identity, new Vector3(rx,ry,1));
-		GUI.skin = mySkin;
+    // void OnGUI () {
+	// 	float rx = Screen.width / native_width;
+	// 	float ry = Screen.height / native_height;
+	// 	GUI.matrix = Matrix4x4.TRS(new Vector3(0,0,0), Quaternion.identity, new Vector3(rx,ry,1));
+	// 	GUI.skin = mySkin;
 
-		#if UNITY_IPHONE
-		if(GUI.Button(new Rect(1030, 520, 300, 220), restorePurchasesTex, myGUIStyle)){
-			RestorePurchases ();
-		}
-		#endif
+	// 	#if UNITY_IPHONE
+	// 	if(GUI.Button(new Rect(1030, 520, 300, 220), restorePurchasesTex, myGUIStyle)){
+	// 		RestorePurchases ();
+	// 	}
+	// 	#endif
 
-		if(sharingActive){
-			FBScript.bonusMoney = 0;
-			overlayActive = true;
-			GUI.DrawTexture(new Rect(0, 0, 1280, 720), overlayTex, ScaleMode.ScaleToFit, true, 1.78f);
-			GUI.DrawTexture(new Rect((native_width/2 - 475), 150, 950, 475), bragBGTex, ScaleMode.ScaleToFit, true, 2.0f);
-			GUI.Label(new Rect((native_width/2 - 230), 180, 460, 80), "Congrats, you've unlocked " + itemString + "!", headerGUIStyle);
-			if(GUI.Button (new Rect(((native_width/2)- 465), 140, 100, 100), closeBtnTex, myGUIStyle)){
-				overlayActive = false;
-				sharingActive = false;
-			}
-			
-			FBScript.CheckLoginState();
-			//FB Share Button
-			if(FBScript.fbLoggedIn == false){
-				GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Share it with your friends by signing in to Facebook.", headerGUIStyle);
-				if (GUI.Button(new Rect((native_width / 2 - 128), 350, 256, 256), facebookLoginTex, myGUIStyle))
-                {
-					FBScript.CallFBLogin();
-				};		
-			}else{
-				if(FBScript.fbLoggedIn == true && FBScript.fbPosted == false){
-					GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Tell your friends all about it with Facebook!", headerGUIStyle);
-					if (GUI.Button(new Rect((native_width / 2) - 128, 350, 256, 256), facebookShareTex, myGUIStyle))
-					{
-						FBScript.BragAboutItem(itemString);
-					};
-				}else{
-					GUI.Label(new Rect((native_width/2 - 230), 215, 460, 80), "Thanks for sharing it with your friends!", headerGUIStyle);
-					GUI.DrawTexture(new Rect((native_width / 2) - 128, 350, 256, 64), facebookShareGrayTex, ScaleMode.ScaleToFit);
-				}
-			}
-		}
-	}
+	// 	if(sharingActive){
+	// 		overlayActive = true;
+	// 		GUI.DrawTexture(new Rect(0, 0, 1280, 720), overlayTex, ScaleMode.ScaleToFit, true, 1.78f);
+	// 		GUI.DrawTexture(new Rect((native_width/2 - 475), 150, 950, 475), bragBGTex, ScaleMode.ScaleToFit, true, 2.0f);
+	// 		GUI.Label(new Rect((native_width/2 - 230), 180, 460, 80), "Congrats, you've unlocked " + itemString + "!", headerGUIStyle);
+	// 		if(GUI.Button (new Rect(((native_width/2)- 465), 140, 100, 100), closeBtnTex, myGUIStyle)){
+	// 			overlayActive = false;
+	// 			sharingActive = false;
+	// 		}
+	// 	}
+	// }
 	
-	void ShowSharingScreen(string itemName){
-		FBScript.CheckLoginState();
-		sharingActive = true;
-		itemString = itemName;		
-		GetComponent<AudioSource>().PlayOneShot(audioChaChing);
-	}
-
 	public void InitializePurchasing() 
 	{
 		
@@ -459,85 +404,84 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 
 	public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs args) 
 	{
-		FBScript.fbPosted = false;
 		Debug.Log(args.purchasedProduct.definition.id + " has been purchased.");
 		// A consumable product has been purchased by this user.
 		if (String.Equals(args.purchasedProduct.definition.id, "$1000", StringComparison.Ordinal))
 		{
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("money", PlayerPrefs.GetInt ("money") + 1000);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if (String.Equals(args.purchasedProduct.definition.id, "$5000", StringComparison.Ordinal))
 		{
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("money", PlayerPrefs.GetInt ("money") + 5000);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if (String.Equals(args.purchasedProduct.definition.id, "$10000", StringComparison.Ordinal))
 		{
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("money", PlayerPrefs.GetInt ("money") + 10000);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "Card Combo Pack", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			for(int cardCounter = 0; cardCounter < cardNameArray.Length; cardCounter++){
 				PlayerPrefs.SetInt (cardNameArray[cardCounter], PlayerPrefs.GetInt (cardNameArray[cardCounter]) + 3);
 			}
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Power Cards", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("PowerCard", PlayerPrefs.GetInt ("PowerCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Health Cards", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("HealthCard", PlayerPrefs.GetInt ("HealthCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Popularity Cards", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("PopCard", PlayerPrefs.GetInt ("PopCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Time Cards", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));//If the consumable item has been successfully purchased, add 100 coins to the player's in-game score.
 			PlayerPrefs.SetInt ("TimeCard", PlayerPrefs.GetInt ("TimeCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Slow Cards", StringComparison.Ordinal)){
 			PlayerPrefs.SetInt ("SlowCard", PlayerPrefs.GetInt ("SlowCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else if(String.Equals(args.purchasedProduct.definition.id, "3 Spread Cards", StringComparison.Ordinal)){
 			PlayerPrefs.SetInt ("SpreadCard", PlayerPrefs.GetInt ("SpreadCard") + 3);
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}			
 		else if(String.Equals(args.purchasedProduct.definition.id, "Binoculars", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));
 			PlayerPrefs.SetInt ("unlockedBinoculars", 1);
 			unlockedBinoculars = 1;
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 			}
 		else if(String.Equals(args.purchasedProduct.definition.id, "Unlock Premium Version", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));
 			PlayerPrefs.SetInt ("unlockedPremium", 1);
 			unlockedPremium = 1;
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 			}
 		else if(String.Equals(args.purchasedProduct.definition.id, "Rosebush", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));
 			PlayerPrefs.SetInt ("unlockedRosebush", 1);
 			unlockedRosebush = 1;
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 			}
 		else if(String.Equals(args.purchasedProduct.definition.id, "Busted-up Couch", StringComparison.Ordinal)){
 			Debug.Log(string.Format("ProcessPurchase: PASS. Product: '{0}'", args.purchasedProduct.definition.id));
 			PlayerPrefs.SetInt ("unlockedCouch", 1);
 			unlockedCouch = 1;
-			ShowSharingScreen(args.purchasedProduct.metadata.localizedTitle);
+			GetComponent<AudioSource>().PlayOneShot(audioChaChing);
 		}
 		else 
 		{

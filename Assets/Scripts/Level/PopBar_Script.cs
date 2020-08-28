@@ -10,7 +10,7 @@ public class PopBar_Script : MonoBehaviour {
 	float maxPopPoints;
 	float nextPointTime;
 	bool inLevel;
-	MainHandler_Script mainHandler;
+	Camera_ScriptCS cameraScript;
 
 
 	void OnEnable(){
@@ -22,8 +22,8 @@ public class PopBar_Script : MonoBehaviour {
 	}
 	// Use this for initialization
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
-		if(SceneManager.GetActiveScene().name == "Main"){
-			mainHandler = Camera.main.GetComponent<MainHandler_Script>();
+		if(scene.name == "Main"){
+			cameraScript = Camera.main.GetComponent<Camera_ScriptCS>();
 			popPoints = 0f;
 			inLevel = true;
 			popCardScript = GameObject.Find("PopCard").GetComponent<Card_Script>();
@@ -38,22 +38,26 @@ public class PopBar_Script : MonoBehaviour {
 				maxPopPoints = 1000f;
 			}
 			transform.parent.GetComponent<RectTransform>().sizeDelta = new Vector2((maxPopPoints / 4) + 4, 14f);
+		}else{
+			inLevel = false;
 		}
 	}
 	
 	// Update is called once per frame
 	void Update () {
-		if(inLevel && !mainHandler.isPaused){
-			if(Time.time > nextPointTime && popPoints < maxPopPoints){
-				if(popCardScript.cardActive){
-					popPoints += 2f;
+		if(inLevel){
+			if(!cameraScript.isPaused){
+				if(Time.time > nextPointTime && popPoints < maxPopPoints){
+					if(popCardScript.cardActive){
+						popPoints += 2f;
+					}
+					else{
+						popPoints += 1f;
+					}
+					nextPointTime = Time.time + .1f;
 				}
-				else{
-					popPoints += 1f;
-				}
-				nextPointTime = Time.time + .1f;
+				GetComponent<RectTransform>().sizeDelta = new Vector2(popPoints / 4f, 10f);
 			}
-			GetComponent<RectTransform>().sizeDelta = new Vector2(popPoints / 4f, 10f);
 		}
 	}
 }

@@ -1,10 +1,61 @@
 fileFormatVersion: 2
 guid: 7c3235aa2f850b64c9f85fc7454c2be0
-timeCreated: 1496515028
-licenseType: Free
 MonoImporter:
+  externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - audioChaChing: {fileID: 8300000, guid: 8c70f3b4d13df14439a42027a06f0e59, type: 3}
+  - audioCelebrate: {fileID: 8300000, guid: 769405504184ce14aa52896845711c3f, type: 3}
+  - audioClick: {fileID: 8300000, guid: 6774a4dafeec4ee4b84e5b0888df6641, type: 3}
+  - audioTimeOut: {fileID: 8300000, guid: fce1c147545be4c44a26e3a4b20fc260, type: 3}
+  - audioBuzzer: {instanceID: 0}
+  - audioStick: {instanceID: 0}
+  - audioElectrocute: {instanceID: 0}
+  - audioSlap: {instanceID: 0}
+  - audioLick: {instanceID: 0}
+  - audioBerthaFighting: {instanceID: 0}
+  - audioBerthaCrying: {instanceID: 0}
+  - audioWitchCackle: {instanceID: 0}
+  - audioGirlFall: {instanceID: 0}
+  - audioBerthaFall: {instanceID: 0}
+  - audioPaintball: {instanceID: 0}
+  - audioEllieFall: {instanceID: 0}
+  - audioFall: {instanceID: 0}
+  - audioDogFall: {instanceID: 0}
+  - audioCannon: {instanceID: 0}
+  - audioMikeyAttack: {instanceID: 0}
+  - audioMikeyWalk: {instanceID: 0}
+  - audioDogAttack: {instanceID: 0}
+  - audioCrash1: {instanceID: 0}
+  - audioBoysFalling1: {instanceID: 0}
+  - audioCrash2: {instanceID: 0}
+  - audioBoysFalling2: {instanceID: 0}
+  - audioPopUp: {instanceID: 0}
+  - audioWahOh: {instanceID: 0}
+  - audioTruce: {instanceID: 0}
+  - audioSplat: {instanceID: 0}
+  - audioGoGetEm: {instanceID: 0}
+  - audioGoGoGo: {instanceID: 0}
+  - audioFire: {instanceID: 0}
+  - audioSlingShot: {instanceID: 0}
+  - audioPaintballGun: {instanceID: 0}
+  - audioSpitWad: {instanceID: 0}
+  - thrownObjectHitTex: {instanceID: 0}
+  - appleTex: {instanceID: 0}
+  - acornTex: {instanceID: 0}
+  - spitWadTex: {instanceID: 0}
+  - balloonTex: {instanceID: 0}
+  - paintballTex: {instanceID: 0}
+  - diaperTex: {instanceID: 0}
+  - boy: {fileID: 100000, guid: bea9446302874a943bb55e9948a87d0d, type: 3}
+  - couch: {fileID: 100000, guid: 1ac1ad7024c754145ba8aee2addc3f72, type: 3}
+  - preview: {fileID: 100000, guid: ca5baad55a6dc8040886b3bd7df56269, type: 3}
+  - tutorialRotate: {fileID: 21300000, guid: 5a0acdf7bccbdda409e9dab062651d9e, type: 3}
+  - tutorialTap: {fileID: 21300000, guid: 95fcd372810f5b9419a660be0709bd12, type: 3}
+  - powerCard: {fileID: 21300000, guid: ee94f67d7e1a7534da87f53f57e63576, type: 3}
+  - popCard: {fileID: 21300000, guid: f1c8963d521ac3b4c86441cdbd5005a6, type: 3}
+  - slowCard: {fileID: 21300000, guid: 34bc183d8a3a78c41bcd5e131042dd9e, type: 3}
+  - spreadCard: {fileID: 21300000, guid: dd463d304e05d4a4681b3bf4e04d3979, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

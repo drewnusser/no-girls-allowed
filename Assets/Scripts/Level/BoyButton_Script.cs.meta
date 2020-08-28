@@ -1,10 +1,13 @@
 fileFormatVersion: 2
 guid: 34dd1d62869f95e41a574fe4534b6a15
-timeCreated: 1495475358
-licenseType: Free
 MonoImporter:
+  externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - readyImage: {instanceID: 0}
+  - waitImage: {instanceID: 0}
+  - boy: {fileID: 100000, guid: bea9446302874a943bb55e9948a87d0d, type: 3}
+  - audioClick: {fileID: 8300000, guid: 6774a4dafeec4ee4b84e5b0888df6641, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

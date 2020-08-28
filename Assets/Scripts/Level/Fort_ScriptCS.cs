@@ -2,24 +2,47 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Fort_Script : MonoBehaviour {
-	int health;
-	int startHealth;
+public class Fort_ScriptCS : MonoBehaviour {
+	public int startHealth = 1000;
+	public int health = 1000;
+	int level;
 	int fortLevel;
+	float xFrameOffset;
+	float yFrameOffset;
+	public bool halved = false;
+	bool dead = false;
+	float nextFrameTime;
+	float animationSpeed = 0.11f;
+	float flagAnimationSpeed = 0.10f;
+	Texture halfTex;
+	Texture deadTex;
+	Texture punchingTex;
 	GameObject caller;
-	FortBoy_Script callerScript;
 	GameObject fortBoy1;
-	FortBoy_Script fortBoy1Script;
 	GameObject fortBoy2;
+	FortBoy_Script callerScript;
+	FortBoy_Script fortBoy1Script;
 	FortBoy_Script fortBoy2Script;
-	MainHandler_Script mainHandler;
-	bool dead;
-	bool halved;
-	Camera_ScriptCS cameraScript;
-	bool playedSurrender;
-	GameObject boysDefeated;
+	bool dying = false;
+	bool deadSet = false;
+	bool waving = false;
+	bool punching = false;
+	public GameObject fortDustCloud;
+	public GameObject boysDefeated;
 	GameObject newBoysDefeated;
-	bool waving;
+	public bool halving = false;
+	float[] xFrameOffsetArray = new float[]{0.0f,0.25f,0.5f,0.75f,0.0f,0.25f,0.5f,0.75f,0.0f,0.25f,0.5f,0.75f,0.0f,0.25f,0.5f,0.75f};
+	float[] yFrameOffsetArray = new float[]{0.75f,0.75f,0.75f,0.75f,0.5f,0.5f,0.5f,0.5f,0.25f,0.25f,0.25f,0.25f,0.0f,0.0f,0.0f,0.0f};
+	int i = 0;
+	Camera mainCamera;
+	Camera_ScriptCS cameraScript;
+	bool timeLost;
+	float lossTimer;
+	bool playedCrash1;
+	bool playedCrash2;
+	bool playedSurrender;
+	MainHandler_Script mainHandler;
+	public bool christmas = false;
 
 	// Use this for initialization
 	void Start () {
@@ -30,7 +53,9 @@ public class Fort_Script : MonoBehaviour {
 		fortBoy1Script = fortBoy1.GetComponent<FortBoy_Script>();
 		fortBoy2 = GameObject.FindGameObjectWithTag("FortBoy2");
 		fortBoy2Script = fortBoy2.GetComponent<FortBoy_Script>();
-		mainHandler = Camera.main.GetComponent<MainHandler_Script>();
+		mainCamera = Camera.main;
+		cameraScript = mainCamera.GetComponent<Camera_ScriptCS>();
+		mainHandler = mainCamera.GetComponent<MainHandler_Script>();
 		SetLevel();
 		health = startHealth;
 	}
@@ -47,9 +72,58 @@ public class Fort_Script : MonoBehaviour {
 			Die();
 			health = 0;
 		}
+		//hide when fort is halved or dead
+		if(halving == true && Time.time > nextFrameTime){
+			if(i <= 15){
+				xFrameOffset = xFrameOffsetArray[i];
+				yFrameOffset = yFrameOffsetArray[i];
+				i++;
+				if(i == 1){
+					HideBoys();
+				}
+				if(i == 15){
+					halved = true;
+					halving = false;				
+					PopBoys();
+				}
+				nextFrameTime = Time.time + animationSpeed;
+            	GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
+			}
+		}
+
+		if(halved == true && dying == false && health > 0){
+			i = 15;
+		}
+		
+		//Dying
+		if(dying == true && Time.time > nextFrameTime){
+			if(i <= 15){
+				deadSet = true;
+				xFrameOffset = xFrameOffsetArray[i];
+				yFrameOffset = yFrameOffsetArray[i];
+				i++;
+				if(i == 1){
+					HideBoys();
+				}
+				if(i == 12){
+					Instantiate(fortDustCloud, new Vector3(-12f, -3f, 3.8f), Quaternion.identity);
+				}
+				if(i == 15){
+					dead = true;
+					dying = false;
+					GetComponent<Renderer>().enabled = false;
+					caller.GetComponent<Renderer>().enabled = false;
+					fortBoy1.GetComponent<Renderer>().enabled = false;
+					fortBoy2.GetComponent<Renderer>().enabled = false;
+					WaveFlag();
+				}
+				nextFrameTime = Time.time + animationSpeed;
+            	GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
+			}
+		}
 	}
 
-	void TakeDamage(int damage){
+	public void TakeDamage(int damage){
 		if(health > 0){
 			health = health - damage;
 			PlayerPrefs.SetInt("FortHealth", health);
@@ -57,15 +131,29 @@ public class Fort_Script : MonoBehaviour {
 	}
 
 	void Halve(){
-		GetComponent<AudioSource>().PlayOneShot(mainHandler.audioCrash1);
-		GetComponent<AudioSource>().PlayOneShot(mainHandler.audioBoysFalling1);
-		//animation trigger boys halving
+		if(playedCrash1 == false){
+			GetComponent<AudioSource>().PlayOneShot(cameraScript.audioCrash1);
+			GetComponent<AudioSource>().PlayOneShot(cameraScript.audioBoysFalling1);
+				//GetComponent<Animator>().SetTrigger("Halve");
+			playedCrash1 = true;
+		}
+		halving = true;
 	}
 
 	void Die(){
-		GetComponent<AudioSource>().PlayOneShot(mainHandler.audioCrash2);
-		GetComponent<AudioSource>().PlayOneShot(mainHandler.audioBoysFalling2);
+		halving = false;
+		if(playedCrash2 == false){
+			GetComponent<AudioSource>().PlayOneShot(cameraScript.audioCrash2);
+			GetComponent<AudioSource>().PlayOneShot(cameraScript.audioBoysFalling2);
+			//GetComponent<Animator>().SetTrigger("Die");
+			playedCrash2 = true;
+		}
 		cameraScript.ZoomLost();
+		GetComponent<Renderer>().material.mainTexture=deadTex;
+		if(deadSet == false){
+			i = 0;
+		}
+		dying = true;
 	}
 
 	void HideBoys(){
@@ -95,6 +183,9 @@ public class Fort_Script : MonoBehaviour {
 		transform.position = new Vector3(-13.5f, -1.3f, 3.4f);
 		transform.localScale = new Vector2(transform.localScale.x - 0.8f, transform.localScale.y - 0.8f);
 		newBoysDefeated = Instantiate(boysDefeated, new Vector3(-14f, -3.5f, 3.7f), Quaternion.identity);
+		if(!christmas){
+			newBoysDefeated.transform.Find("SantaHat").GetComponent<SpriteRenderer>().enabled = false;
+		}
 		if(fortLevel == 1){
 			newBoysDefeated.transform.Find("Bags").GetComponent<SpriteRenderer>().enabled = true;
 		}
@@ -105,12 +196,56 @@ public class Fort_Script : MonoBehaviour {
 		//animation trigger for punching
 		GetComponent<Renderer>().enabled = false;
 		waving = true;
-		//yield WaitForSeconds(3.5);
+		StartCoroutine(WaitAndSlideLostIn());
+	}
+
+	IEnumerator WaitAndSlideLostIn(){
+		yield return new WaitForSeconds(3.5f);
 		waving = false;
-		Camera.main.GetComponent<GUIPanelHandler_Script>().SlideLostIn();
+		Camera.main.GetComponent<Camera_ScriptCS>().SlideLostIn();
 	}
 
 	void SetLevel(){
+		string xmlText;
+		TextAsset xmlFile;
+		int thisLevel = 0;
 		
+		xmlFile = Resources.Load("Data/Fort") as TextAsset;
+		xmlText = xmlFile.text;
+		//xmlText = System.IO.File.ReadAllText(Resources.Load("Data/Fort"));
+
+		TinyXmlReaderCS reader = new TinyXmlReaderCS(xmlText);
+		while (reader.Read())
+		{
+			if (reader.tagName == "level" && reader.isOpeningTag)
+			{
+				while(reader.Read("level")) // read as long as not encountering the closing tag for Skills
+				{ 
+					if (reader.isOpeningTag)
+					{
+						if(reader.tagName == "number"){
+							thisLevel = int.Parse(reader.content);
+						}
+						if(fortLevel == thisLevel){
+							if(reader.tagName == "halfTex"){
+								halfTex = Resources.Load(reader.content) as Texture;
+								GetComponent<Renderer>().material.mainTexture = halfTex;
+							}
+							if(reader.tagName == "deadTex"){
+								deadTex = Resources.Load(reader.content) as Texture;
+							}
+							if(reader.tagName == "punchingTex"){
+								punchingTex = Resources.Load(reader.content) as Texture;
+							}
+							if(reader.tagName == "maxHealth"){
+								startHealth = int.Parse(reader.content);
+								PlayerPrefs.SetInt("MaxHealth", startHealth);
+								PlayerPrefs.SetInt("FortHealth", startHealth);
+							}
+						}						
+					}
+				}
+			}
+		}
 	}
 }

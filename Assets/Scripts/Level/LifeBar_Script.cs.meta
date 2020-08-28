@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 33d49f5d9deb91b4cb28fbc8ca4b5d92
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - greenTex: {fileID: 2800000, guid: aaaa4683e03405d4785d6316156b5a9c, type: 3}
+  - yellowTex: {fileID: 2800000, guid: f362a3a68020c6d46950e81d8fe8e2b5, type: 3}
+  - redTex: {fileID: 2800000, guid: 7dfd139b48b5bb34d804b162d13ead6a, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

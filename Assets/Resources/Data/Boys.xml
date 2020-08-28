@@ -42,7 +42,7 @@
 	<boytype>
 		<name>Mikey</name>
 		<health>120</health>
-		<power>40</power>
+		<power>25</power>
 		<speed>6</speed>
 		<range>0</range>
 		<fightoffset>4</fightoffset>

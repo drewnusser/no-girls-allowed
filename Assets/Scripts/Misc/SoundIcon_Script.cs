@@ -38,7 +38,7 @@ public class SoundIcon_Script : MonoBehaviour {
 	}
 	// Use this for initialization
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
-		if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "SplashScreen"){
+		if(scene.name != "SplashScreen"){
 			transform.parent.transform.localRotation = new Quaternion(0, 180f, 0, 0);
 		}
 	}
@@ -54,7 +54,6 @@ public class SoundIcon_Script : MonoBehaviour {
 
 
 	void OnMouseDown(){
-		Debug.Log("click mute");
 		if(muted == 1){
 			UnMute();
 		}
@@ -82,7 +81,7 @@ public class SoundIcon_Script : MonoBehaviour {
 
 	void UnMute(){
 		imageComponent.sprite = soundIcon;
-		AudioListener.volume = 10.0f;
+		AudioListener.volume = 1.0f;
 		muted = 0;
 		PlayerPrefs.SetInt("muted", 0);
 	}

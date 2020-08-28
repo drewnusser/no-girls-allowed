@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: e3c05ff1e59809542a8ee05670dc3c0b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - googleLogout: {fileID: 21300000, guid: 09dc760451b442145a7abc0a4f3de105, type: 3}
+  - googleLogin: {fileID: 21300000, guid: 12863e506cc5f4d4883bd3ee314562ba, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

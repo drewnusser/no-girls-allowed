@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 5b3df69faf166cb49b070bbe7944c4d2
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - dustCloud: {fileID: 100000, guid: af34c5200dae23b44be24d2dec042e4f, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

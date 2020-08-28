@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: c3724886c35b23e4d9d42e9cd5698d51
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - dustCloud: {fileID: 100000, guid: a4ae22a673b75d644949aece80bfe436, type: 3}
+  - audioHouseCrash1: {fileID: 8300000, guid: 67bfec61db0662e42a82960b626b2949, type: 3}
+  - lifeBar: {fileID: 100000, guid: b67d930d6eb1b694283ad62bc8b36793, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

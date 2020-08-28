@@ -38,11 +38,6 @@ public class WeaponButton_Script : MonoBehaviour {
 			}
 		}
 	}
-	
-	// Update is called once per frame
-	void Update () {
-		
-	}
 
 	public void SetSelectedWeaponType(){
 		PlayerPrefs.SetString("SelectedWeaponType", selectedWeaponType);
@@ -56,11 +51,13 @@ public class WeaponButton_Script : MonoBehaviour {
 		if(selectedWeaponType == "couch"){
 			targetSlider.GetComponent<Slider>().maxValue = 3.0f;
 		}
+		targetSlider.GetComponent<TargetSlider_Script>().SetSelectedWeaponType(selectedWeaponType);
 		ShowHideCheckMark();
 	}
 
 	public void ShowHideCheckMark(){
 		GameObject[] checkMarks = GameObject.FindGameObjectsWithTag("Check");
+		Camera.main.GetComponent<AudioSource>().PlayOneShot(Camera.main.GetComponent<Camera_ScriptCS>().audioClick);
 		for(int i = 0; i < checkMarks.Length; i++){
 			if(checkMarks[i].GetComponent<Image>().enabled){
 				checkMarks[i].GetComponent<Image>().enabled = false;

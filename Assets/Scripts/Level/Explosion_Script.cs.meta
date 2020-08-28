@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: c587713e9f1204e4bbdd4ba933b36653
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - audioExplosion: {fileID: 8300000, guid: b200e33af37ba174cbea9736043579ca, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

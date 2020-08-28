@@ -8,7 +8,9 @@ public class CardPanel_Script : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		if(PlayerPrefs.GetInt("currentlevel") == 0){
-			gameObject.SetActive(false);
+			GameObject.Find("CardsButton").GetComponent<Image>().enabled = false;
+			GameObject.Find("CardsButton").GetComponent<Button>().enabled = false;
+			GetComponent<Image>().enabled = false;
 		}
 	}
 	

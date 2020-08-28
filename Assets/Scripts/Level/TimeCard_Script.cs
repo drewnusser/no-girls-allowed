@@ -5,9 +5,10 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class TimeCard_Script : MonoBehaviour {
-
+	Camera_ScriptCS cameraScript;
 	// Use this for initialization
 	void Start () {
+		cameraScript = Camera.main.GetComponent<Camera_ScriptCS>();
 		UpdateTimedOutPanel();
 	}
 	
@@ -32,5 +33,20 @@ public class TimeCard_Script : MonoBehaviour {
 
 	public void LoadIAP(){
 		SceneManager.LoadScene("IAP");
+	}
+
+	public void UseTimeCard(){
+		PlayerPrefs.SetInt("TimeCard", PlayerPrefs.GetInt("TimeCard") - 1);
+		GameObject.Find("TimeCard").transform.Find("Text").GetComponent<Text>().text = "x" + PlayerPrefs.GetInt("TimeCard");
+		cameraScript.minutes += 2;
+	}
+
+	public void PauseGame(){
+		if(cameraScript.timedOut){
+			cameraScript.PauseGame();
+		}
+	}
+	public void UnPauseGame(){
+		cameraScript.UnPauseGame();
 	}
 }

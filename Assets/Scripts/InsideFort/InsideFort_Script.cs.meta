@@ -3,7 +3,10 @@ guid: f8bed1e8509af774d8803c2e87391aa0
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - gpgHandler: {fileID: 5653662707286282976, guid: ec9374851dfb948498993eb85029b29d,
+      type: 3}
+  - iOSGameHandler: {instanceID: 0}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

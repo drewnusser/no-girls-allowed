@@ -15,6 +15,7 @@ public class Token_Script : MonoBehaviour {
 
 	// Use this for initialization
 	void Start () {
+		cardDrawer = GameObject.Find("CardsPanel");
 		startX = transform.position.x;
 		endX = transform.position.x - 3;
 		tokenRandomizer = Random.Range(1, 6);
@@ -75,6 +76,7 @@ public class Token_Script : MonoBehaviour {
 	void OnMouseDown(){
 		Instantiate(particles, transform.position, Quaternion.identity);
 		PlayerPrefs.SetInt(tokenString, PlayerPrefs.GetInt(tokenString) + 1);
+		cardDrawer.GetComponent<CardPanel_Script>().UpdateCards();
 		Destroy(gameObject);
 	}
 }

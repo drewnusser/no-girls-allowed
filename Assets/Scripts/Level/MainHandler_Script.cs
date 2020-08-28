@@ -44,7 +44,6 @@ public class MainHandler_Script : MonoBehaviour {
 	}
 
 	void UnPauseGame() {
-		//Debug.Log("Unpause");
 		//GameObject.Find("PausePanel").GetComponent<Animator>().SetTrigger("SlideOut");
 		isPaused = false;
 		Time.timeScale = 1;

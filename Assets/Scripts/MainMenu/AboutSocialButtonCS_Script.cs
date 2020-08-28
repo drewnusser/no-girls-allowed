@@ -26,9 +26,6 @@ public class AboutSocialButtonCS_Script : MonoBehaviour {
 		if(gameObject.CompareTag("TwitterButton")){
 			Application.OpenURL("https://twitter.com/TrickBowGames");
 		}
-		if(gameObject.CompareTag("GoogleButton")){		
-			Application.OpenURL("https://plus.google.com/+TrickbowProductions/posts");
-		}
 		if(gameObject.CompareTag("EmailButton")){
 			Application.OpenURL("mailto:support@trickbow.com?subject=From%20No%20Girls%20Allowed&body=Dear%20Trick-Bow%20fellas:%0A%0A");
 		}

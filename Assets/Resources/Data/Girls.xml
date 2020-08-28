@@ -138,7 +138,7 @@
 		<range>0</range>
 		<fightoffset>1</fightoffset>
 		<animSpeed>0.03</animSpeed>
-		<fightSpeed>0.1</fightSpeed>
+		<fightSpeed>0.05</fightSpeed>
 		<points>0</points>
 		<walkingTex>images/spritesheets/catapult/catapultWalking</walkingTex>
 		<fightingTex>images/spritesheets/catapult/catapultLaunch</fightingTex>
