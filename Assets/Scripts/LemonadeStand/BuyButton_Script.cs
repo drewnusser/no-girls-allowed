@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using CloudOnce;
 
 public class BuyButton_Script : MonoBehaviour
 {
@@ -95,8 +96,8 @@ public class BuyButton_Script : MonoBehaviour
             bragString = "the " + thisUnit;
         }
 
-        if(GameObject.Find("GPGHandler")){
-            GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().UnlockAchievement(GPGSIds.achievement_first_upgrade);
+        if(GameObject.Find("ScoreKeeper")){
+            Achievements.FirstUpgrade.Unlock();
         }
 
         PlayerPrefs.SetInt("money", PlayerPrefs.GetInt("money") - price);

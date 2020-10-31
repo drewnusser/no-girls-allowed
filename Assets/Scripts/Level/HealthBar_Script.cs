@@ -23,8 +23,8 @@ public class HealthBar_Script : MonoBehaviour {
 			startHealth = PlayerPrefs.GetInt("MaxHealth");
 			health = startHealth;
 			PlayerPrefs.SetInt("FortHealth", PlayerPrefs.GetInt("MaxHealth"));
-			transform.parent.GetComponent<RectTransform>().sizeDelta = new Vector2((health / 4f) + 4f, 20f);
 			GetComponent<RectTransform>().sizeDelta = new Vector2(health / 4f, 16f);
+			transform.parent.GetComponent<RectTransform>().sizeDelta = new Vector2((startHealth / 4f) + 4f, 20f);
 		}
 	}
 	

@@ -122,6 +122,7 @@ public class LemonadeZoomButton_Script : MonoBehaviour
             statsText.enabled = true;
             priceText.enabled = true;
             requiredText.enabled = true;
+            parentPanel.Find("BackButton").GetComponent<Image>().enabled = false;
             backButton.GetComponent<Image>().enabled = true;
             buyButton.GetComponent<Image>().enabled = true;
 

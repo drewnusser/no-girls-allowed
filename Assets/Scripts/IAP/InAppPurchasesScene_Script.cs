@@ -88,6 +88,7 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 	}
 	// Use this for initialization
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
+		Debug.Log(gameObject + " here");
 		unlockedPremium = PlayerPrefs.GetInt ("unlockedPremium");
 		unlockedRosebush = PlayerPrefs.GetInt ("unlockedRosebush");
 		unlockedBinoculars = PlayerPrefs.GetInt ("unlockedBinoculars");
@@ -128,7 +129,6 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 			newProduct.GetComponent<RectTransform>().localPosition += new Vector3(0f, yPos, 0f);
 			newProductScript = newProduct.GetComponent<IAPProduct_Script>();
 			productImage = premiumTex;
-			Debug.Log("here: " + productDescription);
 			switch(i){
 			case 0:
 				buyButtonActive -= unlockedPremium;
@@ -248,7 +248,6 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 						{itemAttributes [1], GooglePlay.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", AppleAppStore.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", MacAppStore.Name},
-						{itemAttributes [1], WinRT.Name}
 					});
 			}
 			if (itemAttributes [3] == "Non-Consumable") {
@@ -257,7 +256,6 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 						{itemAttributes [1], GooglePlay.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", AppleAppStore.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", MacAppStore.Name},
-						{itemAttributes [1], WinRT.Name}
 					});
 			}
 			if (itemAttributes [3] == "Subscription") {
@@ -266,7 +264,6 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 						{itemAttributes [1], GooglePlay.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", AppleAppStore.Name},
 						{itemAttributes [1].Replace ("com.trickbow", "com.TrickBow.NoGirlsAllowed") + "2", MacAppStore.Name},
-						{itemAttributes [1], WinRT.Name}
 					});
 			}
 		}

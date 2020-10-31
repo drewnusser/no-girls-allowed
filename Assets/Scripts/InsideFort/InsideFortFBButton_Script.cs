@@ -9,6 +9,6 @@ public class InsideFortFBButton_Script : MonoBehaviour
     public void HandleClick()
     {
         GameObject.Find("PauseBG").GetComponent<Image>().enabled = true;
-        GameObject.Find("FacebookPanel").GetComponent<Animator>().SetTrigger("SlideInCenter");
+        //GameObject.Find("FacebookPanel").GetComponent<Animator>().SetTrigger("SlideInCenter");
     }
 }

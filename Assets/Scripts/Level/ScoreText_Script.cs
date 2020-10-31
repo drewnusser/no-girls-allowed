@@ -8,8 +8,7 @@ public class ScoreText_Script : MonoBehaviour
     bool girlDead;
     bool started;
     // Start is called before the first frame update
-    public void Deploy(Vector3 girlPosition, string points){
-        //GetComponent<RectTransform>().position = new Vector3(, girlPosition.y + 2f, 1f);
+    public void Deploy(string points){
         GetComponent<TextMeshPro>().SetText("$" + points);
         girlDead = true;
         GetComponent<Animator>().SetTrigger("FadeOut");

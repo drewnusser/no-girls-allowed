@@ -97,7 +97,6 @@ public class BoyButton_Script : MonoBehaviour {
 				if(cameraScript.currentLevel == 0){
 					sentTutorialBoy = true;
 					cameraScript.WaitForAction("afterboy");
-					Debug.Log("Tutorial boy");
 				}
 			}
 		}

@@ -16,6 +16,7 @@ public class LemonadeBackButton_Script : MonoBehaviour
     // Update is called once per frame
     void HandleClick()
     {
+        transform.parent.parent.Find("BackButton").GetComponent<Image>().enabled = true;
         lemonadeZoomButtonScript.ResetPosition();
     }
 }

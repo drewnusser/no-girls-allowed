@@ -96,7 +96,7 @@ public class Girl_Script : MonoBehaviour
         unlockedBinoculars = PlayerPrefs.GetInt("unlockedBinoculars");
         
         if(thisGirl != "Catapult"){
-            newScoreText = Instantiate(scoreText, new Vector3(40f, 10f, 0f), Quaternion.identity);
+            newScoreText = Instantiate(scoreText, new Vector3(40f, 10f, 1f), Quaternion.identity);
             newScoreText.transform.parent = gameObject.transform;
             scoreTextScript = newScoreText.GetComponent<ScoreText_Script>();
         }
@@ -468,7 +468,7 @@ public class Girl_Script : MonoBehaviour
         GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotation;
         if(thisGirl != "Catapult" && !pointsAdded && health <= 0){
             cameraScript.AddPointsAndMoney(points);
-            scoreTextScript.Deploy(transform.position, points.ToString());
+            scoreTextScript.Deploy(points.ToString());
             pointsAdded = true;
         }	
         fighting = false;

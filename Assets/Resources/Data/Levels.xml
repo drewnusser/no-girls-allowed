@@ -34,21 +34,29 @@
 	<level>
 		<number>4</number>
 		<girl1>Elmyra</girl1>
-		<girl2>DeeDee</girl2>
+		<girl2>Elmyra</girl2>
 		<girl3>DeeDee</girl3>
 		<girl4>Nerd</girl4>
 		<girl5>Nerd</girl5>
 	</level>
 	<level>
 		<number>5</number>
-		<girl1>DeeDee</girl1>
+		<girl1>Elmyra</girl1>
+		<girl2>DeeDee</girl2>
+		<girl3>DeeDee</girl3>
+		<girl4>Nerd</girl4>
+		<girl5>Nerd</girl5>
+	</level>
+	<level>
+		<number>6</number>
+		<girl1>Elmyra</girl1>
 		<girl2>DeeDee</girl2>
 		<girl3>Nerd</girl3>
 		<girl4>Nerd</girl4>
 		<girl5>Nerd</girl5>
 	</level>
 	<level>
-		<number>6</number>
+		<number>7</number>
 		<girl1>DeeDee</girl1>
 		<girl2>DeeDee</girl2>
 		<girl3>Nerd</girl3>
@@ -56,7 +64,7 @@
 		<girl5>Fairy</girl5>
 	</level>
 	<level>
-		<number>7</number>
+		<number>8</number>
 		<girl1>DeeDee</girl1>
 		<girl2>Nerd</girl2>
 		<girl3>Nerd</girl3>
@@ -64,26 +72,18 @@
 		<girl5>Fairy</girl5>
 	</level>
 	<level>
-		<number>8</number>
-		<girl1>DeeDee</girl1>
+		<number>9</number>
+		<girl1>Nerd</girl1>
 		<girl2>Nerd</girl2>
 		<girl3>Fairy</girl3>
 		<girl4>Fairy</girl4>
 		<girl5>Bertha</girl5>
 	</level>
 	<level>
-		<number>9</number>
-		<girl1>Nerd</girl1>
-		<girl2>Fairy</girl2>
-		<girl3>Fairy</girl3>
-		<girl4>Bertha</girl4>
-		<girl5>Bertha</girl5>
-	</level>
-	<level>
 		<number>10</number>
 		<girl1>Nerd</girl1>
 		<girl2>Fairy</girl2>
-		<girl3>Bertha</girl3>
+		<girl3>Fairy</girl3>
 		<girl4>Bertha</girl4>
 		<girl5>Bertha</girl5>
 	</level>
@@ -93,10 +93,18 @@
 		<girl2>Fairy</girl2>
 		<girl3>Bertha</girl3>
 		<girl4>Bertha</girl4>
-		<girl5>Trooper</girl5>
+		<girl5>Bertha</girl5>
 	</level>
 	<level>
 		<number>12</number>
+		<girl1>Nerd</girl1>
+		<girl2>Fairy</girl2>
+		<girl3>Bertha</girl3>
+		<girl4>Bertha</girl4>
+		<girl5>Trooper</girl5>
+	</level>
+	<level>
+		<number>13</number>
 		<girl1>Fairy</girl1>
 		<girl2>Bertha</girl2>
 		<girl3>Bertha</girl3>
@@ -104,16 +112,8 @@
 		<girl5>Trooper</girl5>
 	</level>
 	<level>
-		<number>13</number>
-		<girl1>Fairy</girl1>
-		<girl2>Bertha</girl2>
-		<girl3>Trooper</girl3>
-		<girl4>Trooper</girl4>
-		<girl5>Trooper</girl5>
-	</level>
-	<level>
 		<number>14</number>
-		<girl1>Bertha</girl1>
+		<girl1>Fairy</girl1>
 		<girl2>Bertha</girl2>
 		<girl3>Trooper</girl3>
 		<girl4>Trooper</girl4>

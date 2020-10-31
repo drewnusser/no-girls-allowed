@@ -122,9 +122,9 @@ public class FortBoy_Script : MonoBehaviour {
 						thrownScript = newThrownObject.GetComponent<ThrownObject_Script>();
 						thrownScript.LaunchWeapon(firePower, weaponType, thisWeapon);
 						thrownScript2 = newThrownObject2.GetComponent<ThrownObject_Script>();
-						thrownScript2.LaunchWeapon(firePower + 1, weaponType, thisWeapon);
+						thrownScript2.LaunchWeapon(firePower + 1f, weaponType, thisWeapon);
 						thrownScript3 = newThrownObject3.GetComponent<ThrownObject_Script>();
-						thrownScript3.LaunchWeapon(firePower - 1, weaponType, thisWeapon);
+						thrownScript3.LaunchWeapon(firePower - 1f, weaponType, thisWeapon);
 					}
 					else{
 						thrownScript = newThrownObject.GetComponent<ThrownObject_Script>();

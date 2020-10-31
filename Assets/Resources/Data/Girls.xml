@@ -50,7 +50,7 @@
 	<girltype>
 		<name>Fairy</name>
 		<health>120</health>
-		<power>30</power>
+		<power>20</power>
 		<speed>8</speed>
 		<range>12</range>
 		<fightoffset>10</fightoffset>
@@ -83,7 +83,7 @@
 	<girltype>
 		<name>Trooper</name>
 		<health>180</health>
-		<power>50</power>
+		<power>40</power>
 		<speed>6</speed>
 		<range>8</range>
 		<fightoffset>3</fightoffset>

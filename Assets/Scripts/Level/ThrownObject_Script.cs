@@ -1,10 +1,11 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ThrownObject_Script : MonoBehaviour
 {
-    Texture myTexture;
+    Sprite mySprite;
     string thisWeapon;
     int targetX;
     int targetY;
@@ -18,13 +19,14 @@ public class ThrownObject_Script : MonoBehaviour
     ParticleCloud_Script diaperCloudScript;
     Camera mainCamera;
     Camera_ScriptCS cameraScript;
-    public Texture appleTex;
-    public Texture balloonTex;
-    public Texture diaperTex;
-    public Texture acornTex;
-    public Texture spitWadTex;
-    public Texture paintballTex;
-    public Texture couchTex;
+    public Sprite appleSprite;
+    public Sprite balloonSprite;
+    public Sprite diaperSprite;
+    public Sprite acornSprite;
+    public Sprite spitWadSprite;
+    public Sprite paintballSprite;
+    public Sprite couchSprite;
+	public Sprite hitSprite;
 
     void OnCollisionEnter(Collision col){
         if(col.gameObject.CompareTag("Bottom Border") || col.gameObject.CompareTag("Left Border") || col.gameObject.CompareTag("Right Border")){
@@ -32,7 +34,7 @@ public class ThrownObject_Script : MonoBehaviour
         }
         if(col.gameObject.CompareTag("Girl")){
             transform.localScale = new Vector3(1.2f, 1.2f, transform.localScale.z);
-            GetComponent<Renderer>().material.mainTexture = cameraScript.thrownObjectHitTex;
+            GetComponent<SpriteRenderer>().sprite = hitSprite;
             if(thisWeapon == "Diaper" || thisWeapon == "Paintball" || thisWeapon == "SpitWad" || thisWeapon == "Balloon"){
                 GetComponent<AudioSource>().PlayOneShot(cameraScript.audioSplat);
             }
@@ -65,18 +67,18 @@ public class ThrownObject_Script : MonoBehaviour
             transform.localScale = new Vector2(0.75f, 0.75f);
             if(weapon == "Apple"){
                 power = 20;
-                myTexture = appleTex;
+                mySprite = appleSprite;
             }
             if(weapon == "Balloon"){
                 power = 100;
-                myTexture = balloonTex;
+                mySprite = balloonSprite;
             }
             if(weapon == "Diaper"){
                 var newDiaperCloud = Instantiate(diaperCloud, new Vector3(transform.position.x, transform.position.y, 3.0f), Quaternion.Euler(270f, 0f, 0f));
                 diaperCloudScript = newDiaperCloud.GetComponent<ParticleCloud_Script>();
                 diaperCloudScript.SetParent(gameObject);
                 power = 200;
-                myTexture = diaperTex;
+                mySprite = diaperSprite;
             }	
             GetComponent<Rigidbody>().AddTorque (0f, 0f, 100f);
             GetComponent<Rigidbody>().velocity = new Vector3(distance, 5f, 0f);
@@ -84,20 +86,20 @@ public class ThrownObject_Script : MonoBehaviour
         if(weaponType == "shotObject"){	
             if(weapon == "Acorn"){
                 power = 10;
-                myTexture = acornTex;
+                mySprite = acornSprite;
             }
             if(weapon == "SpitWad"){
                 power = 50;
-                myTexture = spitWadTex;
+                mySprite = spitWadSprite;
             }
             if(weapon == "Paintball"){
                 transform.localScale = new Vector2(0.4f, 0.4f);
                 power = 120;
-                myTexture = paintballTex;
+                mySprite = paintballSprite;
             }
             GetComponent<Rigidbody>().AddTorque (0f, 0f, 100f);
             GetComponent<Rigidbody>().velocity = new Vector3(distance, 1f, 0f);
         }
-        GetComponent<Renderer>().material.mainTexture=myTexture;
+        GetComponent<SpriteRenderer>().sprite = mySprite;
     }
 }

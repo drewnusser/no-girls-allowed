@@ -57,9 +57,7 @@ public class InsideFort_Script : MonoBehaviour{
     Vector2 targetPosition;
     Vector2 deltaPosition;
     Vector2 lastPosition;
-    public GameObject gpgHandler;
-    GameObject thisGpgHandler;
-    public GameObject iOSGameHandler;
+    [SerializeField] GameObject scoreKeeper;
 
     // Start is called before the first frame update
     void Start() {
@@ -78,12 +76,10 @@ public class InsideFort_Script : MonoBehaviour{
             {
             //Instantiate iPhone Game Handler
             }
-        if (Application.platform == RuntimePlatform.Android){
-            if(!GameObject.Find("GPGHandler")){
-                thisGpgHandler = Instantiate(gpgHandler, new Vector3(0f,0f,0f), Quaternion.identity);
-                thisGpgHandler.name = "GPGHandler";
+            if(!GameObject.Find("ScoreKeeper")){
+                GameObject thisScoreKeeper = Instantiate(scoreKeeper, new Vector3(0f,0f,0f), Quaternion.identity);
+                thisScoreKeeper.name = "ScoreKeeper";
             }
-        }
 
         
         

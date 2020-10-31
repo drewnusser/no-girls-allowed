@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using CloudOnce;
 
 public class Camera_ScriptCS : MonoBehaviour {
+	[SerializeField] GameObject doubleClicker;
+	DoubleClicker_Script doubleClickerScript;
 	int speed = 10;
 	GameObject collidedWith;
 	public AudioClip audioChaChing;
@@ -53,7 +56,6 @@ public class Camera_ScriptCS : MonoBehaviour {
 	//Variables for GUI
 	public bool timedOut;
 	bool showedTimedOutPanel;
-	public Texture thrownObjectHitTex;
 	public Texture appleTex;
 	public Texture acornTex;
 	public Texture spitWadTex;
@@ -114,19 +116,18 @@ public class Camera_ScriptCS : MonoBehaviour {
 	float speedTouch0 = 0.0F;
 	float speedTouch1 = 0.0F;
 	Vector2 startingDistance = new Vector2(0f,0f);
-	public bool dblClkZoomIn;
-	public bool dblClkZoomOut;
-	float dblClkStart;
 	//Tutorial
 	public int tutorialSequence;
 	bool tutorialStarted;
 	bool tutorialActive;
 	float timeForBoy;
 	bool waitingForAction;
-	bool tutorialFinished;
+	public bool tutorialFinished;
 	float sliderCountStart;
 	public Sprite tutorialRotate;
+	public Sprite tutorialArrows;
 	public Sprite tutorialTap;
+	public Sprite tutorialClick;
 	//Stats board
 	float popPoints;
 	float startingFortHealth;
@@ -177,6 +178,8 @@ public class Camera_ScriptCS : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 
+		doubleClickerScript = doubleClicker.GetComponent<DoubleClicker_Script>();
+
 		Time.timeScale = 1.0f;
 
 		if(PlayerPrefs.GetInt("currentlevel") == 0){
@@ -193,7 +196,6 @@ public class Camera_ScriptCS : MonoBehaviour {
 		StartCoroutine(LoadGirlAndBoyAudioFiles());
 		StartCoroutine(LoadFortAudioFiles());
 		StartCoroutine(LoadFortBoyAudioFiles());
-		StartCoroutine(LoadGUITextures());
 		StartCoroutine(SetPopPoints());
 		StartCoroutine(LoadGirlGenerator());
 
@@ -201,12 +203,12 @@ public class Camera_ScriptCS : MonoBehaviour {
 			SpawnRosebush();
 		}		
 
-		if(GameObject.Find("GPGHandler")){
+		if(GameObject.Find("ScoreKeeper")){
 			if(currentLevel >= 10){
-				GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().UnlockAchievement(GPGSIds.achievement_is_that_a_castle);
+				Achievements.IsthataCastle.Unlock();
 			}
 			if(currentLevel >= 20){
-				GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().UnlockAchievement(GPGSIds.achievement_witchy_woman);
+				Achievements.WitchyWoman.Unlock();
 			}
 		}
 		
@@ -274,43 +276,9 @@ public class Camera_ScriptCS : MonoBehaviour {
 				}
 				nextPointTime = Time.time + .1f;
 			}
-		
-			//double tap/click to zoom
-			if(currentLevel != 0 || tutorialSequence > 3){
-				if(Input.GetMouseButtonUp(0)){
-					if(Input.mousePosition.x < 800f && Input.mousePosition.y > 100f){
-						if((Time.time - dblClkStart) < 0.3f){
-							OnDoubleClick();
-							dblClkStart = -1;
-						}else{
-							dblClkStart = Time.time;
-						}
-					}
-				}
-			}
-			if(Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Stationary){
-				if(Input.GetTouch(0).position.x < (Screen.width * .85) && Input.GetTouch(0).position.y > (Screen.height * .15) && Input.GetTouch(0).tapCount == 2){
-					if((Time.time - dblClkStart) < 0.3f){
-						OnDoubleClick();
-						dblClkStart = -1;
-					}else{
-						dblClkStart = Time.time;
-					}
-				}
-			}
-		
-			if(GetComponent<Camera>().orthographicSize > 16.8f){
-				GetComponent<Camera>().orthographicSize = 16.8f;
-				dblClkZoomOut = false;
-			}
-			if(GetComponent<Camera>().orthographicSize < 7.2f){
-				GetComponent<Camera>().orthographicSize = 7.2f;
-				dblClkZoomIn = false;
-				transform.position = new Vector3 (transform.position.x, 0f, transform.position.z);
-			}
 			
 			//Set up movement when no touch/click events are happening
-			if(dblClkZoomIn == false && dblClkZoomOut == false){
+			if(doubleClickerScript.dblClkZoomIn == false && doubleClickerScript.dblClkZoomOut == false){
 				if(GetComponent<Camera>().orthographicSize > 7.2f && GetComponent<Camera>().orthographicSize <= 11.1999999f){
 					GetComponent<Camera>().orthographicSize -= .4f;
 				}
@@ -361,7 +329,7 @@ public class Camera_ScriptCS : MonoBehaviour {
 			}
 		}
 
-		if(!lost && !won && dblClkZoomOut){
+		if(!lost && !won && doubleClickerScript.dblClkZoomOut){
 			transform.position = Vector3.Lerp(transform.position, new Vector3(-2f, 6f, 4f), Time.deltaTime * 5.0f);
 			//transform.position.y = (GetComponent<Camera>().orthographicSize - 7.2f) * .75f;
 			if(GetComponent<Camera>().orthographicSize < 16.8f){
@@ -369,7 +337,7 @@ public class Camera_ScriptCS : MonoBehaviour {
 				//nextZoomFrameTime += cameraZoomSpeed;
 			}
 		}
-		if(lost == false && won == false && dblClkZoomIn == true){
+		if(lost == false && won == false && doubleClickerScript.dblClkZoomIn == true){
 			transform.position = Vector3.Lerp(transform.position, new Vector3(0f, 0f, 4f), Time.deltaTime * 10.0f);
 			//transform.position.y = (GetComponent<Camera>().orthographicSize - 7.2f) * .75f;
 			if(GetComponent<Camera>().orthographicSize > 7.2f){
@@ -475,9 +443,8 @@ public class Camera_ScriptCS : MonoBehaviour {
 			GameObject.Find("TotalMoney").GetComponent<Text>().text = "$" + money.ToString();
 			powerSlider.GetComponent<Slider>().value = 0;
 			GameObject.Find("WonPanel").GetComponent<Animator>().SetTrigger("SlideIn");
-			//GameObject.Find("FacebookPanel").GetComponent<Animator>().SetTrigger("SlideIn");
-			if(currentLevel == 0 && GameObject.Find("GPGHandler")){
-				GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().UnlockAchievement(GPGSIds.achievement_finish_the_tutorial);
+			if(currentLevel == 0 && GameObject.Find("ScoreKeeper")){
+				Achievements.FinishtheTutorial.Unlock();
 			}
 
 			PlayerPrefs.SetInt("money", money);
@@ -485,8 +452,8 @@ public class Camera_ScriptCS : MonoBehaviour {
 
 			if(currentLevel == maxLevel){
 				PlayerPrefs.SetInt("level", maxLevel + 1);
-				if(GameObject.Find("GPGHandler")){
-					GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().ReportScore(GPGSIds.leaderboard_decorated_officers, currentLevel);
+				if(GameObject.Find("ScoreKeeper")){
+					Leaderboards.DecoratedOfficers.SubmitScore(currentLevel);
 				}
 			}
 
@@ -641,7 +608,7 @@ public class Camera_ScriptCS : MonoBehaviour {
 
 	public void WaitForAction(string action){
 		GameObject.Find("TutorialText").GetComponent<RectTransform>().localScale = new Vector3(0, 0, 0);
-		if(GameObject.Find("TutorialPanel").GetComponent<RectTransform>().sizeDelta.x > 0.1){
+		if(GameObject.Find("TutorialPanel").GetComponent<RectTransform>().localScale.x > 0.1){
 			GameObject.Find("TutorialPanel").GetComponent<Animator>().SetTrigger("Hide");
 		}
 		UnPauseGame();
@@ -671,11 +638,20 @@ public class Camera_ScriptCS : MonoBehaviour {
 	public void ContinueTutorial(){
 		tutorialSequence++;
 		if(tutorialSequence == 3){
-			GameObject.Find("TutorialRotate").GetComponent<Image>().enabled = true;
+			if(SystemInfo.deviceType == DeviceType.Handheld){
+				GameObject.Find("TutorialRotate").GetComponent<Image>().enabled = true;
+			}else{
+				GameObject.Find("TutorialArrows").GetComponent<Image>().enabled = true;
+			}
 			GameObject.Find("TutorialOK").GetComponent<Button>().enabled = false;
 			WaitForAction("tilt");
 		}else if(tutorialSequence == 5){
-			GameObject.Find("TutorialTappy").GetComponent<Image>().enabled = true;
+			if(SystemInfo.deviceType == DeviceType.Handheld){
+				GameObject.Find("TutorialTappy").GetComponent<Image>().enabled = true;
+			}
+			else{
+				GameObject.Find("TutorialClicky").GetComponent<Image>().enabled = true;
+			}
 			GameObject.Find("TutorialImage").GetComponent<Image>().enabled = false;
 			GameObject.Find("TutorialOK").GetComponent<Button>().enabled = false;
 			WaitForAction("tap");
@@ -706,21 +682,33 @@ public class Camera_ScriptCS : MonoBehaviour {
 			GameObject.Find("TutorialText").GetComponent<RectTransform>().localScale = new Vector3(1f, 1f, 1f);
 		}
 		if(tutorialSequence == 2){
-			GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialRotate;
+			if(SystemInfo.deviceType == DeviceType.Handheld){
+				GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialRotate;
+				GameObject.Find("TutorialText").GetComponent<Text>().text = "To scroll, simply tilt the screen left and right. Hit OK to try it out.";
+			}else{
+				GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialArrows;
+				GameObject.Find("TutorialText").GetComponent<Text>().text = "To scroll, simply press the left and right arrows. Hit OK to try it out.";
+			}
 			GameObject.Find("TutorialImage").GetComponent<Image>().enabled = true;
 			GameObject.Find("TutorialImage").GetComponent<RectTransform>().localScale = new Vector3(1f, 1f, 1f);
-			GameObject.Find("TutorialText").GetComponent<Text>().text = "To scroll, simply tilt the screen left and right. Hit OK to try it out.";
 		}
 		if(tutorialSequence == 4){
 			GameObject.Find("TutorialRotate").GetComponent<Image>().enabled = false;
+			GameObject.Find("TutorialArrows").GetComponent<Image>().enabled = false;
 			GameObject.Find("TutorialPanel").GetComponent<Animator>().SetTrigger("Show");
-			GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialTap;
 			GameObject.Find("TutorialImage").GetComponent<RectTransform>().localScale = new Vector3(.5f, 1f, 1f);
-			GameObject.Find("TutorialText").GetComponent<RectTransform>().localScale = new Vector3(1f, 1f, 1f);
-			GameObject.Find("TutorialText").GetComponent<Text>().text = "Good job!\nNow if you want a wider view of the level, just double tap anywhere on the screen. Press OK to give it a shot.";
+			GameObject.Find("TutorialText").GetComponent<RectTransform>().localScale = new Vector3(1f, 1f, 1f);			
+			if(SystemInfo.deviceType == DeviceType.Handheld){
+				GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialTap;
+				GameObject.Find("TutorialText").GetComponent<Text>().text = "Good job!\nNow if you want a wider view of the level, just double tap anywhere on the screen. Press OK to give it a shot.";
+			}else{
+				GameObject.Find("TutorialImage").GetComponent<Image>().sprite = tutorialClick;
+				GameObject.Find("TutorialText").GetComponent<Text>().text = "Good job!\nNow if you want a wider view of the level, just double click anywhere on the screen. Press OK to give it a shot.";
+			}
 		}
 		if(tutorialSequence == 6){
 			GameObject.Find("TutorialTappy").GetComponent<Image>().enabled = false;
+			GameObject.Find("TutorialClicky").GetComponent<Image>().enabled = false;
 			GameObject.Find("TutorialImage").GetComponent<Image>().enabled = false;
 			GameObject.Find("TutorialImage").GetComponent<RectTransform>().localScale = new Vector3(0, 0, 0);
 			GameObject.Find("TutorialPanel").GetComponent<Animator>().SetTrigger("Show");
@@ -859,10 +847,10 @@ public class Camera_ScriptCS : MonoBehaviour {
 	public void AddPointsAndMoney(int points){
 		money += points;
 		PlayerPrefs.SetInt("money", money);
-		if(GameObject.Find("GPGHandler")){
-			GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().ReportScore(GPGSIds.leaderboard_high_rollers, money);
+		if(GameObject.Find("ScoreKeeper")){
+			Leaderboards.HighRollers.SubmitScore(money);
 			if(money >= 100000){
-				GameObject.Find("GPGHandler").GetComponent<GPGHandler_Script>().UnlockAchievement(GPGSIds.achievement_high_roller__100000);
+				Achievements.HighRoller100000.Unlock();
 			}
 		}
 	}
@@ -937,24 +925,6 @@ public class Camera_ScriptCS : MonoBehaviour {
 		audioSlingShot = Resources.Load("Audio/slingshot") as AudioClip;
 		yield return null;
 	}
-	IEnumerator LoadGUITextures(){
-		thrownObjectHitTex = Resources.Load("images/spritesheets/rangedobjects/hit") as Texture;
-		yield return null;
-	}
-	void OnDoubleClick(){
-		if(currentLevel != 0 || tutorialSequence == 5 || tutorialFinished){
-			if(GetComponent<Camera>().orthographicSize == 16.8f){
-				dblClkZoomIn = true;
-			}
-			if(GetComponent<Camera>().orthographicSize == 7.2f){
-				dblClkZoomOut = true;
-				if(currentLevel == 0){
-					ContinueTutorial();
-				}
-			}
-		}
-	}
-
 	void OnCollisionEnter(Collision col){
 		collidedWith = col.gameObject;
 	}

@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class TutorialAnim_Script : MonoBehaviour
 {
+    [SerializeField] GameObject doubleClicker;
+    DoubleClicker_Script doubleClickerScript;
     float animationSpeed = .04f;
     float nextFrameTime;
     float yFrameOffset;
@@ -18,6 +20,8 @@ public class TutorialAnim_Script : MonoBehaviour
     {
         mainCamera = Camera.main;
 	    cameraScript = mainCamera.GetComponent<Camera_ScriptCS>();
+        doubleClickerScript = doubleClicker.GetComponent<DoubleClicker_Script>();
+        Debug.Log(gameObject.name);
     }
 
     // Update is called once per frame
@@ -34,7 +38,7 @@ public class TutorialAnim_Script : MonoBehaviour
             nextFrameTime = Time.time + animationSpeed;
             GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
         }
-        if(cameraScript.dblClkZoomOut == true){
+        if(doubleClickerScript.dblClkZoomOut == true){
             gameObject.SetActive(false);
         }
     }
