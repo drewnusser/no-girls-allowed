@@ -38,7 +38,7 @@ public class FireCracker_Script : MonoBehaviour
         var expX = Random.Range(-3.0f, 3.0f);
         var expY = Random.Range(.01f, .5f);
         StartCoroutine(MyWaitFunction());
-        Instantiate(explosion, new Vector3(transform.position.x + expX, -3.8f + expY, 3.5f), Quaternion.identity);
+        Instantiate(explosion, new Vector3(transform.position.x + expX, -3.8f + expY, 3.3f), Quaternion.identity);
         i++;
     }
 

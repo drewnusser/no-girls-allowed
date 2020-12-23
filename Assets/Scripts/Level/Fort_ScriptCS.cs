@@ -42,11 +42,12 @@ public class Fort_ScriptCS : MonoBehaviour {
 	bool playedCrash2;
 	bool playedSurrender;
 	MainHandler_Script mainHandler;
-	public bool christmas = false;
+	public bool christmas = true;
 
 	// Use this for initialization
 	void Start () {
 		fortLevel = PlayerPrefs.GetInt("fortLevel");
+		Debug.Log(fortLevel);
 		caller = GameObject.FindGameObjectWithTag("Caller");
 		callerScript = caller.GetComponent<FortBoy_Script>();
 		fortBoy1 = GameObject.FindGameObjectWithTag("FortBoy1");

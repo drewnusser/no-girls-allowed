@@ -55,7 +55,7 @@ public class DoubleClicker_Script : MonoBehaviour
                 Camera.main.orthographicSize = 7.2f;
             }
             dblClkZoomIn = false;
-            if(!cameraScript.won){
+            if(!cameraScript.won && !cameraScript.lost){
                 Camera.main.transform.position = new Vector3 (zoomPosition, 0f, transform.position.z);
             }
         }

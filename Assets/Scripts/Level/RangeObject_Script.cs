@@ -205,7 +205,7 @@ public class RangeObject_Script : MonoBehaviour
             if(girlScript.thisGirl == "Trooper"){
                 myTexture = Resources.Load("images/spritesheets/weapons/Paintball") as Texture;
                 transform.localScale = new Vector3(transform.localScale.x - 1.6f, transform.localScale.y - 1.6f, transform.localScale.z);
-                GetComponent<Rigidbody>().velocity = new Vector3(-22.5f,.5f,0);
+                GetComponent<Rigidbody>().velocity = new Vector3(-23.5f,.5f,0);
                 GetComponent<Rigidbody>().useGravity = true;
             }
             if(girlScript.thisGirl == "Witch"){
