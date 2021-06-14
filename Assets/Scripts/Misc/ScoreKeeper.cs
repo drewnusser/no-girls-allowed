@@ -11,7 +11,6 @@ public class ScoreKeeper : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        Debug.Log(gameObject.name);
         if(GameObject.FindGameObjectsWithTag("ScoreKeeper").Length > 1){
             Destroy(gameObject);
         }

@@ -261,13 +261,24 @@ public class FortBoy_Script : MonoBehaviour {
 	}
 	IEnumerator SetBoyTextures(){
 		if(gameObject.CompareTag("Caller")){
-			callerIdleTex = Resources.Load("images/spritesheets/fort/christmasfortboy1idle") as Texture;
-			callerGoGoGoTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1GoGoGo") as Texture;
-			callerFireTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Fire") as Texture;
-			callerHideTex = Resources.Load("images/spritesheets/fort/christmasfortboy1Hide") as Texture;
-			callerPopTex = Resources.Load("images/spritesheets/fort/christmasfortboy1PopUp") as Texture;
-			callerCelebrateTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Celebrate") as Texture;
-			callerCouchTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Couch") as Texture;
+			if(!GameObject.Find("SeasonHandler").GetComponent<SeasonHandler>().isChristmas){
+				callerIdleTex = Resources.Load("images/spritesheets/fort/fortboy1idle") as Texture;
+				callerGoGoGoTex = Resources.Load("images/spritesheets/fort/FortBoy1GoGoGo") as Texture;
+				callerFireTex = Resources.Load("images/spritesheets/fort/FortBoy1Fire") as Texture;
+				callerHideTex = Resources.Load("images/spritesheets/fort/fortboy1Hide") as Texture;
+				callerPopTex = Resources.Load("images/spritesheets/fort/fortboy1PopUp") as Texture;
+				callerCelebrateTex = Resources.Load("images/spritesheets/fort/FortBoy1Celebrate") as Texture;
+				callerCouchTex = Resources.Load("images/spritesheets/fort/FortBoy1Couch") as Texture;
+			}
+			else{
+				callerIdleTex = Resources.Load("images/spritesheets/fort/christmasfortboy1idle") as Texture;
+				callerGoGoGoTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1GoGoGo") as Texture;
+				callerFireTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Fire") as Texture;
+				callerHideTex = Resources.Load("images/spritesheets/fort/christmasfortboy1Hide") as Texture;
+				callerPopTex = Resources.Load("images/spritesheets/fort/christmasfortboy1PopUp") as Texture;
+				callerCelebrateTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Celebrate") as Texture;
+				callerCouchTex = Resources.Load("images/spritesheets/fort/christmasFortBoy1Couch") as Texture;
+			}
 		}
 		if(gameObject.CompareTag("FortBoy1")){
 			boy1IdleTex = Resources.Load("images/spritesheets/fort/fortboy2idle") as Texture;

@@ -1,0 +1,40 @@
+fileFormatVersion: 2
+guid: e2200526ed9abe64591086f34378442c
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - christmasAudio: {fileID: 8300000, guid: 5236f5840dec0894b8a9156c54218bd3, type: 3}
+  - christmasTree: {fileID: 21300000, guid: a8516d9bc1059b7419ca152e338bebe2, type: 3}
+  - christmasBG: {fileID: 21300000, guid: 98ef666ebc0ce834b84b48ae144306ac, type: 3}
+  - christmasFortFront: {fileID: 21300000, guid: 3821331dec6454c469a96fa034543510,
+      type: 3}
+  - christmasBush: {fileID: 21300000, guid: eeb441699535e2640a2cacfd4f1af36d, type: 3}
+  - christmasInsideFort: {fileID: 21300000, guid: 66341546880b5e9459d76aacbed197ce,
+      type: 3}
+  - christmasLemonadeStand: {fileID: 21300000, guid: 4b35f165b516d6040821e81c81a32575,
+      type: 3}
+  - christmasLemonadeSalesman: {fileID: 21300000, guid: e91730f964378224dacd066788b92770,
+      type: 3}
+  - christmasLemonadePitcher: {fileID: 21300000, guid: c916e372082f95c42b600885a9487ed5,
+      type: 3}
+  - christmasMainTrail: {fileID: 2100000, guid: 5cc1c438c2cabe543b3e4435bbbeb2ab,
+      type: 2}
+  - christmasMainHills: {fileID: 21300000, guid: d3f1a20930419274cbe4bf52116fa10c,
+      type: 3}
+  - christmasMainTree: {fileID: 2100000, guid: a1029c13c93c2de4b813684d17141083, type: 2}
+  - christmasMainBush: {fileID: 2100000, guid: 6a4431a542b717541a1013326d2433a9, type: 2}
+  - snowParticles: {fileID: 8433161267765681518, guid: cb0acedeaef55ee4c807264c126c46d6,
+      type: 3}
+  - autumnTree: {fileID: 21300000, guid: 357c0bf056de4a5429cfcf87a1c5c649, type: 3}
+  - autumnBG: {fileID: 21300000, guid: 1a809a20a1476f94395203a69645c6b1, type: 3}
+  - autumnBush: {fileID: 21300000, guid: e8034706b0dc59c45b0c28ba1f93acb5, type: 3}
+  - autumnMainTrail: {fileID: 2100000, guid: f2b8af28949baee4b88a500cc144001b, type: 2}
+  - autumnMainHills: {fileID: 21300000, guid: ce234f5d878be08448f8732fcaef9ca1, type: 3}
+  - autumnMainTree: {fileID: 2100000, guid: 690da3fd12480e74091cc5006750e13d, type: 2}
+  - autumnMainBush: {fileID: 2100000, guid: b8dd1a146e2700646b6783b363f1de67, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

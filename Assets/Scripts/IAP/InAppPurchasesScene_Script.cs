@@ -88,7 +88,6 @@ public class InAppPurchasesScene_Script : MonoBehaviour, IStoreListener {
 	}
 	// Use this for initialization
 	void OnSceneLoaded (Scene scene, LoadSceneMode mode) {
-		Debug.Log(gameObject + " here");
 		unlockedPremium = PlayerPrefs.GetInt ("unlockedPremium");
 		unlockedRosebush = PlayerPrefs.GetInt ("unlockedRosebush");
 		unlockedBinoculars = PlayerPrefs.GetInt ("unlockedBinoculars");

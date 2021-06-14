@@ -123,7 +123,6 @@ public class Girl_Script : MonoBehaviour
     void Update()
     {
         if(thisGirl == "Viking"){
-            //Debug.Log(state);
         }
         if(fortScript.health > 0 && houseScript.health > 0){
             if(slowCard.GetComponent<Card_Script>().cardActive && !slowedDown){
@@ -434,7 +433,6 @@ public class Girl_Script : MonoBehaviour
     }
 
     void LaunchViking(){
-        Debug.Log("Viking launching.");
         health = 0;
         newGirl = Instantiate(girl, new Vector3(18.8f, 1.0f, 3.3f), Quaternion.identity);
         girlScript = newGirl.GetComponent<Girl_Script>();
@@ -540,7 +538,6 @@ public class Girl_Script : MonoBehaviour
     }
 
     void Fly(){
-        Debug.Log("Fly: " + thisGirl);
         state = "Flying";
         float randTrooperStart = Random.Range(8.0f, 12.0f);
         flying = true;
@@ -556,7 +553,6 @@ public class Girl_Script : MonoBehaviour
     }
 
     void LandViking(){
-        Debug.Log("Viking landing.");
         lowering = false;
         if(thisGirl == "Viking"){
             fightingTex  = Resources.Load("images/spritesheets/catapult/VikingAttack") as Texture;

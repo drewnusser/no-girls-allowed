@@ -42,12 +42,10 @@ public class Fort_ScriptCS : MonoBehaviour {
 	bool playedCrash2;
 	bool playedSurrender;
 	MainHandler_Script mainHandler;
-	public bool christmas = true;
 
 	// Use this for initialization
 	void Start () {
 		fortLevel = PlayerPrefs.GetInt("fortLevel");
-		Debug.Log(fortLevel);
 		caller = GameObject.FindGameObjectWithTag("Caller");
 		callerScript = caller.GetComponent<FortBoy_Script>();
 		fortBoy1 = GameObject.FindGameObjectWithTag("FortBoy1");
@@ -184,8 +182,8 @@ public class Fort_ScriptCS : MonoBehaviour {
 		transform.position = new Vector3(-13.5f, -1.3f, 3.4f);
 		transform.localScale = new Vector2(transform.localScale.x - 0.8f, transform.localScale.y - 0.8f);
 		newBoysDefeated = Instantiate(boysDefeated, new Vector3(-14f, -3.5f, 3.7f), Quaternion.identity);
-		if(!christmas){
-			newBoysDefeated.transform.Find("SantaHat").GetComponent<SpriteRenderer>().enabled = false;
+		if(GameObject.Find("SeasonHandler").GetComponent<SeasonHandler>().isChristmas){
+			newBoysDefeated.transform.Find("SantaHat").GetComponent<SpriteRenderer>().enabled = true;
 		}
 		if(fortLevel == 1){
 			newBoysDefeated.transform.Find("Bags").GetComponent<SpriteRenderer>().enabled = true;
