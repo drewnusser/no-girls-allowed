@@ -54,7 +54,7 @@ namespace CloudOnce
         private static readonly Dictionary<string, UnifiedLeaderboard> s_leaderboardDictionary = new Dictionary<string, UnifiedLeaderboard>
         {
             { "HighRollers", s_highRollers },
-            { "DecoratedOfficers", s_decoratedOfficers }
+            { "DecoratedOfficers", s_decoratedOfficers },
         };
     }
 }

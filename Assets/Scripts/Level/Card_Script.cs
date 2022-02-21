@@ -24,6 +24,7 @@ public class Card_Script : MonoBehaviour {
 		cardPanel = GameObject.Find("CardsPanel");
 		cameraScript = Camera.main.GetComponent<Camera_ScriptCS>();
 		if(PlayerPrefs.GetInt(gameObject.name) <= 0){
+			GetComponent<Button>().interactable = false;
 			GetComponent<Image>().sprite = greyCard;
 		}
 		transform.Find("Text").GetComponent<Text>().text = "x" + PlayerPrefs.GetInt(gameObject.name);
@@ -47,6 +48,17 @@ public class Card_Script : MonoBehaviour {
 					}	
 				}
 			}
+		}		
+		if(PlayerPrefs.GetInt(gameObject.name) <= 0){
+			if(GetComponent<Button>().interactable){
+				GetComponent<Button>().interactable = false;
+				GetComponent<Image>().sprite = greyCard;
+			}
+		} else{
+			if(!GetComponent<Button>().interactable){
+				GetComponent<Button>().interactable = true;
+				GetComponent<Image>().sprite = normalCard;
+			}
 		}
 	}
 
@@ -68,7 +80,6 @@ public class Card_Script : MonoBehaviour {
 	}
 
 	void EndTimer(){
-		Debug.Log("End Timer" + timerBG.transform.parent.gameObject.name);
 		timerBG.GetComponent<RectTransform>().localScale = new Vector3(0f, 0f, 0f);
 		if(PlayerPrefs.GetInt(gameObject.name) > 0){
 			GetComponent<Image>().sprite = normalCard;
@@ -78,7 +89,6 @@ public class Card_Script : MonoBehaviour {
 	}
 
 	public void StartTimer(){
-		Debug.Log("Start Timer" + timerBG.transform.parent.gameObject.name);
 		startTime = Time.time;
 		GetComponent<Image>().sprite = greyCard;
 		timerBG.GetComponent<RectTransform>().localScale = new Vector3(1f, 1f, 1f);

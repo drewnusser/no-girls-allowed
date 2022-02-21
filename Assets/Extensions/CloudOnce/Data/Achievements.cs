@@ -111,7 +111,7 @@ namespace CloudOnce
             { "FirstUpgrade", s_firstUpgrade },
             { "IsthataCastle", s_isthataCastle },
             { "HighRoller100000", s_highRoller100000 },
-            { "WitchyWoman", s_witchyWoman }
+            { "WitchyWoman", s_witchyWoman },
         };
     }
 }

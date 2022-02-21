@@ -44,6 +44,6 @@
 	"GoogleAppID":"3837862821",
 	"GoogleSetupRun":true,
 	"DebugModeEnabled":false,
-	"Version":"2.7.1",
+	"Version":"2.7.5",
 	"SettingsLocation":"0"
 }

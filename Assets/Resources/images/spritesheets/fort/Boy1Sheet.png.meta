@@ -63,7 +63,7 @@ TextureImporter:
       213: 21300038
     second: Boy1Helmet
   externalObjects: {}
-  serializedVersion: 10
+  serializedVersion: 11
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -83,6 +83,8 @@ TextureImporter:
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -91,9 +93,9 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: -1
-    aniso: -1
-    mipBias: -100
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
     wrapU: 1
     wrapV: 1
     wrapW: 1
@@ -114,9 +116,13 @@ TextureImporter:
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
   maxTextureSizeSet: 0
   compressionQualitySet: 0
   textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 1
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
@@ -611,6 +617,27 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
+    nameFileIdTable:
+      Boy1Shoe: 21300022
+      Boy1UpperLeg: 21300016
+      Boy1LowerLeg: 21300010
+      Boy1Head: 21300000
+      Boy1Arm2: 21300014
+      Boy1Arm3: 21300020
+      Boy1Arm4: 21300026
+      Boy1Arm1: 21300008
+      Boy1Mouth3: 21300032
+      Boy1Body: 21300002
+      Boy1Eyes2: 21300012
+      Boy1Mouth1: 21300024
+      Boy1Helmet: 21300038
+      Boy1Eyes1: 21300006
+      Boy1Neck: 21300034
+      Boy1Waist: 21300004
+      Boy1Nose: 21300036
+      Boy1UpperArm: 21300030
+      Boy1Eyes3: 21300018
+      Boy1Mouth2: 21300028
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
