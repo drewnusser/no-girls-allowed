@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using CloudOnce;
 
 public class BuyButton_Script : MonoBehaviour
 {
@@ -97,7 +96,7 @@ public class BuyButton_Script : MonoBehaviour
         }
 
         if(GameObject.Find("ScoreKeeper")){
-            Achievements.FirstUpgrade.Unlock();
+            //Achievements.FirstUpgrade.Unlock();
         }
 
         PlayerPrefs.SetInt("money", PlayerPrefs.GetInt("money") - price);

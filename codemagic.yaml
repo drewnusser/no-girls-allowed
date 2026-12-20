@@ -1,0 +1,102 @@
+# Codemagic CI/CD for No Girls Allowed (Trick-Bow Productions)
+# Docs: https://docs.codemagic.io/yaml-quick-start/building-a-unity-app/
+#
+# One-time setup in the Codemagic web app (see docs/codemagic-setup.md):
+#   1. Team integration "Trick-Bow App Store Connect" (App Store Connect API key)
+#   2. Environment variable group "unity_credentials": UNITY_EMAIL, UNITY_PASSWORD, UNITY_SERIAL
+#   3. Set APP_STORE_APPLE_ID below to the app's numeric Apple ID
+#
+# To release: bump APP_VERSION below (or set it when starting the build), then push a tag like v3.2.2.
+
+workflows:
+  ios-release:
+    name: iOS – App Store / TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: Trick-Bow App Store Connect
+    environment:
+      groups:
+        - unity_credentials
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.TrickBow.NoGirlsAllowed
+      vars:
+        APP_VERSION: 3.2.2
+        APP_STORE_APPLE_ID: 0000000000 # TODO: App Store Connect > App Information > Apple ID
+        APPLE_TEAM_ID: ZVXQV9F586
+        UNITY_VERSION: 6000.6.7f1
+        UNITY_VERSION_CHANGESET: b22767f04f04
+        IOS_BUILD_PATH: ios_build
+        XCODE_SCHEME: Unity-iPhone
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "v*"
+          include: true
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/Library
+    scripts:
+      - name: Install Unity editor if missing
+        script: |
+          UNITY_APP="/Applications/Unity/Hub/Editor/$UNITY_VERSION/Unity.app"
+          if [ ! -d "$UNITY_APP" ]; then
+            "/Applications/Unity Hub.app/Contents/MacOS/Unity Hub" -- --headless install \
+              --version "$UNITY_VERSION" --changeset "$UNITY_VERSION_CHANGESET" \
+              --module ios --architecture arm64
+          fi
+          echo "UNITY_BIN=$UNITY_APP/Contents/MacOS/Unity" >> $CM_ENV
+
+      - name: Activate Unity license
+        script: |
+          "$UNITY_BIN" -batchmode -quit -nographics -logFile - \
+            -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
+
+      - name: Set build number from TestFlight
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 5)
+          echo "IOS_BUILD_NUMBER=$((LATEST + 1))" >> $CM_ENV
+          echo "Building $APP_VERSION ($((LATEST + 1)))"
+
+      - name: Export Xcode project from Unity
+        script: |
+          "$UNITY_BIN" -batchmode -quit -nographics -logFile - \
+            -projectPath "$CM_BUILD_DIR" -buildTarget iOS \
+            -executeMethod CIBuild.BuildIOS
+
+      - name: Install CocoaPods dependencies
+        script: |
+          cd "$IOS_BUILD_PATH"
+          if [ -f Podfile ]; then pod install; fi
+
+      - name: Apply signing profiles
+        script: xcode-project use-profiles --project "$IOS_BUILD_PATH/Unity-iPhone.xcodeproj"
+
+      - name: Build IPA
+        script: |
+          cd "$IOS_BUILD_PATH"
+          if [ -d Unity-iPhone.xcworkspace ]; then
+            TARGET="--workspace Unity-iPhone.xcworkspace"
+          else
+            TARGET="--project Unity-iPhone.xcodeproj"
+          fi
+          xcode-project build-ipa $TARGET --scheme "$XCODE_SCHEME" \
+            --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+      scripts:
+        - name: Return Unity license
+          script: |
+            "$UNITY_BIN" -batchmode -quit -nographics -logFile - -returnlicense

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -128,7 +128,7 @@ public class Roof_Script : MonoBehaviour
                     timeVictory = true;
                     i = 0;
                 }
-                transform.Translate(new Vector3(0f, -3f * Time.deltaTime, 0f));
+                transform.Translate(new Vector3(0f, -3f * animationSpeed, 0f));
                 nextFrameTime = Time.time + animationSpeed;
                 GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
             }

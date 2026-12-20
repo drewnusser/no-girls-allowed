@@ -3,7 +3,7 @@
 		<name>Elmyra</name>
 		<health>100</health>
 		<power>15</power>
-		<speed>6</speed>
+		<speed>4</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -19,7 +19,7 @@
 		<name>DeeDee</name>
 		<health>120</health>
 		<power>20</power>
-		<speed>5</speed>
+		<speed>2</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -35,7 +35,7 @@
 		<name>Nerd</name>
 		<health>140</health>
 		<power>40</power>
-		<speed>4</speed>
+		<speed>2</speed>
 		<range>0</range>
 		<fightoffset>9</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -51,7 +51,7 @@
 		<name>Fairy</name>
 		<health>120</health>
 		<power>20</power>
-		<speed>8</speed>
+		<speed>4</speed>
 		<range>12</range>
 		<fightoffset>10</fightoffset>
 		<animSpeed>.03</animSpeed>
@@ -67,7 +67,7 @@
 		<name>Bertha</name>
 		<health>250</health>
 		<power>40</power>
-		<speed>4</speed>
+		<speed>2</speed>
 		<range>0</range>
 		<fightoffset>6</fightoffset>
 		<secondfightoffset>12</secondfightoffset>
@@ -84,7 +84,7 @@
 		<name>Trooper</name>
 		<health>180</health>
 		<power>40</power>
-		<speed>6</speed>
+		<speed>3</speed>
 		<range>8</range>
 		<fightoffset>3</fightoffset>
 		<secondfightoffset>8</secondfightoffset>
@@ -102,7 +102,7 @@
 		<name>Ellie</name>
 		<health>400</health>
 		<power>80</power>
-		<speed>4</speed>
+		<speed>2</speed>
 		<range>3</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.005</animSpeed>
@@ -118,7 +118,7 @@
 		<name>Princess</name>
 		<health>240</health>
 		<power>70</power>
-		<speed>6</speed>
+		<speed>3</speed>
 		<range>10</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -134,7 +134,7 @@
 		<name>Catapult</name>
 		<health>10000</health>
 		<power>0</power>
-		<speed>6</speed>
+		<speed>3</speed>
 		<range>0</range>
 		<fightoffset>1</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -150,7 +150,7 @@
 		<name>Viking</name>
 		<health>400</health>
 		<power>120</power>
-		<speed>6</speed>
+		<speed>3</speed>
 		<range>0</range>
 		<fightoffset>13</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -166,7 +166,7 @@
 		<name>Witch</name>
 		<health>600</health>
 		<power>120</power>
-		<speed>16</speed>
+		<speed>8</speed>
 		<range>3</range>
 		<fightoffset>11</fightoffset>
 		<animSpeed>0.03</animSpeed>

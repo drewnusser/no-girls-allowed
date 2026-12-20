@@ -14,7 +14,7 @@ namespace Anima2D
 		static EditorEventHandler()
 		{
 			SceneView.onSceneGUIDelegate += OnSceneGUI;
-			EditorApplication.hierarchyWindowItemOnGUI += HierarchyWindowItemCallback;
+			EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HierarchyWindowItemCallback;
 			EditorApplication.hierarchyWindowChanged += HierarchyWindowChanged;
 		}
 
@@ -89,14 +89,14 @@ namespace Anima2D
 			s_SpriteMeshInstances = GameObject.FindObjectsOfType<SpriteMeshInstance>().ToList();
 		}
 
-		private static void HierarchyWindowItemCallback(int pID, Rect pRect)
+		private static void HierarchyWindowItemCallback(EntityId pID, Rect pRect)
 		{
 			instancePosition = Vector3.zero;
 			GameObject parent = null;
 
 			if(pRect.Contains(Event.current.mousePosition))
 			{
-				parent = EditorUtility.InstanceIDToObject(pID) as GameObject;
+				parent = EditorUtility.EntityIdToObject(pID) as GameObject;
 
 				if(parent)
 				{

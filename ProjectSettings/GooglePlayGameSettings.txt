@@ -1,5 +1,5 @@
-lastUpgrade=01009
-proj.pluginVersion=0.10.09
+lastUpgrade=20100
+proj.pluginVersion=2.1.0
 proj.AppId=3837862821
 and.BundleId=com.TrickBow.NoGirlsAllowed
 proj.classDir=Assets%2fGPGConstants

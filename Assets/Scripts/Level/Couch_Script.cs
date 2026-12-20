@@ -45,7 +45,7 @@ public class Couch_Script : MonoBehaviour
     }
     void Drop(){
         dropping = true;
-        GetComponent<Rigidbody>().velocity = new Vector2(4f, 1f);
+        GetComponent<Rigidbody>().linearVelocity = new Vector2(4f, 1f);
         GetComponent<Rigidbody>().useGravity = true;
         transform.position = new Vector3(transform.position.x, transform.position.y, 3.3f);
     }

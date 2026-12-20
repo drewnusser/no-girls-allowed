@@ -81,7 +81,7 @@ public class ThrownObject_Script : MonoBehaviour
                 mySprite = diaperSprite;
             }	
             GetComponent<Rigidbody>().AddTorque (0f, 0f, 100f);
-            GetComponent<Rigidbody>().velocity = new Vector3(distance, 5f, 0f);
+            GetComponent<Rigidbody>().linearVelocity = new Vector3(distance, 5f, 0f);
         }
         if(weaponType == "shotObject"){	
             if(weapon == "Acorn"){
@@ -98,7 +98,7 @@ public class ThrownObject_Script : MonoBehaviour
                 mySprite = paintballSprite;
             }
             GetComponent<Rigidbody>().AddTorque (0f, 0f, 100f);
-            GetComponent<Rigidbody>().velocity = new Vector3(distance, 1f, 0f);
+            GetComponent<Rigidbody>().linearVelocity = new Vector3(distance, 1f, 0f);
         }
         GetComponent<SpriteRenderer>().sprite = mySprite;
     }

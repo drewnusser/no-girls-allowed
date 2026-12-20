@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -225,7 +225,7 @@ public class Boy_Script : MonoBehaviour
                             Retreat();
                         }
                     }
-                    transform.Translate(new Vector3(speed * Time.deltaTime * (-.1f), 0f, 0f));
+                    transform.Translate(new Vector3(speed * fallAnimationSpeed * (-.1f), 0f, 0f));
                     nextFrameTime = Time.time + fallAnimationSpeed;
                     GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
                 }
@@ -298,10 +298,10 @@ public class Boy_Script : MonoBehaviour
                     }
                     if(thisBoy == "Mikey"){
                         retreatAnimationSpeed = .06f;
-                        transform.Translate(new Vector3(speed * Time.deltaTime * (-2f), 0f, 0f));
+                        transform.Translate(new Vector3(speed * retreatAnimationSpeed * (-2f), 0f, 0f));
                     }
                     else{
-                        transform.Translate(new Vector3(speed * Time.deltaTime * (-1f), 0f, 0f));
+                        transform.Translate(new Vector3(speed * retreatAnimationSpeed * (-1f), 0f, 0f));
                     }
                     nextFrameTime = Time.time + retreatAnimationSpeed;
                     GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
@@ -348,18 +348,18 @@ public class Boy_Script : MonoBehaviour
                     }
                     if(thisBoy == "Cannon"){				
                         if(transform.position.x < -11f && firedCannon == false){
-                            transform.Translate(new Vector3((5f * Time.deltaTime), 0f, 0f));
+                            transform.Translate(new Vector3((5f * animationSpeed), 0f, 0f));
                         }else if(transform.position.x >= -11){
                             if(firedCannon == false){
                                 FireCannon();
                                 firedCannon = true;	
                             }
-                            transform.Translate(new Vector3((speed * Time.deltaTime), 0f, 0f));				
+                            transform.Translate(new Vector3((speed * animationSpeed), 0f, 0f));				
                         }else if(firedCannon == true){
-                            transform.Translate(new Vector3((-2 * Time.deltaTime), 0f, 0f));
+                            transform.Translate(new Vector3((-2 * animationSpeed), 0f, 0f));
                         }
                     }else{
-                        transform.Translate(new Vector3(speed * Time.deltaTime, 0f, 0f));
+                        transform.Translate(new Vector3(speed * animationSpeed, 0f, 0f));
                     }
                     
                     nextFrameTime = Time.time + animationSpeed;

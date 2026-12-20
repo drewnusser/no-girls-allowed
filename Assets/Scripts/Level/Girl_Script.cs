@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -275,10 +275,10 @@ public class Girl_Script : MonoBehaviour
                         i = 0;
                     }
                     if(thisGirl == "Witch"){
-                        transform.Translate(new Vector3(15 * Time.deltaTime, 0f, 0f));
+                        transform.Translate(new Vector3(15 * retreatAnimationSpeed, 0f, 0f));
                     }
                     else{
-                        transform.Translate(new Vector3(speed * Time.deltaTime, 0f, 0f));
+                        transform.Translate(new Vector3(speed * retreatAnimationSpeed, 0f, 0f));
                     }
                     nextFrameTime = Time.time + retreatAnimationSpeed;
                     GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
@@ -304,7 +304,7 @@ public class Girl_Script : MonoBehaviour
                 
                     if(thisGirl == "Catapult"){					
                         if(transform.position.x > 20f){
-                            transform.Translate(new Vector3(speed * Time.deltaTime * (-1f), 0f, 0f));
+                            transform.Translate(new Vector3(speed * animationSpeed * (-1f), 0f, 0f));
                         }else if(transform.position.x <= 20f){
                             FireCatapult();
                         }
@@ -317,7 +317,7 @@ public class Girl_Script : MonoBehaviour
                     if(i == 15){
                         i = 0;
                     }
-                    transform.Translate(new Vector3(speed * Time.deltaTime * (-1f), 0f, 0f));
+                    transform.Translate(new Vector3(speed * animationSpeed * (-1f), 0f, 0f));
                     nextFrameTime = Time.time + animationSpeed;
                     GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
                 }
@@ -439,7 +439,7 @@ public class Girl_Script : MonoBehaviour
         girlScript.SetGirl("Viking", xmlString);
         //girlScript.
         newGirl.transform.localScale = new Vector3(newGirl.transform.localScale.x - 3.7f, newGirl.transform.localScale.y - 3.7f, .001f);
-        girlScript.GetComponent<Rigidbody>().velocity = new Vector3(-7f, 10f, 0f);
+        girlScript.GetComponent<Rigidbody>().linearVelocity = new Vector3(-7f, 10f, 0f);
         girlScript.GetComponent<Rigidbody>().useGravity = true;
         girlScript.launchedViking = true;
         Retreat();
@@ -558,7 +558,7 @@ public class Girl_Script : MonoBehaviour
             fightingTex  = Resources.Load("images/spritesheets/catapult/VikingAttack") as Texture;
             fallingTex  = Resources.Load("images/spritesheets/catapult/VikingFalling") as Texture;
             retreatTex  = Resources.Load("images/spritesheets/catapult/VikingRetreat") as Texture;
-            GetComponent<Rigidbody>().velocity = new Vector3(0, 0, 0);
+            GetComponent<Rigidbody>().linearVelocity = new Vector3(0, 0, 0);
             GetComponent<Rigidbody>().useGravity = false;
         }
         ResumeWalking();

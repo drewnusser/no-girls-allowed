@@ -3,8 +3,50 @@
 --- !u!162 &1
 EditorUserSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 4
+  serializedVersion: 5
   m_ConfigSettings:
+    GraphicsSettingsInspector_UserSettings:
+      value: 18134705175a055722080a3115371d4a0d55006876786860616b0471b8b07a68ffab74f9ee2a3a30300cea1a11320d0beb1a0c25f7060f494b4cdf1b18f3045e38cb5ad8
+      flags: 0
+    QuickInstaller_com.unity.multiplayer.center_installRecorded:
+      value: 37434103
+      flags: 0
+    QuickInstaller_com.unity.purchasing_installRecorded:
+      value: 37434103
+      flags: 0
+    QuickInstaller_com.unity.services.levelplay_installRecorded:
+      value: 2550581500
+      flags: 0
+    QuickInstaller_com.unity.services.vivox_installRecorded:
+      value: 2550581500
+      flags: 0
+    RecentlyUsedSceneGuid-0:
+      value: 5302060250065b0f585b0d741522594446154f2b2f297133797a4865e6b6616d
+      flags: 0
+    RecentlyUsedSceneGuid-1:
+      value: 54000d02540c5d0b5d5c5c7a41735d4441161b2e7b7076337f781b36b7b33260
+      flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 545704055c510c0d5e0b0a7440725c44444e4a7e2a7874682e281930e7b8616c
+      flags: 0
+    RecentlyUsedSceneGuid-3:
+      value: 51570102545651035f58557043710a444515192f752972342f7b4a30b5b9636e
+      flags: 0
+    RecentlyUsedSceneGuid-4:
+      value: 06525600570250590858582743735e4446164c7b7a7a74332c2f1932b5b5603c
+      flags: 0
+    RecentlyUsedSceneGuid-5:
+      value: 055307005d045a030e57097b427b0e44414e1b7a79797433287e1960e7b96d6b
+      flags: 0
+    RecentlyUsedSceneGuid-6:
+      value: 050652005500515a5a0b547a13700a4413164c2f2d7a7060747e4b64e1e23539
+      flags: 0
+    RecentlyUsedSceneGuid-7:
+      value: 5b53575452040b090c0d0e76127407444f1648727b7d73607c281f65e4b7366c
+      flags: 0
+    RecentlyUsedSceneGuid-8:
+      value: 55080c5456535e59580b5b2113750c4413151a7e792922602b2c196bb2b1326f
+      flags: 0
     RecentlyUsedScenePath-0:
       value: 22424703114646680e0b0227036c73151b18162b282d15242c27197df7ee3d2cfb
       flags: 0
@@ -34,9 +76,16 @@ EditorUserSettings:
   m_VCDebugCmd: 0
   m_VCDebugOut: 0
   m_SemanticMergeMode: 2
+  m_DesiredImportWorkerCount: 3
+  m_StandbyImportWorkerCount: 2
+  m_IdleImportWorkerShutdownDelay: 60000
   m_VCShowFailedCheckout: 1
   m_VCOverwriteFailedCheckoutAssets: 1
   m_VCProjectOverlayIcons: 1
   m_VCHierarchyOverlayIcons: 1
   m_VCOtherOverlayIcons: 1
   m_VCAllowAsyncUpdate: 0
+  m_VCScanLocalPackagesOnConnect: 1
+  m_ArtifactGarbageCollection: 1
+  m_CompressAssetsOnImport: 1
+  m_VCAutoRevertUnchangedFiles: 0

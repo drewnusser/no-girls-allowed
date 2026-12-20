@@ -1,10 +1,14 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class SplashScreen_Script : MonoBehaviour {
 	public AudioClip introAudio;
 	// Use this for initialization
+	void Awake() {
+		Application.targetFrameRate = 60;
+	}
+
 	void Start () {
 		
 	}

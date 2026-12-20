@@ -177,11 +177,11 @@ public class RangeObject_Script : MonoBehaviour
             if(boyScript.thisBoy == "Ninja"){
                 myTexture = Resources.Load("images/spritesheets/rangedobjects/Star") as Texture;
                 GetComponent<Rigidbody>().AddTorque (0f, 0f, 100f);
-                GetComponent<Rigidbody>().velocity = new Vector3(14f, 1f, 0f);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(14f, 1f, 0f);
             }
             if(boyScript.thisBoy == "Cowboy"){
                 myTexture = Resources.Load("images/spritesheets/rangedobjects/Dart") as Texture;
-                GetComponent<Rigidbody>().velocity = new Vector3(18f, 1f, 0f);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(18f, 1f, 0f);
             }	
         }
         if(unit.CompareTag("Girl")){
@@ -193,31 +193,31 @@ public class RangeObject_Script : MonoBehaviour
                 transform.localScale = new Vector3(transform.localScale.x * .5f, transform.localScale.y, transform.localScale.z);
                 transform.localScale = new Vector3(transform.localScale.x, transform.localScale.y * .5f, transform.localScale.z);
                 myTexture = Resources.Load("images/spritesheets/Princess/Lips") as Texture;
-                GetComponent<Rigidbody>().velocity = new Vector3(-4f,0,0);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(-4f,0,0);
                 GetComponent<Rigidbody>().useGravity = false;
             }
             if(girlScript.thisGirl == "Fairy"){
                 myTexture = Resources.Load("images/spritesheets/Fairy/PoofBall") as Texture;
                 GetComponent<Rigidbody>().AddTorque (0.0f, 0f, 100f);
-                GetComponent<Rigidbody>().velocity = new Vector3(-6f,0,0);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(-6f,0,0);
                 GetComponent<Rigidbody>().useGravity = false;
             }
             if(girlScript.thisGirl == "Trooper"){
                 myTexture = Resources.Load("images/spritesheets/weapons/Paintball") as Texture;
                 transform.localScale = new Vector3(transform.localScale.x - 1.6f, transform.localScale.y - 1.6f, transform.localScale.z);
-                GetComponent<Rigidbody>().velocity = new Vector3(-23.5f,.5f,0);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(-23.5f,.5f,0);
                 GetComponent<Rigidbody>().useGravity = true;
             }
             if(girlScript.thisGirl == "Witch"){
                 myTexture = Resources.Load("images/spritesheets/witch/Lightning") as Texture;
-                GetComponent<Rigidbody>().velocity = new Vector3(0,0,0);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(0,0,0);
                 GetComponent<Rigidbody>().useGravity = false;
                 GetComponent<Renderer>().material.mainTextureScale = new Vector2(.25f, .25f);
                 transform.localScale = new Vector3(transform.localScale.x + 3f, transform.localScale.y, transform.localScale.z);
             }
             if(girlScript.thisGirl == "Ellie"){
                 myTexture = Resources.Load("images/spritesheets/ellie/WaterSpray") as Texture;
-                GetComponent<Rigidbody>().velocity = new Vector3(0,0,0);
+                GetComponent<Rigidbody>().linearVelocity = new Vector3(0,0,0);
                 GetComponent<Rigidbody>().useGravity = false;
                 GetComponent<Renderer>().material.mainTextureScale = new Vector2(.25f, .25f);
                 transform.localScale = new Vector3(transform.localScale.x + 2f, transform.localScale.y + 1f, transform.localScale.z);

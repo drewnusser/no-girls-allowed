@@ -1,0 +1,49 @@
+# AndroidX Startup
+-keep class androidx.startup.** { *; }
+-keep interface androidx.startup.** { *; }
+-dontwarn androidx.startup.**
+
+# AndroidX WorkManager
+-keep class androidx.work.** { *; }
+-keep class androidx.work.impl.** { *; }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class * extends androidx.work.impl.WorkDatabase { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class * extends androidx.work.Worker { *; }
+-keepclassmembers class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-dontwarn androidx.work.**
+
+# AndroidX Room
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.room.RoomDatabase$Callback { *; }
+-dontwarn androidx.room.**
+
+# AndroidX SQLite
+-keep class androidx.sqlite.** { *; }
+-keep class androidx.sqlite.db.** { *; }
+-dontwarn androidx.sqlite.**
+
+# Unity Ads & Services
+-keep class com.unity3d.ads.** { *; }
+-keep class com.unity3d.services.** { *; }
+-dontwarn com.unity3d.ads.**
+-dontwarn com.unity3d.services.**
+
+# Unity Purchasing / IAP
+-keep class com.unity.purchasing.** { *; }
+-dontwarn com.unity.purchasing.**
+
+# Google Play Services & Play Games
+-keep class com.google.android.gms.** { *; }
+-keep interface com.google.android.gms.** { *; }
+-keepclassmembers class com.google.android.gms.** { *; }
+-dontwarn com.google.android.gms.**
+
+-keep class com.google.games.** { *; }
+-keep interface com.google.games.** { *; }
+-keepclassmembers class com.google.games.** { *; }
+-dontwarn com.google.games.**
+

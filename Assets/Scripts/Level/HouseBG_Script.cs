@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -63,7 +63,7 @@ public class HouseBG_Script : MonoBehaviour
                     GetComponent<Renderer>().enabled = false;
                     i = 0;
                 }
-                transform.Translate(new Vector3(0f, -3 * Time.deltaTime, 0f));
+                transform.Translate(new Vector3(0f, -3 * animationSpeed, 0f));
                 nextFrameTime = Time.time + animationSpeed;
                 GetComponent<Renderer>().material.mainTextureOffset = new Vector2(xFrameOffset, yFrameOffset);
             }

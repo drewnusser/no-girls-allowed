@@ -3,7 +3,7 @@
 		<name>Knight</name>
 		<health>70</health>
 		<power>15</power>
-		<speed>5</speed>
+		<speed>3</speed>
 		<range>0</range>
 		<fightoffset>12</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -23,7 +23,7 @@
 		<name>Ninja</name>
 		<health>120</health>
 		<power>15</power>
-		<speed>7</speed>
+		<speed>4</speed>
 		<range>8</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -43,7 +43,7 @@
 		<name>Mikey</name>
 		<health>120</health>
 		<power>25</power>
-		<speed>6</speed>
+		<speed>3</speed>
 		<range>0</range>
 		<fightoffset>4</fightoffset>
 		<secondfightoffset>10</secondfightoffset>
@@ -64,7 +64,7 @@
 		<name>Baseball</name>
 		<health>150</health>
 		<power>60</power>
-		<speed>5</speed>
+		<speed>2</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -84,7 +84,7 @@
 		<name>Cowboy</name>
 		<health>120</health>
 		<power>40</power>
-		<speed>5</speed>
+		<speed>3</speed>
 		<range>11</range>
 		<fightoffset>10</fightoffset>
 		<animSpeed>.03</animSpeed>
@@ -104,7 +104,7 @@
 		<name>Sumo</name>
 		<health>180</health>
 		<power>70</power>
-		<speed>4</speed>
+		<speed>2</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.07</animSpeed>
@@ -124,7 +124,7 @@
 		<name>HangGlider</name>
 		<health>1000</health>
 		<power>50</power>
-		<speed>15</speed>
+		<speed>8</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.1</animSpeed>
@@ -141,7 +141,7 @@
 		<name>Dog</name>
 		<health>180</health>
 		<power>70</power>
-		<speed>12</speed>
+		<speed>6</speed>
 		<range>0</range>
 		<fightoffset>7</fightoffset>
 		<animSpeed>0.03</animSpeed>
@@ -161,7 +161,7 @@
 		<name>Cannon</name>
 		<health>600</health>
 		<power>600</power>
-		<speed>20</speed>
+		<speed>10</speed>
 		<range>0</range>
 		<fightoffset>1</fightoffset>
 		<animSpeed>0.03</animSpeed>

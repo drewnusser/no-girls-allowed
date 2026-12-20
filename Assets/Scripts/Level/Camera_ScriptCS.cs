@@ -848,7 +848,7 @@ public class Camera_ScriptCS : MonoBehaviour {
 		money += points;
 		PlayerPrefs.SetInt("money", money);
 		if(GameObject.Find("ScoreKeeper")){
-			Leaderboards.HighRollers.SubmitScore(money);
+            Leaderboards.HighRollers.SubmitScore(money);
 			if(money >= 100000){
 				Achievements.HighRoller100000.Unlock();
 			}
