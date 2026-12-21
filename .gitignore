@@ -62,3 +62,9 @@ crashlytics-build.properties
 /[Uu]ser[Ss]ettings/
 *_BackUpThisFolder_ButDontShipItWithYourGame/
 /ios_build/
+
+# Build outputs (too large for git)
+*.apk
+*.aab
+*.bar
+/NGAUnityWindows*_Data/
