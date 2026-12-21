@@ -30,6 +30,10 @@ public class PostBuildStep {
  
         // Set the description key-value in the plist:
         plistRoot.SetString("NSUserTrackingUsageDescription", k_TrackingDescription);
+
+        // The game only uses standard HTTPS (exempt), so TestFlight stops asking the
+        // export-compliance question on every build.
+        plistRoot.SetBoolean("ITSAppUsesNonExemptEncryption", false);
  
         // Save changes to the plist:
         File.WriteAllText(plistPath, plistObj.WriteToString());

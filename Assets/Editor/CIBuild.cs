@@ -1,55 +1,93 @@
-using System;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Entry point for headless builds on Codemagic (or any CI).
-// Usage: Unity -batchmode -quit -projectPath . -buildTarget iOS -executeMethod CIBuild.BuildIOS
-// Reads APP_VERSION, IOS_BUILD_NUMBER and IOS_BUILD_PATH from the environment so the
-// version never has to be hand-edited in ProjectSettings.asset before a release.
+// iOS release flow. Unity Personal can't be activated on CI, so Unity doesn't run on Codemagic:
+//   1. Tools > iOS > Export Xcode Project for Codemagic   (writes build/ios-xcode on this PC)
+//   2. Tools > iOS > Release Export to Codemagic          (runs tools/ios-release.ps1)
+// The script uploads the export as a GitHub release and pushes an ios-export-* tag, which starts
+// codemagic.yaml: pods, signing, .ipa and TestFlight run there.
+// The version (CFBundleShortVersionString) is Player Settings > Version; Codemagic sets the build number.
 public static class CIBuild
 {
-    public static void BuildIOS()
+    public const string IosExportPath = "build/ios-xcode";
+
+    [MenuItem("Tools/iOS/Export Xcode Project for Codemagic")]
+    static void ExportIosForCodemagic()
     {
-        string version = Env("APP_VERSION", PlayerSettings.bundleVersion);
-        string buildNumber = Env("IOS_BUILD_NUMBER", PlayerSettings.iOS.buildNumber);
-        string outputPath = Env("IOS_BUILD_PATH", "ios_build");
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS &&
+            !EditorUtility.DisplayDialog("Export iOS",
+                "This switches the editor to iOS, which reimports assets the first time. Continue?",
+                "Switch and export", "Cancel"))
+            return;
 
-        PlayerSettings.bundleVersion = version;
-        PlayerSettings.iOS.buildNumber = buildNumber;
+        if (BuildIos(IosExportPath) &&
+            EditorUtility.DisplayDialog("Export iOS",
+                $"Exported version {PlayerSettings.bundleVersion} to {IosExportPath}.\n\n" +
+                "Upload it to Codemagic now to start the TestFlight build?",
+                "Release to Codemagic", "Later"))
+            ReleaseIosToCodemagic();
+    }
 
-        string teamId = Env("APPLE_TEAM_ID", "");
-        if (!string.IsNullOrEmpty(teamId))
+    // Runs tools/ios-release.ps1 in its own PowerShell window, so its upload progress and any
+    // error ("commit isn't pushed yet") stay readable. The window stays open when it finishes.
+    [MenuItem("Tools/iOS/Release Export to Codemagic")]
+    static void ReleaseIosToCodemagic()
+    {
+        string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+        if (!Directory.Exists(Path.Combine(projectRoot, IosExportPath, "Unity-iPhone.xcodeproj")))
         {
-            PlayerSettings.iOS.appleDeveloperTeamID = teamId;
+            EditorUtility.DisplayDialog("Release iOS",
+                $"There's no export in {IosExportPath}. Run Tools > iOS > Export Xcode Project for Codemagic first.", "OK");
+            return;
         }
 
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            Arguments = "-NoExit -ExecutionPolicy Bypass -File tools\\ios-release.ps1",
+            WorkingDirectory = projectRoot,
+            UseShellExecute = true,
+        });
+    }
+
+    static bool BuildIos(string outPath)
+    {
         string[] scenes = EditorBuildSettings.scenes
             .Where(s => s.enabled)
             .Select(s => s.path)
             .ToArray();
 
-        Debug.Log($"[CIBuild] iOS {version} ({buildNumber}) -> {outputPath}, {scenes.Length} scenes");
+        if (scenes.Length == 0)
+        {
+            Debug.LogError("[CIBuild] No enabled scenes in Build Settings - nothing to build.");
+            return false;
+        }
+
+        Debug.Log($"[CIBuild] iOS {PlayerSettings.bundleVersion} -> {outPath}, {scenes.Length} scenes");
 
         BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = scenes,
-            locationPathName = outputPath,
+            locationPathName = outPath,
             target = BuildTarget.iOS,
-            options = BuildOptions.None
+            targetGroup = BuildTargetGroup.iOS,
+            options = BuildOptions.None,
         });
+
+        foreach (var step in report.steps)
+            foreach (var msg in step.messages)
+                if (msg.type == LogType.Error || msg.type == LogType.Exception)
+                    Debug.LogError($"[CIBuild] {step.name}: {msg.content}");
 
         if (report.summary.result != BuildResult.Succeeded)
         {
-            Debug.LogError($"[CIBuild] Build failed: {report.summary.result}, {report.summary.totalErrors} errors");
-            EditorApplication.Exit(1);
+            Debug.LogError($"[CIBuild] iOS build did not succeed: {report.summary.result}");
+            EditorUtility.DisplayDialog("Export iOS", $"The iOS export failed ({report.summary.result}). See the Console.", "OK");
+            return false;
         }
-    }
-
-    static string Env(string name, string fallback)
-    {
-        string value = Environment.GetEnvironmentVariable(name);
-        return string.IsNullOrEmpty(value) ? fallback : value;
+        return true;
     }
 }

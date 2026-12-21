@@ -1,53 +1,45 @@
 # Codemagic setup: No Girls Allowed iOS releases
 
-The build is defined in [`codemagic.yaml`](../codemagic.yaml). Unity exports the Xcode project through
-`CIBuild.BuildIOS` ([Assets/Editor/CIBuild.cs](../Assets/Editor/CIBuild.cs)), which sets the version
-(`APP_VERSION`) and build number (latest TestFlight build + 1) at build time.
+Unity Personal can't be activated on CI, so Unity never runs on Codemagic. Same flow as Outdoor Kitchen Kit:
 
-## 1. Commit and push the Unity 6 upgrade
-Codemagic builds only what's on GitHub (github.com/drewnusser/no-girls-allowed). Commit the upgraded project (ProjectVersion.txt should read
-`6000.6.7f1`), along with `codemagic.yaml` and `Assets/Editor/CIBuild.cs`, and push.
+1. **Your PC:** Unity exports the Xcode project (`Tools > iOS > Export Xcode Project for Codemagic` → `build/ios-xcode`).
+2. **Your PC:** [`tools/ios-release.ps1`](../tools/ios-release.ps1) (also `Tools > iOS > Release Export to Codemagic`)
+   zips the export, uploads it as a GitHub release (no 100 MB file limit there) and pushes an `ios-export-*` tag.
+3. **Codemagic:** that tag starts [`codemagic.yaml`](../codemagic.yaml), which downloads the export, stamps the
+   build number, runs `pod install`, signs, builds the `.ipa` and uploads it to TestFlight.
 
-## 2. Connect the repository
-Codemagic > **Add application** > **GitHub** > authorize > pick `drewnusser/no-girls-allowed`.
-Project type: **Unity**. Codemagic finds `codemagic.yaml` in the repo root.
+The version shown on the App Store is **Player Settings > Version** (now 3.2.2). Codemagic sets the build number.
 
-## 3. App Store Connect API key
-1. In [App Store Connect](https://appstoreconnect.apple.com) > **Users and Access** > **Integrations** >
-   **App Store Connect API** > **Team Keys**, generate a key with the **App Manager** role.
-   Download the `.p8` file (you can download it only once) and note the **Issuer ID** and **Key ID**.
-2. In Codemagic > **Team settings** > **Team integrations** > **Developer Portal** > **Manage keys**, add the key.
-   Name it exactly **`Trick-Bow App Store Connect`**, because the YAML refers to it by that name.
+## One-time setup
 
-## 4. Signing certificate
-Codemagic > **Team settings** > **codemagic.yaml settings** > **Code signing identities**:
-- **iOS certificates**: generate a new **Apple Distribution** certificate with the API key above
-  (or upload an existing `.p12`).
-- **iOS provisioning profiles**: fetch the **App Store** profile for `com.TrickBow.NoGirlsAllowed`
-  (create it in the Apple Developer portal first if it expired while the membership was lapsed).
+### Your PC
+- Unity 6000.6.7f1 with **iOS Build Support** (installed).
+- GitHub CLI signed in to the account that owns `drewnusser/no-girls-allowed` (`gh auth status`).
 
-## 5. Unity license
-Codemagic > the app > **Environment variables**, group **`unity_credentials`**, all marked *Secret*:
-- `UNITY_EMAIL`, `UNITY_PASSWORD`: the Unity ID that owns the license
-- `UNITY_SERIAL`: the license serial
+### Codemagic (Trick-Bow team)
+1. **App**: Add application > GitHub > `drewnusser/no-girls-allowed`. If it isn't listed, give the
+   Codemagic GitHub App access to the repo (GitHub > Settings > Applications > Codemagic > Configure).
+2. **App Store Connect API key**: in App Store Connect > Users and Access > Integrations > Team Keys, create a key
+   with the App Manager role. Add it in Codemagic > Team settings > Team integrations > Developer Portal, named
+   exactly **`Trick-Bow App Store Connect`** (`codemagic.yaml` refers to that name).
+3. **Certificate**: Team settings > codemagic.yaml settings > Code signing identities > iOS certificates >
+   Generate certificate (Apple Distribution). Save the `.p12` and its password somewhere safe.
+4. **Provisioning profile**: create an App Store profile for `com.TrickBow.NoGirlsAllowed` in the Apple
+   Developer portal using that certificate, then Code signing identities > iOS provisioning profiles > Fetch profiles.
+5. *Optional:* set `APP_STORE_APPLE_ID` in `codemagic.yaml` (App Store Connect > App Information > Apple ID) so the
+   build number follows TestFlight. Without it, it's Codemagic's build counter + 5.
 
-Serial activation needs a paid Unity seat (Pro or Enterprise). A Personal license has no serial, so it
-can't be activated this way. The workflow returns the seat at the end of each build.
+No Unity license or variable group is needed.
 
-## 6. Fill in the App Store Apple ID
-App Store Connect > the app > **App Information** > **Apple ID** (a number like 1234567890).
-Replace `APP_STORE_APPLE_ID: 0000000000` in `codemagic.yaml`.
+## Each release
+1. Bump **Player Settings > Version** if needed (it must be higher than the version live on the App Store).
+2. Commit and push to GitHub. The script refuses an unpushed commit, because Codemagic reads
+   `codemagic.yaml` from the tagged commit.
+3. In Unity: **Tools > iOS > Export Xcode Project for Codemagic**, then **Release to Codemagic** in the dialog.
+   The first export switches the editor to iOS and reimports assets, which takes a while.
+4. Watch the build in Codemagic. When it finishes, the build is in TestFlight (after Apple's processing).
+   Submit it for review from App Store Connect.
 
-## 7. Release
-1. Set `APP_VERSION` in `codemagic.yaml` (now `3.2.2`). It must be higher than the version live on the App Store.
-2. Commit, then tag and push:
-   ```
-   git tag v3.2.2
-   git push origin v3.2.2
-   ```
-   You can also start the **iOS – App Store / TestFlight** workflow by hand in Codemagic.
-3. The build uploads to TestFlight. Submit for review from App Store Connect, or set
-   `submit_to_app_store: true` once you trust the pipeline.
+The script keeps the newest 3 export releases on GitHub and deletes older ones with their tags.
 
-The free plan includes 500 build minutes a month on M2 Macs. The first build is slow, because Unity
-6000.6.7f1 may need installing and the Library cache is empty.
+Note: the repo is public, so the export releases (the compiled game as an Xcode project) are publicly downloadable.

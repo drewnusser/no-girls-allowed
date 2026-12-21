@@ -1,102 +1,122 @@
-# Codemagic CI/CD for No Girls Allowed (Trick-Bow Productions)
-# Docs: https://docs.codemagic.io/yaml-quick-start/building-a-unity-app/
-#
-# One-time setup in the Codemagic web app (see docs/codemagic-setup.md):
-#   1. Team integration "Trick-Bow App Store Connect" (App Store Connect API key)
-#   2. Environment variable group "unity_credentials": UNITY_EMAIL, UNITY_PASSWORD, UNITY_SERIAL
-#   3. Set APP_STORE_APPLE_ID below to the app's numeric Apple ID
-#
-# To release: bump APP_VERSION below (or set it when starting the build), then push a tag like v3.2.2.
-
+# No Girls Allowed iOS pipeline: Unity export (on a dev PC) -> CocoaPods -> .ipa -> TestFlight.
+# Unity Personal can't be activated on CI, so Unity doesn't run here. The Xcode project is
+# exported locally (Tools > iOS > Export Xcode Project for Codemagic) and tools/ios-release.ps1
+# uploads it as a GitHub release and pushes an ios-export-* tag, which starts this workflow.
+# Setup steps: docs/codemagic-setup.md
 workflows:
-  ios-release:
-    name: iOS – App Store / TestFlight
+  ios-testflight:
+    name: No Girls Allowed iOS - TestFlight
     instance_type: mac_mini_m2
-    max_build_duration: 120
-    integrations:
-      app_store_connect: Trick-Bow App Store Connect
-    environment:
-      groups:
-        - unity_credentials
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.TrickBow.NoGirlsAllowed
-      vars:
-        APP_VERSION: 3.2.2
-        APP_STORE_APPLE_ID: 0000000000 # TODO: App Store Connect > App Information > Apple ID
-        APPLE_TEAM_ID: ZVXQV9F586
-        UNITY_VERSION: 6000.6.7f1
-        UNITY_VERSION_CHANGESET: b22767f04f04
-        IOS_BUILD_PATH: ios_build
-        XCODE_SCHEME: Unity-iPhone
-      xcode: latest
-      cocoapods: default
+    max_build_duration: 60
+
     triggering:
       events:
         - tag
       tag_patterns:
-        - pattern: "v*"
+        - pattern: 'ios-export-*'
           include: true
-    cache:
-      cache_paths:
-        - $CM_BUILD_DIR/Library
+
+    integrations:
+      # Team settings > Team integrations > Developer Portal: the App Store Connect API key's name
+      app_store_connect: Trick-Bow App Store Connect
+
+    environment:
+      # Apple requires the iOS 27 SDK (Xcode 27+) for uploads from April 2027 (ITMS-90725).
+      xcode: 27.2
+      cocoapods: default
+      ios_signing:
+        # Uses the Apple Distribution certificate and App Store profile in
+        # Team settings > codemagic.yaml settings > Code signing identities
+        distribution_type: app_store
+        bundle_identifier: com.TrickBow.NoGirlsAllowed
+      # Optional: GITHUB_TOKEN (fine-grained, read-only Contents on this repo). The repo is public,
+      # so downloads work without it, but GitHub rate-limits anonymous requests. To use one, create
+      # a "github" variable group in Codemagic and uncomment these two lines.
+      # groups:
+      #   - github
+      vars:
+        REPO: "drewnusser/no-girls-allowed"
+        XCODE_DIR: "$CM_BUILD_DIR/ios-xcode"
+        # Optional: App Store Connect > App Information > Apple ID. With it, the build number
+        # is the latest TestFlight build + 1; without it, Codemagic's build counter + 5
+        # (the last build uploaded before the move to Codemagic was 5).
+        APP_STORE_APPLE_ID: ""
+
     scripts:
-      - name: Install Unity editor if missing
+      - name: Download the Unity export for this tag
         script: |
-          UNITY_APP="/Applications/Unity/Hub/Editor/$UNITY_VERSION/Unity.app"
-          if [ ! -d "$UNITY_APP" ]; then
-            "/Applications/Unity Hub.app/Contents/MacOS/Unity Hub" -- --headless install \
-              --version "$UNITY_VERSION" --changeset "$UNITY_VERSION_CHANGESET" \
-              --module ios --architecture arm64
+          AUTH=()
+          [ -n "$GITHUB_TOKEN" ] && AUTH=(-H "Authorization: Bearer $GITHUB_TOKEN")
+          if [ -n "$CM_TAG" ]; then
+            API="https://api.github.com/repos/$REPO/releases/tags/$CM_TAG"
+            PICK='import json,sys; a=json.load(sys.stdin)["assets"]; print(a[0]["url"] if a else "")'
+            TRIES=20   # ios-release.ps1 publishes the release a few seconds after pushing the tag
+          else
+            # Started by hand from a branch: use the newest published export.
+            API="https://api.github.com/repos/$REPO/releases?per_page=30"
+            PICK='import json,sys
+          r=[x for x in json.load(sys.stdin) if x["tag_name"].startswith("ios-export-") and not x["draft"] and x["assets"]]
+          print(r[0]["assets"][0]["url"] + " " + r[0]["tag_name"] if r else "")'
+            TRIES=1
           fi
-          echo "UNITY_BIN=$UNITY_APP/Contents/MacOS/Unity" >> $CM_ENV
+          for i in $(seq 1 $TRIES); do
+            FOUND=$(curl -fsSL "${AUTH[@]}" "$API" 2>/dev/null | python3 -c "$PICK" 2>/dev/null || true)
+            [ -n "$FOUND" ] && break
+            [ "$i" -lt "$TRIES" ] && { echo "Release $CM_TAG has no asset yet, waiting..."; sleep 15; }
+          done
+          if [ -z "$FOUND" ]; then
+            echo "No export found${CM_TAG:+ for $CM_TAG}. Run tools/ios-release.ps1 again."
+            exit 1
+          fi
+          ASSET_URL=${FOUND%% *}
+          echo "Using export ${CM_TAG:-${FOUND#* }}"
+          curl -fL "${AUTH[@]}" -H "Accept: application/octet-stream" "$ASSET_URL" -o export.tar.gz
+          mkdir -p "$XCODE_DIR"
+          tar -xzf export.tar.gz -C "$XCODE_DIR" --strip-components=1
+          rm export.tar.gz
+          # Windows doesn't keep the executable bit, and Xcode's build phases run Unity's
+          # scripts and IL2CPP tools from the export.
+          chmod -R u+x "$XCODE_DIR"
 
-      - name: Activate Unity license
+      - name: Stamp the build number
         script: |
-          "$UNITY_BIN" -batchmode -quit -nographics -logFile - \
-            -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
+          # App Store Connect rejects a CFBundleVersion it has already seen.
+          NEXT=""
+          if [ -n "$APP_STORE_APPLE_ID" ]; then
+            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || true)
+            [[ "$LATEST" =~ ^[0-9]+$ ]] && NEXT=$((LATEST + 1))
+          fi
+          [ -z "$NEXT" ] && NEXT=$((BUILD_NUMBER + 5))
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT" "$XCODE_DIR/Info.plist"
+          echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$XCODE_DIR/Info.plist")"
+          echo "CFBundleVersion:            $NEXT"
 
-      - name: Set build number from TestFlight
+      - name: pod install
         script: |
-          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 5)
-          echo "IOS_BUILD_NUMBER=$((LATEST + 1))" >> $CM_ENV
-          echo "Building $APP_VERSION ($((LATEST + 1)))"
-
-      - name: Export Xcode project from Unity
-        script: |
-          "$UNITY_BIN" -batchmode -quit -nographics -logFile - \
-            -projectPath "$CM_BUILD_DIR" -buildTarget iOS \
-            -executeMethod CIBuild.BuildIOS
-
-      - name: Install CocoaPods dependencies
-        script: |
-          cd "$IOS_BUILD_PATH"
-          if [ -f Podfile ]; then pod install; fi
+          cd "$XCODE_DIR"
+          if [ -f Podfile ]; then pod install --repo-update; else echo "No Podfile in the export; skipping."; fi
 
       - name: Apply signing profiles
-        script: xcode-project use-profiles --project "$IOS_BUILD_PATH/Unity-iPhone.xcodeproj"
-
-      - name: Build IPA
         script: |
-          cd "$IOS_BUILD_PATH"
-          if [ -d Unity-iPhone.xcworkspace ]; then
-            TARGET="--workspace Unity-iPhone.xcworkspace"
+          xcode-project use-profiles --project "$XCODE_DIR/Unity-iPhone.xcodeproj"
+
+      - name: Build and sign .ipa
+        script: |
+          if [ -d "$XCODE_DIR/Unity-iPhone.xcworkspace" ]; then
+            TARGET=(--workspace "$XCODE_DIR/Unity-iPhone.xcworkspace")
           else
-            TARGET="--project Unity-iPhone.xcodeproj"
+            TARGET=(--project "$XCODE_DIR/Unity-iPhone.xcodeproj")
           fi
-          xcode-project build-ipa $TARGET --scheme "$XCODE_SCHEME" \
-            --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
+          xcode-project build-ipa "${TARGET[@]}" --scheme Unity-iPhone
 
     artifacts:
+      # build-ipa writes to build/ios/ipa; publishing only uploads an .ipa listed here
       - build/ios/ipa/*.ipa
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+      - /tmp/xcodebuild_logs/*.log
 
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
-        submit_to_app_store: false
-      scripts:
-        - name: Return Unity license
-          script: |
-            "$UNITY_BIN" -batchmode -quit -nographics -logFile - -returnlicense
+        # Upload to TestFlight only; submit for review from App Store Connect.
+        submit_to_testflight: false
