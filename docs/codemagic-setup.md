@@ -5,11 +5,11 @@ The build is defined in [`codemagic.yaml`](../codemagic.yaml). Unity exports the
 (`APP_VERSION`) and build number (latest TestFlight build + 1) at build time.
 
 ## 1. Commit and push the Unity 6 upgrade
-Codemagic builds only what's on Bitbucket. Commit the upgraded project (ProjectVersion.txt should read
+Codemagic builds only what's on GitHub (github.com/drewnusser/no-girls-allowed). Commit the upgraded project (ProjectVersion.txt should read
 `6000.6.7f1`), along with `codemagic.yaml` and `Assets/Editor/CIBuild.cs`, and push.
 
 ## 2. Connect the repository
-Codemagic > **Add application** > **Bitbucket** > authorize > pick `trickbow/no-girls-allowed-android`.
+Codemagic > **Add application** > **GitHub** > authorize > pick `drewnusser/no-girls-allowed`.
 Project type: **Unity**. Codemagic finds `codemagic.yaml` in the repo root.
 
 ## 3. App Store Connect API key
