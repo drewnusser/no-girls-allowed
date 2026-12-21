@@ -29,11 +29,8 @@ workflows:
         # Team settings > codemagic.yaml settings > Code signing identities
         distribution_type: app_store
         bundle_identifier: com.TrickBow.NoGirlsAllowed
-      # Optional: GITHUB_TOKEN (fine-grained, read-only Contents on this repo). The repo is public,
-      # so downloads work without it, but GitHub rate-limits anonymous requests. To use one, create
-      # a "github" variable group in Codemagic and uncomment these two lines.
-      # groups:
-      #   - github
+      # The repo is public, so the export downloads from the release's public link. No GitHub
+      # token or API call is needed (anonymous API calls are rate-limited on shared build machines).
       vars:
         REPO: "drewnusser/no-girls-allowed"
         XCODE_DIR: "$CM_BUILD_DIR/ios-xcode"
@@ -47,32 +44,32 @@ workflows:
     scripts:
       - name: Download the Unity export for this tag
         script: |
-          AUTH=()
-          [ -n "$GITHUB_TOKEN" ] && AUTH=(-H "Authorization: Bearer $GITHUB_TOKEN")
           if [ -n "$CM_TAG" ]; then
-            API="https://api.github.com/repos/$REPO/releases/tags/$CM_TAG"
-            PICK='import json,sys; a=json.load(sys.stdin)["assets"]; print(a[0]["url"] if a else "")'
-            TRIES=20   # ios-release.ps1 publishes the release a few seconds after pushing the tag
+            TAG="$CM_TAG"
           else
-            # Started by hand from a branch: use the newest published export.
-            API="https://api.github.com/repos/$REPO/releases?per_page=30"
-            PICK='import json,sys
-          r=[x for x in json.load(sys.stdin) if x["tag_name"].startswith("ios-export-") and not x["draft"] and x["assets"]]
-          print(r[0]["assets"][0]["url"] + " " + r[0]["tag_name"] if r else "")'
-            TRIES=1
+            # Started by hand from a branch: use the newest export tag. Tags are named
+            # ios-export-YYYYMMDD-HHMMSS, so the last one in sorted order is the newest.
+            TAG=$(git ls-remote --tags --refs "https://github.com/$REPO.git" 'ios-export-*' \
+              | sed 's#.*refs/tags/##' | sort | tail -1)
+            if [ -z "$TAG" ]; then
+              echo "No ios-export-* tag on GitHub. Run tools/ios-release.ps1 first."
+              exit 1
+            fi
           fi
-          for i in $(seq 1 $TRIES); do
-            FOUND=$(curl -fsSL "${AUTH[@]}" "$API" 2>/dev/null | python3 -c "$PICK" 2>/dev/null || true)
-            [ -n "$FOUND" ] && break
-            [ "$i" -lt "$TRIES" ] && { echo "Release $CM_TAG has no asset yet, waiting..."; sleep 15; }
+          # ios-release.ps1 names the release asset after its tag.
+          URL="https://github.com/$REPO/releases/download/$TAG/$TAG.tar.gz"
+          echo "Using export $TAG"
+          # The release is published a few seconds after its tag is pushed, so retry for a while.
+          for i in $(seq 1 20); do
+            CODE=$(curl -sSL -w '%{http_code}' -o export.tar.gz "$URL" || echo 000)
+            [ "$CODE" = "200" ] && break
+            echo "Download returned HTTP $CODE (try $i of 20)"
+            [ "$i" -lt 20 ] && sleep 15
           done
-          if [ -z "$FOUND" ]; then
-            echo "No export found${CM_TAG:+ for $CM_TAG}. Run tools/ios-release.ps1 again."
+          if [ "$CODE" != "200" ]; then
+            echo "Couldn't download $URL (HTTP $CODE). Check the release on GitHub, or run tools/ios-release.ps1 again."
             exit 1
           fi
-          ASSET_URL=${FOUND%% *}
-          echo "Using export ${CM_TAG:-${FOUND#* }}"
-          curl -fL "${AUTH[@]}" -H "Accept: application/octet-stream" "$ASSET_URL" -o export.tar.gz
           mkdir -p "$XCODE_DIR"
           tar -xzf export.tar.gz -C "$XCODE_DIR" --strip-components=1
           rm export.tar.gz
