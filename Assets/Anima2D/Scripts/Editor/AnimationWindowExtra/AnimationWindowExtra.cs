@@ -52,8 +52,21 @@ namespace Anima2D
 #elif UNITY_5_6_OR_NEWER
 			s_Impl = new AnimationWindowImpl_56();
 #endif
-			s_Impl.InitializeReflection();
+			// Newer Unity versions (6.6+) removed internal Animation window types this
+			// relies on. Fail once, quietly, instead of throwing every editor frame.
+			try
+			{
+				s_Impl.InitializeReflection();
+				isSupported = true;
+			}
+			catch(Exception e)
+			{
+				isSupported = false;
+				Debug.LogWarning("Anima2D: Animation window integration is unavailable in this Unity version (" + e.GetType().Name + "). Animation-window sync, onion skin and baking are disabled.");
+			}
 		}
+
+		public static bool isSupported { get; private set; }
 
 		public static int frame {
 			get { return s_Impl.frame; }

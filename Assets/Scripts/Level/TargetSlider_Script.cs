@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class TargetSlider_Script : MonoBehaviour {
@@ -11,6 +12,17 @@ public class TargetSlider_Script : MonoBehaviour {
 	void Start () {
 		selectedWeaponType = "shotObject";
 		cameraScript = Camera.main.GetComponent<Camera_ScriptCS>();
+	}
+
+	// The slider is drag-only. Pressing it makes it the selected UI object, and a
+	// selected slider also moves on Horizontal input (arrow keys, or a connected
+	// gamepad whose stick drifts), which kept pushing it after release. Never let
+	// it stay selected; dragging works without selection.
+	void LateUpdate () {
+		EventSystem eventSystem = EventSystem.current;
+		if(eventSystem != null && eventSystem.currentSelectedGameObject == gameObject){
+			eventSystem.SetSelectedGameObject(null);
+		}
 	}
 	
 	// Update is called once per frame

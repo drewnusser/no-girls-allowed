@@ -105,6 +105,11 @@ namespace Anima2D
 
 		static void AnimationWindowTimeCheck()
 		{
+			if(!AnimationWindowExtra.isSupported)
+			{
+				return;
+			}
+
 			float currentAnimationTime = AnimationWindowExtra.currentTime;
 			
 			if(s_OldAnimationTime != currentAnimationTime)
