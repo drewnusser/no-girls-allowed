@@ -39,7 +39,7 @@ workflows:
         XCODE_DIR: "$CM_BUILD_DIR/ios-xcode"
         # App Store Connect > App Information > Apple ID. The build number is one above the highest
         # build on TestFlight or the App Store. If that lookup fails, it is Codemagic's build
-        # counter + 6 (build 6 was live on the App Store when this moved to Codemagic).
+        # counter + 7 (build 7, version 6, was live on the App Store when this moved to Codemagic).
         APP_STORE_APPLE_ID: "851116021"
 
     scripts:
@@ -87,7 +87,7 @@ workflows:
             echo "$CMD: ${N:-none}"
             [[ "$N" =~ ^[0-9]+$ ]] && [ "$N" -gt "$HIGHEST" ] && HIGHEST=$N
           done
-          if [ "$HIGHEST" -gt 0 ]; then NEXT=$((HIGHEST + 1)); else NEXT=$((BUILD_NUMBER + 6)); fi
+          if [ "$HIGHEST" -gt 0 ]; then NEXT=$((HIGHEST + 1)); else NEXT=$((BUILD_NUMBER + 7)); fi
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT" "$XCODE_DIR/Info.plist"
           echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$XCODE_DIR/Info.plist")"
           echo "CFBundleVersion:            $NEXT"

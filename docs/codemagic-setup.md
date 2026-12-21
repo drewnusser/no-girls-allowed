@@ -27,7 +27,7 @@ The version shown on the App Store is **Player Settings > Version** (now 3.2.2).
 4. **Provisioning profile**: create an App Store profile for `com.TrickBow.NoGirlsAllowed` in the Apple
    Developer portal using that certificate, then Code signing identities > iOS provisioning profiles > Fetch profiles.
 5. `APP_STORE_APPLE_ID` in `codemagic.yaml` is set (851116021). The build number is one above the highest build on
-   TestFlight or the App Store (build 6 was live at the move to Codemagic), or Codemagic's build counter + 6 if that lookup fails.
+   TestFlight or the App Store (build 7 was live at the move to Codemagic), or Codemagic's build counter + 7 if that lookup fails.
 
 No Unity license or variable group is needed.
 
