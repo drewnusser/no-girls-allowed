@@ -37,10 +37,10 @@ workflows:
       vars:
         REPO: "drewnusser/no-girls-allowed"
         XCODE_DIR: "$CM_BUILD_DIR/ios-xcode"
-        # Optional: App Store Connect > App Information > Apple ID. With it, the build number
-        # is the latest TestFlight build + 1; without it, Codemagic's build counter + 5
-        # (the last build uploaded before the move to Codemagic was 5).
-        APP_STORE_APPLE_ID: ""
+        # App Store Connect > App Information > Apple ID. The build number is one above the highest
+        # build on TestFlight or the App Store. If that lookup fails, it is Codemagic's build
+        # counter + 6 (build 6 was live on the App Store when this moved to Codemagic).
+        APP_STORE_APPLE_ID: "851116021"
 
     scripts:
       - name: Download the Unity export for this tag
@@ -81,12 +81,13 @@ workflows:
       - name: Stamp the build number
         script: |
           # App Store Connect rejects a CFBundleVersion it has already seen.
-          NEXT=""
-          if [ -n "$APP_STORE_APPLE_ID" ]; then
-            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || true)
-            [[ "$LATEST" =~ ^[0-9]+$ ]] && NEXT=$((LATEST + 1))
-          fi
-          [ -z "$NEXT" ] && NEXT=$((BUILD_NUMBER + 5))
+          HIGHEST=0
+          for CMD in get-latest-testflight-build-number get-latest-app-store-build-number; do
+            N=$(app-store-connect $CMD "$APP_STORE_APPLE_ID" 2>/dev/null | tail -1 || true)
+            echo "$CMD: ${N:-none}"
+            [[ "$N" =~ ^[0-9]+$ ]] && [ "$N" -gt "$HIGHEST" ] && HIGHEST=$N
+          done
+          if [ "$HIGHEST" -gt 0 ]; then NEXT=$((HIGHEST + 1)); else NEXT=$((BUILD_NUMBER + 6)); fi
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT" "$XCODE_DIR/Info.plist"
           echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$XCODE_DIR/Info.plist")"
           echo "CFBundleVersion:            $NEXT"
