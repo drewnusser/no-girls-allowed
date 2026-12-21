@@ -38,9 +38,11 @@ workflows:
         REPO: "drewnusser/no-girls-allowed"
         XCODE_DIR: "$CM_BUILD_DIR/ios-xcode"
         # App Store Connect > App Information > Apple ID. The build number is one above the highest
-        # build on TestFlight or the App Store. If that lookup fails, it is Codemagic's build
-        # counter + 7 (build 7, version 6, was live on the App Store when this moved to Codemagic).
+        # build on TestFlight or the App Store (or Codemagic's build counter + 7 if that lookup
+        # fails), and never below MIN_BUILD_NUMBER.
         APP_STORE_APPLE_ID: "851116021"
+        # Build 7 (store version 6) was live when this moved to Codemagic, so the first build is 8.
+        MIN_BUILD_NUMBER: "8"
 
     scripts:
       - name: Download the Unity export for this tag
@@ -88,6 +90,7 @@ workflows:
             [[ "$N" =~ ^[0-9]+$ ]] && [ "$N" -gt "$HIGHEST" ] && HIGHEST=$N
           done
           if [ "$HIGHEST" -gt 0 ]; then NEXT=$((HIGHEST + 1)); else NEXT=$((BUILD_NUMBER + 7)); fi
+          [ "$NEXT" -lt "$MIN_BUILD_NUMBER" ] && NEXT=$MIN_BUILD_NUMBER
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT" "$XCODE_DIR/Info.plist"
           echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$XCODE_DIR/Info.plist")"
           echo "CFBundleVersion:            $NEXT"
