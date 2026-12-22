@@ -88,6 +88,16 @@ public static class CIBuild
             EditorUtility.DisplayDialog("Export iOS", $"The iOS export failed ({report.summary.result}). See the Console.", "OK");
             return false;
         }
+
+        // PostBuildStep adds these. Without the tracking text, iOS closes the app when it asks to track.
+        string plist = File.ReadAllText(Path.Combine(outPath, "Info.plist"));
+        foreach (string key in new[] { "NSUserTrackingUsageDescription", "ITSAppUsesNonExemptEncryption" })
+        {
+            if (plist.Contains(key)) continue;
+            Debug.LogError($"[CIBuild] {key} is missing from the exported Info.plist. PostBuildStep did not run.");
+            EditorUtility.DisplayDialog("Export iOS", $"The export is missing {key}. Do not release it. See the Console.", "OK");
+            return false;
+        }
         return true;
     }
 }

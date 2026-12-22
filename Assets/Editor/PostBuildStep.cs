@@ -1,7 +1,8 @@
 using UnityEditor;
 using UnityEditor.Callbacks;
 using System.IO;
-#if UNITY_IOS
+// No #if UNITY_IOS here: an export started while the editor is on Android would then run without
+// this script, and the build would silently miss these Info.plist values.
 using UnityEditor.iOS.Xcode;
  
 public class PostBuildStep {
@@ -39,4 +40,3 @@ public class PostBuildStep {
         File.WriteAllText(plistPath, plistObj.WriteToString());
     }
 }
-#endif
