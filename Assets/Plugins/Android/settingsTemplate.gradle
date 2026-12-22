@@ -15,6 +15,12 @@ dependencyResolutionManagement {
     repositories {
         **ARTIFACTORYREPOSITORY**
         google()
+        // Google's mirror of Maven Central. Listed first so builds still work when
+        // repo.maven.apache.org rate-limits this machine (it answers 404 to every
+        // request while the limit lasts).
+        maven {
+            url "https://maven-central.storage-download.googleapis.com/maven2/"
+        }
         mavenCentral()
 // Android Resolver Repos Start
         def unityProjectPath = $/file:///**DIR_UNITYPROJECT**/$.replace("\\", "/")
