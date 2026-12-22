@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:BradBun;src:url("BradBunR-web.ttf")} html,body{margin:0;overflow:hidden} canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><script src="scene.js"></script><script>
+/* Search results card, 3840 x 2560 (3:2). Shown small, so fewer and larger characters than the header. */
+const S='spritesheets/', G=2230;
+window.scene=document.fonts.load('100px BradBun').then(()=>drawScene(3840,2560,[
+  cloud(420,420,1.6),cloud(3420,380,1.5),
+  {src:S+'fort/Tree.png',x:1920,y:2280,h:2420,tree:1},
+  {src:S+'catapult/VikingFlying.png',grid:4,col:0,row:0,x:640,y:930,h:660,mid:1,rot:8},
+  {src:S+'elmyra/elmyraWalking.png',grid:4,col:2,row:0,x:560,y:G+40,h:725,shadow:32},
+  {src:S+'knight/knightWalking.png',grid:4,col:0,row:2,x:3290,y:G+40,h:765,shadow:32},
+  {src:S+'fort/FortBoy1Celebrate.png',grid:4,col:0,row:0,x:1380,y:1250,h:720},
+  {src:S+'fort/FortBoy2SpitWad.png',grid:4,col:1,row:1,x:1920,y:1245,h:700},
+  {src:S+'fort/FortBoy3Celebrate.png',grid:4,col:0,row:0,x:2475,y:1245,h:725},
+  {src:S+'fort/FortFullLv1.png',x:1920,y:1640,w:1720,drop:52,soft:1.7},
+  headline('Defend the tree fort!',1920,1920,235)
+],backyard(3840,2560,G,1.25)));
+</script></body></html>
